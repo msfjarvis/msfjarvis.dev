@@ -84,7 +84,6 @@ I noticed was that some tag pills were not being sized correctly if I scrolled f
 
 The next major issue I noticed was that if the same post was in both the "Hottest" and "Newest" feeds, it would animate when moving between the two lists! I wish I had a recording to attach here but [scrcpy](https://github.com/Genymobile/scrcpy) was having trouble rendering that transition. This was fixed by giving each list of posts [its own transition scope](https://msfjarvis.dev/g/compose-lobsters/801f4cd57a91) so they behave more like islands and don't interact with each other.
 
-
   </div>
   <div slot="media">
     <Figure src={weird_pills} small={true} />
