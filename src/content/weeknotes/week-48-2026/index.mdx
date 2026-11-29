@@ -8,9 +8,28 @@ tags:
   - "media"
   - "games"
   - "work"
-draft: true
+draft: false
 deleted: false
 ---
+
+import Figure from "../../../components/Figure.astro";
+import Gallery from "../../../components/Gallery.astro";
+import captain_america_keychain from "./captain-america-keychain.webp";
+import chicken_mince_spinach_pasta from "./chicken-mince-spinach-pasta.webp";
+import chicken_salad from "./chicken-salad.webp";
+import cover_kitty from "./cover-kitty.webp";
+import lego_creeper from "./lego-creeper.webp";
+import pizzabakery_chicken_pizza from "./pizzabakery-chicken-pizza.webp";
+import pizzabakery_garlic_bread from "./pizzabakery-garlic-bread.webp";
+import pizzabakery_hummus_and_pita from "./pizzabakery-hummus-and-pita.webp";
+import thor_standee_keychain from "./thor-standee-keychain.webp";
+
+<Figure
+  src={cover_kitty}
+  title="Saw this cutie at our office building"
+  alt="A white and tabby cat sitting on a tiled floor."
+  small={true}
+/>
 
 A lot of stuff happened that somehow feels like forever ago in just the span of a week. I feel time makes no sense in the "winter" or whatever the fucked up Bengaluru version of it is called.
 
@@ -24,15 +43,49 @@ Yash and I met with [Fenil](https://fknil.com) on Saturday for some late night t
 
 Lots of "retail therapy" was also done, a new backpack for work/travel, and some trinkets from the local Hamley's store.
 
+<Gallery>
+    <Figure
+      src={captain_america_keychain}
+      title=""
+      alt="A Captain America shield keychain in its packaging."
+    />
+
+    <Figure src={lego_creeper} title="" alt="A LEGO Minecraft set box showing a Creeper and a pig." />
+
+    <Figure src={thor_standee_keychain} title="" alt="A small Thor figure in its packaging." />
+
+</Gallery>
+
 # Work
 
 It was [Swapnil](https://github.com/swapnilmadavi)'s final day at Cloudflare this week so on Thursday we all had a lunch get together at Pizza Bakery in Indiranagar. It was a fun time, lots of reminiscing and yapping was done.
+
+<Gallery>
+    <Figure
+      src={pizzabakery_chicken_pizza}
+      title=""
+      alt="A chicken pizza topped with mushrooms, onions and soft cheese."
+    />
+
+    <Figure
+      src={pizzabakery_garlic_bread}
+      title=""
+      alt="Garlic bread topped with chicken and tomatoes, served with a dip."
+    />
+
+    <Figure
+      src={pizzabakery_hummus_and_pita}
+      title=""
+      alt="Hummus with pita wedges, olives and a side of sauce."
+    />
+
+</Gallery>
 
 Other than that work has just been debugging iOS related bugs and chasing my own tail in a lot of cases. Progress is slow but steady, but we've started interviewing people for the iOS Systems Engineer role so hopefully this can be someone else's problem in a few weeks time 😮‍💨
 
 # Media
 
-I started reading [Witch King](/reading/witch-king/) this week, the final entry in my personal quest to read all of Martha Wells' books. Someone's got to come up with a word for the collected works of an author. Music : discography; writing : _______ ?
+I started reading [Witch King](/reading/witch-king/) this week, the final entry in my personal quest to read all of Martha Wells' books. Someone's got to come up with a word for the collected works of an author. Music : discography; writing : **\_\_\_** ?
 
 Perusing through the very legitimately acquired movie collection of a friend I decided to watch [The End of Oak Street](https://en.wikipedia.org/wiki/The_End_of_Oak_Street) to accompany my dinner one day and it was pretty fun. No spoilers but Anne Hathaway and Ewan McGregor are very funny whenever the otherwise pretty haunting scenario allows for it.
 
@@ -59,3 +112,14 @@ I also hopped on the [Rex](https://www.superlogical.com/rex/docs/installation) t
 Bit of a disaster week for cooking as we realized halfway through making some fried dal that our food processor's jar no longer has its safety lock making it effectively useless, and rotis were now that much harder to make. That night I was so tired and dejected that I just climbed into bed at 9:30 PM.
 
 Since then we've been somewhat dodging the problem by making rice, salads and pastas but they've all been tasty so no complaints from my side. Trying to get that damn thing repaired or replaced seems to be an absolute nightmare, if anyone has had to deal with this themselves PLEASE let me know how I can just pay for a new jar instead of talking to the brick wall that Inalsa calls customer support.
+
+<Gallery>
+    <Figure
+      src={chicken_mince_spinach_pasta}
+      title="Equal parts spinach and pasta in that bowl"
+      alt="A bowl of penne with minced chicken and spinach."
+    />
+
+    <Figure src={chicken_salad} title="Fried eggs with chilli oil are simply too good" alt="A bowl of chicken salad topped with fried eggs." />
+
+</Gallery>
