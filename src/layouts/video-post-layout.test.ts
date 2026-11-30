@@ -18,6 +18,7 @@ test("video-focused layout preserves standalone scale but leaves rows unscaled",
       classList: { add() {} },
       getAttribute: () => null,
     };
+
     return {
       video,
       closest: () => (inRow ? {} : null),
