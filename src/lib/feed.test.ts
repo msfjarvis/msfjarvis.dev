@@ -1,4 +1,4 @@
-import { footnotePopovers } from "../satteri/compatibility.ts";
+import { footnoteSidenotes } from "../satteri/compatibility.ts";
 import {
   restoreFootnotesForFeeds,
   simplifyCodeBlocksForFeeds,
@@ -39,11 +39,11 @@ test("sizes regular images without enlarging them", () => {
 test("restores standard GFM footnotes in feed HTML", () => {
   const { html } = markdownToHtml("A note[^1].\n\n[^1]: Definition text.\n", {
     features: { gfm: true },
-    hastPlugins: [footnotePopovers],
+    hastPlugins: [footnoteSidenotes],
   });
 
   const result = load(restoreFootnotesForFeeds(html));
-  assert.equal(result(".footnote-popover").length, 0);
+  assert.equal(result(".sidenote").length, 0);
   assert.equal(result("template[data-footnotes-fallback]").length, 0);
   assert.equal(result("section[data-footnotes].footnotes").length, 1);
   assert.equal(result("#user-content-fn-1").text().trim(), "Definition text. ↩");

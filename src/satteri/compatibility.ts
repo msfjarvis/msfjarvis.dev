@@ -158,26 +158,47 @@ function removeFootnoteBacklinks(node: HastNode): void {
   }
 }
 
-export const footnotePopovers = () => {
-  const references: { node: HastNode; targetId: string }[] = [];
-  let popoverIndex = 0;
+export const footnoteSidenotes = () => {
+  const references: { node: HastNode; block: HastNode; targetId: string }[] = [];
+  let referenceCount = 0;
 
   return defineHastPlugin({
-    name: "footnote-popovers",
-
+    name: "footnote-sidenotes",
     element: [
+      {
+        filter: ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6"],
+        visit(node) {
+          // SAFETY: the visitor supplies a HAST element.
+          const block = node as HastNode;
+
+          const collect = (current: HastNode): void => {
+            if (!isElement(current)) return;
+
+            if (current !== block && ["p", "li", "ul", "ol"].includes(current.tagName)) return;
+
+            if (current.tagName === "a" && "dataFootnoteRef" in (current.properties ?? {})) {
+              const href = current.properties?.href;
+
+              if (isString(href) && href.startsWith("#")) {
+                references.push({ node: current, block, targetId: href.slice(1) });
+              }
+
+              return;
+            }
+
+            for (const child of current.children) {
+              // SAFETY: HAST element children are HAST nodes.
+              collect(child as HastNode);
+            }
+          };
+
+          collect(block);
+        },
+      },
       {
         filter: ["a"],
         visit(node) {
-          if (!("dataFootnoteRef" in (node.properties ?? {}))) return;
-          const href = node.properties?.href;
-
-          if (!isString(href) || !href.startsWith("#")) return;
-          references.push({
-            // SAFETY: the element visitor supplies a HAST element node.
-            node: node as HastNode,
-            targetId: decodeURIComponent(href.slice(1)),
-          });
+          if ("dataFootnoteRef" in (node.properties ?? {})) referenceCount++;
         },
       },
       {
@@ -186,73 +207,82 @@ export const footnotePopovers = () => {
           if (
             !("dataFootnotes" in (node.properties ?? {})) &&
             !("data-footnotes" in (node.properties ?? {}))
-          ) {
+          )
             return;
-          }
 
           const definitions = new Map<string, HastNode[]>();
 
-          const collectDefinitions = (current: HastNode): void => {
+          const collect = (current: HastNode): void => {
             if (!isElement(current)) return;
             const id = current.properties?.id;
 
-            if (current.tagName === "li" && isString(id)) {
-              // SAFETY: a HAST element's children are HAST nodes by the HAST definition.
+            if (current.tagName === "li" && isString(id))
+              // SAFETY: HAST element children are HAST nodes.
               definitions.set(id, current.children as HastNode[]);
-            }
 
             for (const child of current.children) {
-              // SAFETY: HAST element children are valid HAST nodes by the AST contract.
-              collectDefinitions(child as HastNode);
+              // SAFETY: HAST element children are HAST nodes.
+              collect(child as HastNode);
             }
           };
 
           for (const child of node.children) {
-            // SAFETY: the section visitor receives a HAST element whose children are nodes.
-            collectDefinitions(child as HastNode);
+            // SAFETY: HAST element children are HAST nodes.
+            collect(child as HastNode);
           }
 
-          for (const { node: reference, targetId } of references) {
+          const notesByBlock = new Map<HastNode, HastNode[]>();
+          let index = 0;
+
+          for (const { node: reference, block, targetId } of references) {
             const definition = definitions.get(targetId);
 
-            if (!definition) continue;
+            if (!definition || !isElement(reference)) continue;
+            const id = `sidenote-${++index}`;
+            const anchor = `--sidenote-${index}`;
+            const children = cloneAstNode(definition);
 
-            const id = `footnote-popover-${++popoverIndex}`;
-            context.setProperty(reference, "ariaDescribedBy", id);
-            const popoverChildren = cloneAstNode(definition);
-
-            for (const child of popoverChildren) {
-              removeFootnoteBacklinks(child);
-            }
-
-            // SAFETY: the section visitor receives this HAST section node.
-            context.insertBefore(
-              node as HastNode,
-              // SAFETY: this object conforms to the HAST Element node shape.
-              {
-                type: "element",
-                tagName: "div",
-                properties: {
-                  className: ["footnote-popover"],
-                  hidden: true,
-                  id,
-                  role: "tooltip",
+            for (const child of children) removeFootnoteBacklinks(child);
+            context.setProperty(reference, "href", `#${id}`);
+            context.setProperty(reference, "dataFootnoteTarget", targetId);
+            context.setProperty(reference, "dataAnchor", anchor);
+            context.setProperty(reference, "ariaDescribedBy", null);
+            const notes = notesByBlock.get(block) ?? [];
+            // SAFETY: this object has the HAST element shape.
+            notes.push({
+              type: "element",
+              tagName: "aside",
+              properties: { className: ["sidenote"], role: "note", id, dataAnchor: anchor },
+              children: [
+                {
+                  type: "element",
+                  tagName: "sup",
+                  properties: { className: ["sidenote-number"] },
+                  children: cloneAstNode(reference.children),
                 },
-                children: popoverChildren,
-              } as HastNode,
-            );
+                ...children,
+              ],
+            } as HastNode);
+            notesByBlock.set(block, notes);
           }
 
-          // SAFETY: the section visitor receives this HAST section node.
+          for (const [block, notes] of notesByBlock) {
+            if (isElement(block) && block.tagName === "li") context.appendChild(block, notes);
+            else context.insertAfter(block, notes);
+          }
+
+          // Preserve unhandled references and definitions rather than breaking their links.
+          if (index !== referenceCount) return;
+          // SAFETY: the visitor supplies a HAST section and the replacement is a HAST element.
           context.replaceNode(
             node as HastNode,
-            // SAFETY: this object conforms to the HAST Element node shape.
             {
               type: "element",
               tagName: "template",
               properties: { dataFootnotesFallback: true },
-              // SAFETY: cloneAstNode preserves the supplied HAST section node.
+              // SAFETY: cloning preserves the HAST element.
               children: [cloneAstNode(node)] as HastNode[],
+              // SAFETY: the replacement has the HAST element shape.
             } as HastNode,
           );
         },

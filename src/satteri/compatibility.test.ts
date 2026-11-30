@@ -1,5 +1,5 @@
 import {
-  footnotePopovers,
+  footnoteSidenotes,
   githubAlerts,
   legacyTableAlignment,
   remarkSmartypantsCompatibility,
@@ -19,7 +19,7 @@ const options: CompileOptions = {
     },
   },
   mdastPlugins: [remarkSmartypantsCompatibility, githubAlerts],
-  hastPlugins: [footnotePopovers, legacyTableAlignment],
+  hastPlugins: [footnoteSidenotes, legacyTableAlignment],
 };
 
 test("preserves GitHub alert markup", async () => {
@@ -48,29 +48,35 @@ test("preserves legacy GFM table alignment attributes", async () => {
   assert.doesNotMatch(html, /style="text-align:/);
 });
 
-test("renders static popovers and keeps an inert footnote fallback", async () => {
+test("renders linked sidenotes after the referencing block", async () => {
   const { html } = await markdownToHtml(
     "A note[^1] and another reference[^1].\n\n[^1]: Definition with **bold** text.\n",
     options,
   );
 
-  assert.equal((html.match(/class="footnote-popover"/g) ?? []).length, 2);
-  assert.match(html, /aria-describedby="footnote-popover-1"/);
-  assert.match(html, /id="footnote-popover-1" role="tooltip"/);
-  assert.match(html, /<strong>bold<\/strong> text\.\s*<\/p>\s*<\/div>/);
+  assert.equal((html.match(/class="sidenote"/g) ?? []).length, 2);
+  assert.match(html, /href="#sidenote-1"[^>]*data-anchor="--sidenote-1"/);
+  assert.match(
+    html,
+    /<\/p><aside class="sidenote" role="note" id="sidenote-1" data-anchor="--sidenote-1">/,
+  );
+  assert.match(html, /<sup class="sidenote-number">1<\/sup>/);
+  assert.match(html, /<strong>bold<\/strong> text\./);
   assert.match(html, /<template data-footnotes-fallback><section data-footnotes/);
+  const notes = [...html.matchAll(/<aside class="sidenote"[^>]*>([\s\S]*?)<\/aside>/g)];
 
-  const popoverContents = [
-    ...html.matchAll(/<div class="footnote-popover"[^>]*>([\s\S]*?)<\/div>/g),
-  ].map(([, content]) => content ?? "");
+  for (const [, content] of notes) assert.doesNotMatch(content!, /data-footnote-backref/);
+});
 
-  assert.equal(popoverContents.length, 2);
+test("places notes inside list items after their paragraphs", async () => {
+  const { html } = await markdownToHtml(
+    "- Item[^a]\n\n[^a]: First paragraph.\n\n    Second paragraph.",
+    options,
+  );
 
-  for (const content of popoverContents) {
-    assert.doesNotMatch(content, /data-footnote-backref/);
-  }
-
-  assert.match(html, /id="footnote-popover-2"/);
+  assert.match(html, /<\/sup><aside class="sidenote"/);
+  assert.match(html, /Second paragraph\./);
+  assert.match(html, /<\/aside>\s*<\/li>/);
 });
 
 test("retains GFM task lists, autolinks, and strikethrough", async () => {

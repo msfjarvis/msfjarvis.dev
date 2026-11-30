@@ -196,98 +196,53 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
     <pagefind-modal reset-on-close></pagefind-modal>
     <PhotoSwipe />
     <Footer />
-    <script>
-      const footnoteReferences = document.querySelectorAll<HTMLAnchorElement>(
-        ".prose a[data-footnote-ref]",
-      );
-
-      for (const reference of footnoteReferences) {
-        const popover = document.getElementById(
-          reference.getAttribute("aria-describedby") ?? "",
-        );
-
-        if (
-          !(popover instanceof HTMLElement) ||
-          !popover.classList.contains("footnote-popover")
-        ) {
-          continue;
-        }
-
-        let closeTimeout: ReturnType<typeof setTimeout> | undefined;
-
-        const showPopover = () => {
-          if (closeTimeout) clearTimeout(closeTimeout);
-          popover.hidden = false;
-          const referenceRect = reference.getBoundingClientRect();
-          const popoverRect = popover.getBoundingClientRect();
-
-          const left = Math.max(
-            8,
-            Math.min(
-              referenceRect.left,
-              window.innerWidth - popoverRect.width - 8,
-            ),
-          );
-
-          const top =
-            referenceRect.bottom + popoverRect.height + 8 > window.innerHeight
-              ? Math.max(8, referenceRect.top - popoverRect.height - 8)
-              : referenceRect.bottom + 8;
-
-          popover.style.left = `${left}px`;
-          popover.style.top = `${top}px`;
-        };
-
-        const hidePopover = () => {
-          closeTimeout = setTimeout(() => {
-            popover.hidden = true;
-          }, 120);
-        };
-
-        popover.addEventListener("pointerenter", showPopover);
-        popover.addEventListener("pointerleave", hidePopover);
-
-        reference.addEventListener("pointerenter", showPopover);
-        reference.addEventListener("pointerleave", hidePopover);
-        reference.addEventListener("focus", showPopover);
-        reference.addEventListener("blur", hidePopover);
-        reference.addEventListener("click", (event) => event.preventDefault());
-        reference.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") popover.hidden = true;
-        });
-      }
-    </script>
   </body>
 </html>
 
 <style>
-  :global(.footnote-popover) {
-    position: fixed;
-    z-index: 100;
-    width: max-content;
-    max-width: min(24rem, calc(100vw - 1rem));
-    max-height: min(18rem, calc(100vh - 1rem));
-    overflow: auto;
-    padding: 0.65rem 0.8rem;
-    color: var(--text);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 0.35rem;
-    box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 18%);
-    font-size: 0.9rem;
-    line-height: 1.45;
+  :global(.sidenote) {
+    margin-block: 1rem;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    overflow-wrap: anywhere;
   }
 
-  :global(.footnote-popover[hidden]) {
-    display: none;
+  :global(.sidenote > :first-child + p) {
+    display: inline;
   }
 
-  :global(.footnote-popover > :first-child) {
-    margin-top: 0;
+  :global(.sidenote-number) {
+    margin-right: 0.35em;
+    color: var(--accent);
   }
 
-  :global(.footnote-popover > :last-child) {
+  :global(.sidenote > :last-child) {
     margin-bottom: 0;
+  }
+
+  @supports (anchor-name: attr(data-anchor type(<custom-ident>))) {
+    @media (min-width: 1400px) {
+      .prose {
+        position: relative;
+      }
+
+      :global(.prose a[data-anchor]) {
+        anchor-name: attr(data-anchor type(<custom-ident>));
+      }
+
+      :global(.prose .sidenote[data-anchor]) {
+        anchor-name: --previous-sidenote;
+        position: absolute;
+        position-anchor: attr(data-anchor type(<custom-ident>));
+        top: max(anchor(top), anchor(--previous-sidenote bottom, -1rem) + 1rem);
+        left: calc(100% + 1.5rem);
+        width: 11rem;
+        margin: 0;
+      }
+    }
   }
 
   .post-toc {
@@ -383,7 +338,7 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
     .post-toc {
       position: fixed;
       top: 50vh;
-      left: calc(50% + (var(--max-width) / 2) + 2rem);
+      right: calc(50% + (var(--max-width) / 2) + 2rem);
       transform: translateY(-50%);
       width: 12rem;
       max-height: calc(100vh - 4rem);
