@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "skills": {
+    "actor": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/actor/SKILL.md",
+      "computedHash": "61a4092c35a946b7b483be24d0582792b3533a9329bab41084cdf0f0a7c75898"
+    },
+    "docs": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/docs/SKILL.md",
+      "computedHash": "d9a91ac84e955a86fe1913ca84e328589c3a9a6947e9398b3c66c9c657f1fac9"
+    },
+    "fedify": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/fedify/SKILL.md",
+      "computedHash": "5e1e4f223a653699015ce6bb0de70181779f589573c237f19ec3a9c69dc95d7a"
+    },
+    "fedify-cli": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/fedify-cli/SKILL.md",
+      "computedHash": "53033949cbb292e74e29d29abd14aecb8116d7579e7cbd559f4cfbef86fc6a87"
+    },
+    "inbox": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/inbox/SKILL.md",
+      "computedHash": "4bf4873de266397cb992accb1d96de4c6bea93e2264f946186e01e636ada0790"
+    },
+    "migration": {
+      "source": "fedify-dev/fedify",
+      "commit": "14c2c26aac3ff55e2c861221dd9cab5650215478",
+      "sourceType": "github",
+      "skillPath": "claude-plugin/skills/migration/SKILL.md",
+      "computedHash": "6f004cb1ffb393747758b30fc3315b8dd83964aa9d7a37c587305f01b8065f00"
+    }
+  }
+}
