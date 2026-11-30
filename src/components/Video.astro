@@ -54,6 +54,7 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
       close.textContent = "Close";
       close.setAttribute("aria-label", "Close expanded video");
 
+      # SAFETY: This is cloning an element we know is an HTMLVideoElement
       const expanded = video.cloneNode(true) as HTMLVideoElement;
       expanded.removeAttribute("style");
       expanded.controls = true;
@@ -72,11 +73,14 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
       });
       dialog.addEventListener("close", () => {
         const resume = !expanded.paused;
+
         if (expanded.readyState >= 1 && Number.isFinite(expanded.currentTime)) {
           video.currentTime = expanded.currentTime;
         }
+
         expanded.pause();
         dialog.remove();
+
         if (resume) void video.play().catch(() => {});
         expand.focus();
       }, { once: true });
@@ -85,6 +89,7 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
       document.body.appendChild(dialog);
       dialog.showModal();
       close.focus();
+
       if (wasPlaying) void expanded.play().catch(() => {});
     });
 
