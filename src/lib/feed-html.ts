@@ -46,12 +46,16 @@ export function sizeMediaForFeeds(html: string, videoFocused: boolean): string {
 
 /**
  * Satteri keeps the original GFM footnotes in an inert template while emitting
- * popovers for the site layout. Feeds have no popover behavior, so restore the
- * original footnote section and remove the hidden popover copies.
+ * sidenotes for the site layout. Restore the original section for feeds.
  */
 export function restoreFootnotesForFeeds(html: string): string {
   const $ = load(html);
-  $(".footnote-popover").remove();
+  $(".sidenote").remove();
+  $("a[data-footnote-target]").each((_, reference) => {
+    const $reference = $(reference);
+    $reference.attr("href", `#${$reference.attr("data-footnote-target")}`);
+    $reference.removeAttr("data-footnote-target data-anchor");
+  });
   $("a[data-footnote-ref]").attr("aria-describedby", "footnote-label");
   $("template[data-footnotes-fallback]").each((_, template) => {
     const fallbackHtml = $(template).html();
