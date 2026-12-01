@@ -85,6 +85,61 @@ const postProps = Astro.props;
     };
 
     prepareMedia();
+
+    const rows = Array.from(shell.querySelectorAll(":scope > .vp-row"));
+
+    if (rows.length === 0) return;
+
+    let repeatingPageKey = null;
+
+    document.addEventListener("keyup", (event) => {
+      if (event.key === repeatingPageKey) repeatingPageKey = null;
+    });
+    window.addEventListener("blur", () => {
+      repeatingPageKey = null;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        (event.key !== "PageDown" && event.key !== "PageUp") ||
+        event.target?.closest?.("input, textarea, select, video, [contenteditable]:not([contenteditable='false'])") ||
+        document.querySelector(".pswp--open, dialog[open], [role='dialog'][aria-modal='true']")
+      ) {
+        return;
+      }
+
+      if (event.repeat) {
+        if (repeatingPageKey !== event.key) {
+          repeatingPageKey = event.key;
+          window.scrollTo({ top: window.scrollY, behavior: "instant" });
+        }
+
+        return;
+      }
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+      const positions = rows.map((row) =>
+        Math.max(0, Math.min(maxScroll, window.scrollY + row.getBoundingClientRect().top)),
+      );
+
+      const target =
+        event.key === "PageDown"
+          ? positions.find((position) => position > window.scrollY + 2)
+          : positions.findLast((position) => position < window.scrollY - 2);
+
+      if (target === undefined) return;
+      event.preventDefault();
+      window.scrollTo({
+        top: target,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    });
   })();
 </script>
 
