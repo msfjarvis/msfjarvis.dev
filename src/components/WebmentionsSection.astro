@@ -14,6 +14,7 @@ import { SITE_URL } from "../consts";
 
   <script>
     import { z } from "astro/zod";
+    import { sanitizeWebmentionContent } from "../lib/webmention-content";
 
     (async function loadWebmentions() {
       const aside = document.querySelector(".webmentions");
@@ -115,7 +116,7 @@ import { SITE_URL } from "../consts";
           : `<div class="webmention-avatar webmention-avatar-fallback" aria-hidden="true">${authorName.slice(0, 1).toUpperCase()}</div>`;
 
         const contentHtml = content
-          ? `<div class="webmention-text">${escapeHtml(content)}</div>`
+          ? `<div class="webmention-text">${sanitizeWebmentionContent(content)}</div>`
           : "";
 
         return `
