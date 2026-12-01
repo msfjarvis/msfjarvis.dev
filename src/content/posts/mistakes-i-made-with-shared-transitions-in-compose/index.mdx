@@ -12,6 +12,11 @@ import VideoRow from "../../../components/VideoRow.astro";
 import Figure from "../../../components/Figure.astro";
 import weird_pills from "./weird-pills.webp";
 
+
+> [!NOTE]
+> This post will look terrible in your feed readers and on phones, I apologize in advance.
+> You can hover over the individual videos and hit the 'Expand video' button at the bottom right if anything I'm saying is not clearly visible in the smaller size.
+
 Shared Element Transitions: You've never seen 'em. Kidding, kind of. I can't remember the last time I saw one in an app that was not a Google sample. They used to be pretty finicky as a platform feature and didn't work consistently, plus they seem to have relied on Fragments so it probably is no surprise nobody wanted anything to do with it.
 
 <VideoRow>
@@ -90,14 +95,19 @@ The next major issue I noticed was that if the same post was in both the "Hottes
   </div>
 </VideoRow>
 
-So what's the final result after all that?
+<VideoRow side={"left"}>
+  <div slot="media">
 
-<Video
-  src="https://media.msfjarvis.dev/shared-element-mistakes/final-version.webm"
-  label="Pretty cool!"
-  width={540}
-  height={1170}
-  playbackRate={0.5}
-/>
+      <Video
+        src="https://media.msfjarvis.dev/shared-element-mistakes/final-version.webm"
+        label="Pretty cool if I say so myself!"
+        playbackRate={0.5}
+      />
 
-Once more writing about the thing has taken more effort than doing the thing itself. I'm starting to make a habit of writing about [stumbling around new concepts](/posts/rewriting-claw-html-parser-for-over-the-air-updates/), whether that's good or bad remains to be seen!
+  </div>
+  <div slot="text">
+
+      And after all that struggle, this is the final result we get: a nice and clean animation that straddles the line between subtle and overt. Once more writing about the thing has taken more effort than doing the thing itself. I'm starting to make a habit of writing about [stumbling around new concepts](/posts/rewriting-claw-html-parser-for-over-the-air-updates/), whether that's good or bad remains to be seen!
+
+  </div>
+</VideoRow>
