@@ -57,6 +57,42 @@ export const mastodonSnapshots = {
     images: [],
     attachments: [],
   },
+  "https://fantastic.earth/@msfjarvis/117739286402592976": {
+    canonicalUrl: "https://fantastic.earth/@msfjarvis/117739286402592976",
+    richParagraphs: [
+      [
+        {
+          text: "It has taken two years but I finally found him, John OneTrick",
+        },
+      ],
+      [
+        {
+          text: "https://",
+          href: "https://tracker.gg/marvel-rivals/profile/ign/%E5%A4%A9%E8%82%98%E6%98%9F/heroes",
+        },
+        {
+          text: "tracker.gg/marvel-rivals/profi",
+          href: "https://tracker.gg/marvel-rivals/profile/ign/%E5%A4%A9%E8%82%98%E6%98%9F/heroes",
+        },
+        {
+          text: "le/ign/%E5%A4%A9%E8%82%98%E6%98%9F/heroes",
+          href: "https://tracker.gg/marvel-rivals/profile/ign/%E5%A4%A9%E8%82%98%E6%98%9F/heroes",
+        },
+      ],
+    ],
+    createdAt: "2026-12-06T12:08:55.585Z",
+    author: {
+      displayName: "Harsh Shandilya",
+      account: "@msfjarvis@fantastic.earth",
+    },
+    images: [
+      {
+        url: "https://fantastic.earth/system/media_attachments/files/117/739/286/279/616/860/original/d0f88aca348e3879.png",
+        alt: "The hero history of a player showing 1843 games of Iron Fist, with the second most played hero having only 9 games.",
+      },
+    ],
+    attachments: [],
+  },
   "https://infosec.exchange/@0xabad1dea/116900098449254586": {
     canonicalUrl: "https://infosec.exchange/@0xabad1dea/116900098449254586",
     richParagraphs: [
