@@ -48,8 +48,7 @@ const cmsValueSchema: z.ZodType<CmsValue> = z.lazy(() =>
 
 const cmsDataSchema = z.record(z.string(), cmsValueSchema);
 
-/** Games entries are always `src/content/games/<slug>/index.mdx`. */
-const FRAME_IMPORT = 'import Frame from "../../../components/Frame.astro";';
+const FRAME_IMPORT = 'import Frame from "@components/Frame.astro";';
 
 /** Parse a reel MDX file into the flat object the CMS fields bind to. */
 export function parseReelMdx(text: string): ReelEntry {

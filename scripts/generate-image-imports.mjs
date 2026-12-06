@@ -4,8 +4,8 @@ import fs from "fs";
 import path from "path";
 
 const DEFAULT_IMPORTS = [
-  'import Figure from "../../../components/Figure.astro";',
-  'import Gallery from "../../../components/Gallery.astro";',
+  'import Figure from "@components/Figure.astro";',
+  'import Gallery from "@components/Gallery.astro";',
 ];
 
 function generateImageImports(imageDir) {

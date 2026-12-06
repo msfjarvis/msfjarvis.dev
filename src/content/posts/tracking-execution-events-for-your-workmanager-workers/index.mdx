@@ -11,8 +11,8 @@ draft: false
 deleted: false
 ---
 
-import Figure from "../../../components/Figure.astro";
-import Gallery from "../../../components/Gallery.astro";
+import Figure from "@components/Figure.astro";
+import Gallery from "@components/Gallery.astro";
 import workmanager_metrics_dashboard from "./workmanager-metrics-dashboard.webp";
 
 [WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started) is Android Jetpack's first party solution to long-running background work. It takes care of dealing with the idiosyncrasies and differences between Android versions, and gives you a very simple API that lets you focus on _what_ needs to happen instead of the _how_. It's very well designed, and as someone who's had to deal with [JobScheduler](https://developer.android.com/reference/android/app/job/JobScheduler) and [AlarmManager](https://developer.android.com/reference/android/app/AlarmManager) years ago for this class of problems, it's a boon.
