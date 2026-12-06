@@ -1,16 +1,16 @@
 ---
 title: "Weeknotes: Week #49 (2026)"
-date: "2026-12-06T12:45:01.145Z"
-lastmod: "2026-12-06T12:45:01.145Z"
+date: "2026-12-06T23:43:00+05:30"
+lastmod: "2026-12-06T23:43:00+05:30"
 summary: "Time dilation has struck me again"
 tags:
-  - games
-  - writing
-  - food
-categories:
-  - weeknotes
-draft: true
+  - "games"
+  - "writing"
+  - "food"
+draft: false
 deleted: false
+categories:
+  - "weeknotes"
 ---
 
 import MastodonPost from "@components/MastodonPost.astro";
@@ -71,11 +71,12 @@ Moving the hangout to Sunday had the added benefit that [Swapnil](https://github
   src={coffee_table}
   title="Everyone got a different menu item and it was all delicious, definitely worth another visit when I'm in the area."
   alt="Several cups of coffee and a slice of cake on a small table."
+  small={true}
 />
 
 # Work
 
-Things at work are a bit hectic as my calendar is slowly being taken over by interviews and our Product Manager has been pitching some exciting ideas that I'm very desperately trying to find time to get involved with. My next 4 days have 5 separate interviews I need to take right before I leave for two weeks on vacation, so hopefully one of the candidates will be someone we can move forward through the pipeline. There was a cute Christmas pop-up in the campus on Wednesday
+Things at work are a bit hectic as my calendar is slowly being taken over by interviews and our Product Manager has been pitching some exciting ideas that I'm very desperately trying to find time to get involved with. My next 4 days have 5 separate interviews I need to take right before I leave for two weeks on vacation, so hopefully one of the candidates will be someone we can move forward through the pipeline. On Wednesday, there was an impromptu Christmas pop-up on the campus with some stalls selling trinkets.
 
 <Figure
   src={christmas_popup_at_work}
@@ -83,7 +84,7 @@ Things at work are a bit hectic as my calendar is slowly being taken over by int
   alt="People browsing Christmas-decorated market stalls outside an office building."
 />
 
-We got our annual holiday gift with a few options to pick from. There was a very nice Timbuk2 bag that would've been perfect but since I had just bought a backpack, I opted for a nice blue Nike jumper instead.
+When I opened my laptop the Cloudflare annual holiday gift email was waiting for me. One of the options was a very nice Timbuk2 bag that would've been perfect but since I had just bought a backpack, I opted for a nice blue Nike jumper instead.
 
 # Media
 
@@ -93,7 +94,7 @@ I finally published my blog post about [implementing shared element transitions 
 
 ## Reading
 
-I've made decent progress on [Witch King](/reading/witch-king), I'll probably wrap it up during my Singapore flight. [Akhil](https://akhilunnikrishnan.com/) solved a huge mystery of mine this week when he decided to play detective and suss out [what is the discography equivalent for an author](https://akhilunnikrishnan.com/2026/12/til-what-a-writers-complete-body-of-work-is-called/). No spoilers; go read his post but is something I've complained about so many times in these week notes, and I'm so glad someone finally nerd sniped themselves into getting me an answer. Thanks, Akhil!
+I've made decent progress on [Witch King](/reading/witch-king), I'll probably wrap it up during my Singapore flight. [Akhil](https://akhilunnikrishnan.com/) solved a huge mystery of mine this week when he decided to play detective and suss out [what is the discography equivalent for an author](https://akhilunnikrishnan.com/2026/12/til-what-a-writers-complete-body-of-work-is-called/). No spoilers; go read his post but it is something I've complained about so many times in these week notes, and I'm so glad someone finally nerd sniped themself into getting me an answer. Thanks, Akhil!
 
 ## Games
 
@@ -103,7 +104,7 @@ I've been working overtime in the Marvel Rivals mines and came across the textbo
 
 # Personal Projects
 
-Lots of homelab updates this week! I spent a couple of hours one day to sort out my [Prometheus Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) situation since I had rather poor visibility into the state of my homelab machines. Here's the broad changes on that front:
+Lots of homelab updates this week! I spent a couple of hours one day to sort out my [Prometheus Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) situation since I had rather poor visibility into the state of my homelab machines.
 
 1. Each machine now publishes a heartbeat to an [Uptime Kuma](https://uptimekuma.co/) server hosted separately by [Abhinav](https://abhinavsarkar.net/) as part of [stic.earth](https://stic.earth/).
 2. Alerts are fired when a [Tailscale](https://tailscale.com)[^2] node goes offline
@@ -114,12 +115,14 @@ New services were added as well:
 1. [Karakeep](https://karakeep.com/) is a bookmarking service that I picked because it checks my very banal requirements
    - Easily usable API
    - Decent mobile app options
-   - Archiving a copy of the page
+   - Automatically archives a copy of the bookmark
 
 I ended up soft forking the Android app I was using to add some missing features. The source code for it is [on my Forgejo](https://git.msfjarvis.dev/msfjarvis/karabau), and I've shared it with the maintainer if they wish to pull anything from it.
 To test out its [MCP](https://modelcontextprotocol.io) support I also experimented with OpenAI's [Secure MCP Tunnels](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) to bridge my instance to ChatGPT, and it worked flawlessly. That might be the next blog!
 
 2. [Multi Scrobbler](https://docs.multi-scrobbler.app/) is a music "scrobbling" service that records what you're listening to across services and collects them in a single place.
+
+With Last.fm shutting down API access for non-paying users and most third-party apps, I exported my data from it using [this tool](https://lastfm.ghan.nl/export/) and imported it into Multi Scrobbler. During this I discovered that Last.fm hadn't seen anything from me in the past 2 years because I had to press some buttons that I hadn't cared for. Clearly I don't _need_ scrobbling but it was easy to set up so why not take on the ops burden.
 
 # Cooking
 
