@@ -1,8 +1,10 @@
 import { load } from "cheerio";
 
+export type MastodonContentPart = { text: string; href?: string };
+
 export interface MastodonStatus {
   canonicalUrl: string;
-  paragraphs: string[];
+  richParagraphs: MastodonContentPart[][];
   createdAt: string;
   author: { displayName: string; account: string };
   images: Array<{ url: string; alt: string }>;
@@ -74,21 +76,35 @@ function parseStatusUrl(value: string): ParsedStatusUrl {
   };
 }
 
-function normalizeContent(value: string): string[] {
+interface ContentNode {
+  type: string;
+  data?: string;
+  name?: string;
+  attribs?: Record<string, string>;
+  children?: ContentNode[];
+}
+
+function normalizeRichContent(value: string): MastodonContentPart[][] {
   const $ = load(value, undefined, false);
   $("script, style").remove();
-  $("br").replaceWith("\n");
 
-  const paragraphs = $("p")
-    .toArray()
-    .map((paragraph) => $(paragraph).text().trim())
-    .filter(Boolean);
+  const parts = (nodes: ContentNode[], href?: string): MastodonContentPart[] =>
+    nodes.flatMap((node): MastodonContentPart[] => {
+      if (node.type === "text") return [{ text: node.data ?? "", ...(href && { href }) }];
 
-  if (paragraphs.length > 0) return paragraphs;
+      if (node.name === "br") return [{ text: "\n" }];
 
-  const text = $.root().text().trim();
+      const link = node.name === "a" ? httpUrl(node.attribs?.href) : href;
 
-  return text ? [text] : [];
+      return parts(node.children ?? [], link);
+    });
+
+  const paragraphs = $("p").toArray();
+
+  return (paragraphs.length ? paragraphs : [$.root().get(0)])
+    .filter((node) => node !== undefined)
+    .map((node) => parts(node.children))
+    .filter((paragraph) => paragraph.some((part) => part.text.trim()));
 }
 
 function requiredRecord(value: JsonValue | undefined, label: string): JsonObject {
@@ -147,7 +163,7 @@ function normalizeStatus(value: JsonValue, requested: ParsedStatusUrl): Mastodon
 
   return {
     canonicalUrl: requested.canonicalUrl,
-    paragraphs: normalizeContent(data.content),
+    richParagraphs: normalizeRichContent(data.content),
     createdAt: parseTimestamp(data.created_at),
     author: {
       displayName: account.display_name,
@@ -164,14 +180,6 @@ function snapshotString(value: JsonValue | undefined, label: string): string {
   }
 
   return value;
-}
-
-function snapshotStringList(value: JsonValue | undefined, label: string): string[] {
-  if (!Array.isArray(value)) {
-    throw new Error(`Invalid Mastodon status snapshot: ${label}`);
-  }
-
-  return value.map((item, index) => snapshotString(item, `${label}[${index}]`));
 }
 
 function snapshotList(
@@ -200,7 +208,6 @@ function normalizeSnapshot(value: JsonValue, canonicalUrl: string): MastodonStat
   }
 
   const author = requiredRecord(data.author, "author");
-  const paragraphs = snapshotStringList(data.paragraphs, "paragraphs");
 
   const images = snapshotList(data.images, "images", ["url", "alt"]).map(({ url, alt }) => ({
     url,
@@ -211,9 +218,26 @@ function normalizeSnapshot(value: JsonValue, canonicalUrl: string): MastodonStat
     ({ url, label }) => ({ url, label }),
   );
 
+  const richParagraphs = data.richParagraphs;
+
+  if (!Array.isArray(richParagraphs)) {
+    throw new Error("Invalid Mastodon status snapshot: richParagraphs");
+  }
+
   return {
     canonicalUrl,
-    paragraphs,
+    richParagraphs: richParagraphs.map((paragraph) => {
+      if (!Array.isArray(paragraph))
+        throw new Error("Invalid Mastodon status snapshot: richParagraphs");
+
+      return paragraph.map((part) => {
+        const record = requiredRecord(part, "richParagraphs part");
+        const text = snapshotString(record.text, "richParagraphs text");
+        const href = httpUrl(record.href);
+
+        return { text, ...(href && { href }) };
+      });
+    }),
     createdAt: parseTimestamp(data.createdAt),
     author: {
       displayName: snapshotString(author.displayName, "author.displayName"),

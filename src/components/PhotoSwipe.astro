@@ -123,6 +123,17 @@
 
     const lightbox = new PhotoSwipeLightbox(options);
 
+    lightbox.addFilter("itemData", (itemData) => {
+      const image = itemData.element?.querySelector("img");
+
+      if (!itemData.width && image?.naturalWidth && image.naturalHeight) {
+        itemData.width = image.naturalWidth;
+        itemData.height = image.naturalHeight;
+      }
+
+      return itemData;
+    });
+
     lightbox.on("uiRegister", () => {
       const ui = lightbox.pswp?.ui;
 

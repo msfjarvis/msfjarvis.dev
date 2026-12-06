@@ -19,7 +19,7 @@ type StatusPayload = {
 test("loads a snapshot using the normalized status URL", () => {
   const snapshot: MastodonStatus = {
     canonicalUrl: statusUrl,
-    paragraphs: ["A saved post"],
+    richParagraphs: [[{ text: "A saved post" }]],
     createdAt: "2026-07-11T12:00:00.000Z",
     author: { displayName: "Ada", account: "@ada@infosec.exchange" },
     images: [],
@@ -135,11 +135,53 @@ test("normalizes status content and usable attachments", async () => {
       }),
   });
 
-  assert.deepEqual(status.paragraphs, ["Hello world\nagain", "Next"]);
+  assert.deepEqual(status.richParagraphs, [
+    [{ text: "Hello " }, { text: "world" }, { text: "\n" }, { text: "again" }],
+    [{ text: "Next" }],
+  ]);
   assert.deepEqual(status.images, [{ url: "https://cdn.example/image.png", alt: "An image" }]);
   assert.deepEqual(status.attachments, [
     { url: "https://cdn.example/video.mp4", label: "A video" },
   ]);
+});
+
+test("preserves safe link targets and text in refreshed snapshots", async () => {
+  const status = await fetchMastodonStatus({
+    url: statusUrl,
+    fetchImpl: async () =>
+      validStatus({
+        content:
+          '<p>See <a href="https://example.com/full">this <strong>link</strong></a><br><a href="javascript:alert(1)">unsafe</a></p>',
+      }),
+  });
+
+  assert.deepEqual(status.richParagraphs, [
+    [
+      { text: "See " },
+      { text: "this ", href: "https://example.com/full" },
+      { text: "link", href: "https://example.com/full" },
+      { text: "\n" },
+      { text: "unsafe" },
+    ],
+  ]);
+  assert.deepEqual(
+    getMastodonStatusSnapshot({ url: statusUrl, snapshots: { [statusUrl]: status } })
+      .richParagraphs,
+    status.richParagraphs,
+  );
+});
+
+test("rejects snapshots without rich content", () => {
+  assert.throws(
+    () =>
+      getMastodonStatusSnapshot({
+        url: statusUrl,
+        snapshots: {
+          [statusUrl]: { canonicalUrl: statusUrl, author: {}, images: [], attachments: [] },
+        },
+      }),
+    /richParagraphs/,
+  );
 });
 
 test("uses the requested URL instead of validating the API URL", async () => {

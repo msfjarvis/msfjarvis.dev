@@ -5,10 +5,22 @@ import type { MastodonStatus } from "../lib/mastodon.ts";
 export const mastodonSnapshots = {
   "https://fantastic.earth/@msfjarvis/117284587802078178": {
     canonicalUrl: "https://fantastic.earth/@msfjarvis/117284587802078178",
-    paragraphs: [
-      "New facts have come to light in this investigation and the updated hypothesis now states that I am the world's greatest idiot.",
-      "Turns out I have been typing in my PIN via muscle memory instead of actual memorization for the past 18 months, and the actual PIN is one digit off than what I had intended/remembered. When I consciously think about it I get the PIN wrong, when I remove my brain from the equation I get it right.",
-      "The human brain is a beautiful enigma.",
+    richParagraphs: [
+      [
+        {
+          text: "New facts have come to light in this investigation and the updated hypothesis now states that I am the world's greatest idiot.",
+        },
+      ],
+      [
+        {
+          text: "Turns out I have been typing in my PIN via muscle memory instead of actual memorization for the past 18 months, and the actual PIN is one digit off than what I had intended/remembered. When I consciously think about it I get the PIN wrong, when I remove my brain from the equation I get it right.",
+        },
+      ],
+      [
+        {
+          text: "The human brain is a beautiful enigma.",
+        },
+      ],
     ],
     createdAt: "2026-09-17T04:53:05.553Z",
     author: {
@@ -20,9 +32,22 @@ export const mastodonSnapshots = {
   },
   "https://fantastic.earth/@msfjarvis/117336964230291690": {
     canonicalUrl: "https://fantastic.earth/@msfjarvis/117336964230291690",
-    paragraphs: [
-      "After Amit's opening keynote and lightning talk, almost every session I've seen in the AOSP devroom has had blatantly Claude generated slides. Very disappointing that people continue to delegate prose to LLMs when they're knowledgeable enough about the topic at hand to do it themselves.",
-      "#IndiaFOSS",
+    richParagraphs: [
+      [
+        {
+          text: "After Amit's opening keynote and lightning talk, almost every session I've seen in the AOSP devroom has had blatantly Claude generated slides. Very disappointing that people continue to delegate prose to LLMs when they're knowledgeable enough about the topic at hand to do it themselves.",
+        },
+      ],
+      [
+        {
+          text: "#",
+          href: "https://fantastic.earth/tags/IndiaFOSS",
+        },
+        {
+          text: "IndiaFOSS",
+          href: "https://fantastic.earth/tags/IndiaFOSS",
+        },
+      ],
     ],
     createdAt: "2026-09-26T10:53:06.425Z",
     author: {
@@ -34,8 +59,12 @@ export const mastodonSnapshots = {
   },
   "https://infosec.exchange/@0xabad1dea/116900098449254586": {
     canonicalUrl: "https://infosec.exchange/@0xabad1dea/116900098449254586",
-    paragraphs: [
-      "Odin got a bit hyper this morning when he realized that mommy had *not* snuck out the door at the crack of dawn this time",
+    richParagraphs: [
+      [
+        {
+          text: "Odin got a bit hyper this morning when he realized that mommy had *not* snuck out the door at the crack of dawn this time",
+        },
+      ],
     ],
     createdAt: "2026-07-11T07:12:23.625Z",
     author: {
@@ -52,8 +81,12 @@ export const mastodonSnapshots = {
   },
   "https://infosec.exchange/@0xabad1dea/116946074763792559": {
     canonicalUrl: "https://infosec.exchange/@0xabad1dea/116946074763792559",
-    paragraphs: [
-      "Public Transport Odin on his way to say goodbye to the Jesuit scholars before they return to Rome",
+    richParagraphs: [
+      [
+        {
+          text: "Public Transport Odin on his way to say goodbye to the Jesuit scholars before they return to Rome",
+        },
+      ],
     ],
     createdAt: "2026-07-19T10:04:46.508Z",
     author: {
@@ -74,7 +107,13 @@ export const mastodonSnapshots = {
   },
   "https://infosec.exchange/@0xabad1dea/116980897659510296": {
     canonicalUrl: "https://infosec.exchange/@0xabad1dea/116980897659510296",
-    paragraphs: ["Someone needed an extra big brushie and wasn’t too thrilled about it"],
+    richParagraphs: [
+      [
+        {
+          text: "Someone needed an extra big brushie and wasn’t too thrilled about it",
+        },
+      ],
+    ],
     createdAt: "2026-07-25T13:40:41.730Z",
     author: {
       displayName: "abadidea",

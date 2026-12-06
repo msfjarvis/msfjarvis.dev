@@ -28,23 +28,18 @@ const displayTimestamp = new Intl.DateTimeFormat("en-GB", {
   </header>
 
   <div class="mastodon-post__content">
-    {status.paragraphs.map((paragraph) => (
-      <p>
-        {paragraph.split("\n").map((line, index) => (
-          <>
-            {index > 0 && <br />}
-            {line}
-          </>
-        ))}
-      </p>
+    {status.richParagraphs.map((paragraph) => (
+      <p>{paragraph.map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</p>
     ))}
   </div>
 
   {status.images.length > 0 && (
-    <div class="mastodon-post__media-grid">
+    <div class="mastodon-post__media-grid" data-pswp-gallery>
       {status.images.map((image) => (
         <figure class="mastodon-post__media">
-          <img src={image.url} alt={image.alt} loading="lazy" />
+          <a class="pswp-gallery-item" href={image.url} data-pswp-caption={image.alt}>
+            <img src={image.url} alt={image.alt} loading="lazy" />
+          </a>
         </figure>
       ))}
     </div>
@@ -113,6 +108,8 @@ const displayTimestamp = new Intl.DateTimeFormat("en-GB", {
     margin-top: 1.25rem;
     font-size: 1.05rem;
     line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
   .mastodon-post__content p:last-child,
@@ -130,6 +127,11 @@ const displayTimestamp = new Intl.DateTimeFormat("en-GB", {
   .mastodon-post__media {
     min-inline-size: 0;
     margin: 0;
+  }
+
+  .mastodon-post__media a {
+    display: block;
+    border: 0;
   }
 
   .mastodon-post__media img {
