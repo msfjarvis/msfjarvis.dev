@@ -13,9 +13,6 @@ draft: false
 deleted: false
 ---
 
-import Figure from "@components/Figure.astro";
-import github_packages_support_response from "./github_packages_support_response.webp";
-
 > UPDATE(06/06/2020): The Android Gradle Plugin supports Gradle's inbuilt `maven-publish` plugin since version 4.0.0, so I've added the updated process for utilising it at the beginning of this guide. The previous post follows that section.
 
 GitHub released the Package Registry beta in May of this year, and graduated it to public availability in Universe 2019, rebranded as [GitHub Packages](https://github.com/features/packages "GitHub Packages"). It supports NodeJS, Docker, Maven, Gradle, NuGet, and RubyGems. That's a LOT of ground covered for a service that's about one year old.
@@ -282,9 +279,6 @@ That's it! Once you push to GitHub, you'll see the [action running](https://gith
 
 The requirement to authenticate for packages is a significant problem with GitHub Packages' adoption, giving an edge to solutions like [JitPack](https://jitpack.io) which handle the entire process automagically. As mentioned earlier, I did contact GitHub support about it and got this back.
 
-<Figure
-  src={github_packages_support_response}
-  alt="GitHub support reply about authentication requirement for packages"
-/>
+![GitHub support reply about authentication requirement for packages](https://media.msfjarvis.dev/content/posts/publishing-an-android-library-to-github-packages/github_packages_support_response.webp)
 
 My interpretation of this is quite simply that **it's gonna take a while**. I hope not :)

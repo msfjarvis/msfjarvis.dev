@@ -6,17 +6,17 @@ import test from "node:test";
 const entry: ReelEntry = {
   title: "HoloTrials: Case Covered",
   date: "2026-09-13",
-  cover: "./cover.webp",
+  cover: "https://media.msfjarvis.dev/content/games/holotrials/cover.webp",
   subtitle: "Thirty-one frames, left to right.",
   frames: [
     {
-      src: "./opening_shot.webp",
+      src: "https://media.msfjarvis.dev/content/games/holotrials/opening_shot.webp",
       alt: "Wide view of a low-poly schoolyard.",
       title: "Schoolyard, first frame",
       caption: "Wide shot of the schoolyard.",
     },
     {
-      src: "./cover.webp",
+      src: "https://media.msfjarvis.dev/content/games/holotrials/cover.webp",
       alt: "Kronii in the trial room.",
       title: "Ouro Kronii, trial room",
       caption: "Eyes closed, one hand raised.",
@@ -29,9 +29,8 @@ test("reel entries round-trip through the custom format", () => {
 
   assert.match(mdx, /^---\ntitle: "HoloTrials: Case Covered"\n/);
   assert.match(mdx, /^import Frame from "@components\/Frame\.astro";$/m);
-  assert.match(mdx, /^import opening_shot from "\.\/opening_shot\.webp";$/m);
-  assert.match(mdx, /^import cover from "\.\/cover\.webp";$/m);
-  assert.match(mdx, /image=\{opening_shot\}/);
+  assert.doesNotMatch(mdx, /^import .*webp/m);
+  assert.ok(mdx.includes(`image={"${entry.frames[0]?.src}"}`));
 
   assert.deepEqual(parseReelMdx(mdx), entry);
 });
@@ -44,29 +43,19 @@ test("an omitted subtitle is not written or parsed", () => {
   assert.deepEqual(parseReelMdx(mdx), withoutSubtitle);
 });
 
-test("repeated images share a single import", () => {
-  const mdx = formatReelMdx({
-    ...entry,
-    frames: [...entry.frames, { ...entry.frames[0]! }],
-  });
-
-  assert.equal(mdx.match(/import opening_shot/g)?.length, 1);
-  assert.equal(parseReelMdx(mdx).frames.length, 3);
-});
-
 test("plain string image attributes are accepted", () => {
   const mdx = [
     "---",
     'title: "Plain"',
     'date: "2026-09-13"',
-    'cover: "./cover.webp"',
+    'cover: "https://example.com/cover.webp"',
     "---",
     "",
-    '<Frame image="./shot.webp" title="Shot" caption="Caption" alt="Alt" />',
+    '<Frame image="https://example.com/shot.webp" title="Shot" caption="Caption" alt="Alt" />',
     "",
   ].join("\n");
 
   assert.deepEqual(parseReelMdx(mdx).frames, [
-    { src: "./shot.webp", alt: "Alt", title: "Shot", caption: "Caption" },
+    { src: "https://example.com/shot.webp", alt: "Alt", title: "Shot", caption: "Caption" },
   ]);
 });

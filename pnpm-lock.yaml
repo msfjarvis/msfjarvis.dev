@@ -270,9 +270,6 @@ importers:
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
-      '@xingwangzhe/satteri-photoswipe':
-        specifier: ^0.2.7
-        version: 0.2.7(satteri@0.11.7)
       js-yaml:
         specifier: ^5.5.0
         version: 5.5.0
@@ -1811,11 +1808,6 @@ packages:
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
-
-  '@xingwangzhe/satteri-photoswipe@0.2.7':
-    resolution: {integrity: sha512-QC9JdEQD+FQ9DiIMsmdeGTarzwiVImzHntkf/Ys6ZfQMmnKke5VvXJCFuvDp7n+/7olMR6CWHS1lJ3ej6bvcBQ==}
-    peerDependencies:
-      satteri: '>=0.8.0'
 
   abort-controller@3.0.0:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
@@ -4248,10 +4240,6 @@ snapshots:
       '@types/yargs-parser': 21.0.3
 
   '@ungap/structured-clone@1.4.0': {}
-
-  '@xingwangzhe/satteri-photoswipe@0.2.7(satteri@0.11.7)':
-    dependencies:
-      satteri: 0.11.7
 
   abort-controller@3.0.0:
     dependencies:

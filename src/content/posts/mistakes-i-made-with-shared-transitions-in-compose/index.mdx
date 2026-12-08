@@ -13,8 +13,6 @@ videoFocused: true
 
 import Video from "@components/Video.astro";
 import VideoRow from "@components/VideoRow.astro";
-import Figure from "@components/Figure.astro";
-import weird_pills from "./weird-pills.webp";
 
 > [!NOTE]
 > This post will look terrible in your feed readers and on phones, I apologize in advance.
@@ -92,7 +90,9 @@ The next major issue I noticed was that if the same post was in both the "Hottes
 
   </div>
   <div slot="media">
-    <Figure src={weird_pills} small={true} />
+
+![](https://media.msfjarvis.dev/content/posts/mistakes-i-made-with-shared-transitions-in-compose/weird-pills.webp)
+
   </div>
 </VideoRow>
 

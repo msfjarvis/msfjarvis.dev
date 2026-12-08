@@ -10,6 +10,7 @@ import {
   isImportedBook,
 } from "../lib/cms/open-library-book-import";
 import { formatReelMdx, parseReelMdx } from "../lib/cms/reel-format";
+import { MEDIA_BASE_URL } from "../lib/media";
 import { deriveWeeknoteMetadata } from "../lib/weeknote-metadata";
 import CMS, { type CmsConfig } from "@sveltia/cms";
 import { z } from "astro/zod";
@@ -89,78 +90,10 @@ CMS.registerFieldType("open-library-book", createOpenLibraryBookField(cmsReact))
 
 // ─── Reel format ──────────────────────────────────────────────────────────
 
-// The games collection edits a structured frame list, but the file on
-// disk keeps Astro's ImageMetadata imports so Frame.astro gets real
-// width/height values without the editor touching an import statement.
+// The games collection edits a structured list of frames and their image URLs.
 CMS.registerCustomFormat("reel-mdx", "mdx", {
   fromFile: parseReelMdx,
   toFile: formatReelMdx,
-});
-
-// ─── Figure editor component ──────────────────────────────────────────────
-
-const FIGURE_MDX_PATTERN = /^<Figure\s+([\s\S]+?)\s*\/>\s*$/;
-const ATTR_PATTERN = /(\w+)="((?:\\.|[^"\\])*)"/g;
-
-function escapeAttr(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-}
-
-function unescapeAttr(value: string): string {
-  return value.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
-}
-
-function parseAttrs(str: string) {
-  const attrs = new Map<string, string>();
-  ATTR_PATTERN.lastIndex = 0;
-  let m: RegExpExecArray | null;
-
-  while ((m = ATTR_PATTERN.exec(str)) !== null) {
-    attrs.set(m[1], unescapeAttr(m[2]));
-  }
-
-  return attrs;
-}
-
-CMS.registerEditorComponent({
-  id: "figure",
-  label: "Figure",
-  fields: [
-    { name: "src", label: "Image", widget: "image" },
-    { name: "alt", label: "Alt text", widget: "text", required: false },
-    {
-      name: "title",
-      label: "Title/caption",
-      widget: "string",
-      required: false,
-    },
-  ],
-  pattern: FIGURE_MDX_PATTERN,
-  fromBlock(match: RegExpMatchArray) {
-    const attrs = parseAttrs(match[1] ?? "");
-
-    return {
-      src: attrs.get("src"),
-      alt: attrs.get("alt") ?? "",
-      title: attrs.get("title") ?? "",
-    };
-  },
-  toBlock(data: Record<string, string>) {
-    const parts = [`src="${escapeAttr(data.src)}"`];
-
-    if (data.alt) parts.push(`alt="${escapeAttr(data.alt)}"`);
-
-    if (data.title) parts.push(`title="${escapeAttr(data.title)}"`);
-
-    return `<Figure ${parts.join(" ")} />`;
-  },
-  toPreview(data: Record<string, string>) {
-    const img = `<img src="${data.src}" alt="${data.alt ?? ""}">`;
-
-    return data.title
-      ? `<figure>${img}<figcaption>${data.title}</figcaption></figure>`
-      : `<figure>${img}</figure>`;
-  },
 });
 
 // ─── CMS configuration ────────────────────────────────────────────────────
@@ -168,6 +101,21 @@ CMS.registerEditorComponent({
 // Sveltia has no ISO-week template tag. Calculate the configured default at
 // load time instead, matching the CLI's canonical weeknote naming scheme.
 const newWeeknote = deriveWeeknoteMetadata(new Date());
+const r2AccountId = import.meta.env.PUBLIC_R2_ACCOUNT_ID;
+const r2AccessKeyId = import.meta.env.PUBLIC_R2_ACCESS_KEY_ID;
+
+// Only public identifiers are bundled. Sveltia asks editors for the secret key.
+const r2Library =
+  r2AccountId && r2AccessKeyId
+    ? {
+        account_id: r2AccountId,
+        access_key_id: r2AccessKeyId,
+        bucket: import.meta.env.PUBLIC_R2_BUCKET || "blog-images",
+        default: true,
+        prefix: "content/",
+        public_url: MEDIA_BASE_URL,
+      }
+    : false;
 
 const config: CmsConfig = {
   load_config_file: false,
@@ -181,21 +129,19 @@ const config: CmsConfig = {
     base_url: "https://sveltia-cms-auth.tiger-shark.workers.dev/",
     skip_ci: true,
   },
+  field_defaults: {
+    // The built-in Image tool's Title field is stored as a Markdown image title.
+    richtext: { captioned_images: false },
+  },
   media_libraries: {
-    cloudflare_r2: {
-      access_key_id: "a1e50eaa4bbd04c61611f5c20545ea6a",
-      bucket: "blog-images",
-      account_id: "07d4cd9cc7e8077fcafc5dd2fc30391b",
-      public_url: "https://pub-fc205806d138406e8667d8d0c8a32a9f.r2.dev",
-    },
-    default: {
-      config: {
-        transformations: {
-          raster_image: { format: "webp", quality: 85 },
-          svg: { optimize: true },
-        },
+    default: false,
+    all: {
+      transformations: {
+        raster_image: { format: "webp", quality: 85 },
+        svg: { optimize: true },
       },
     },
+    cloudflare_r2: r2Library,
   },
   collections: [
     {
@@ -207,8 +153,6 @@ const config: CmsConfig = {
       create: true,
       path: "{{slug}}/index",
       slug: "{{slug}}",
-      media_folder: "",
-      public_folder: "",
       editor: { preview: true },
       fields: [
         { label: "Title", name: "title", widget: "string" },
@@ -252,7 +196,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
-          editor_components: ["code-block", "image", "figure"],
+          editor_components: ["code-block", "image"],
           modes: ["raw", "rich_text"],
         },
       ],
@@ -266,8 +210,6 @@ const config: CmsConfig = {
       create: true,
       path: "{{slug}}/index",
       slug: "{{slug}}",
-      media_folder: "",
-      public_folder: "",
       editor: { preview: false },
       fields: [
         { label: "Title", name: "title", widget: "string" },
@@ -314,8 +256,6 @@ const config: CmsConfig = {
       // The importer stores its result as an object. Declare the nested
       // title field below so Sveltia can validate this slug template.
       slug: "{{bookImport.bookTitle}}",
-      media_folder: "",
-      public_folder: "",
       summary: "{{bookTitle}} — {{readingShelf}}",
       sortable_fields: {
         fields: ["readingLastReadAt"],
@@ -417,8 +357,6 @@ const config: CmsConfig = {
       create: true,
       path: "{{slug}}/index",
       slug: newWeeknote.slug,
-      media_folder: "",
-      public_folder: "",
       editor: { preview: true },
       fields: [
         {
@@ -467,7 +405,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
-          editor_components: ["code-block", "image", "figure"],
+          editor_components: ["code-block", "image"],
           modes: ["raw", "rich_text"],
         },
       ],
@@ -480,8 +418,6 @@ const config: CmsConfig = {
       create: true,
       path: "{{slug}}/index",
       slug: "{{slug}}",
-      media_folder: "",
-      public_folder: "",
       editor: { preview: false },
       fields: [
         { label: "Title", name: "title", widget: "string" },

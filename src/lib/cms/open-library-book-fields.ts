@@ -25,11 +25,9 @@ export const openLibraryBookMetadataFields = [
   {
     label: "Cover",
     name: "bookCover",
-    widget: "string",
-    pattern: [
-      "^(?:$|https://[^\\s]+|\\./[^\\s]+)$",
-      "Use an https URL or a relative path beginning with ./",
-    ],
+    widget: "image",
+    choose_url: true,
+    pattern: ["^(?:$|https://[^\\s]+)$", "Use an https URL"],
     required: false,
   },
   {

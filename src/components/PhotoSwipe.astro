@@ -2,7 +2,8 @@
   import "photoswipe/style.css";
   import PhotoSwipe from "photoswipe";
   import PhotoSwipeLightbox from "photoswipe/lightbox";
-  import { defaultSelector } from "@xingwangzhe/satteri-photoswipe";
+
+  const defaultSelector = "a.pswp-gallery-item";
 
   type PhotoSwipeUI = NonNullable<PhotoSwipeLightbox["pswp"]>["ui"];
 
@@ -122,16 +123,40 @@
     }
 
     const lightbox = new PhotoSwipeLightbox(options);
+    const loadedSizes = new Map<string, [number, number]>();
 
     lightbox.addFilter("itemData", (itemData) => {
       const image = itemData.element?.querySelector("img");
+      const size = loadedSizes.get(itemData.src ?? "");
 
-      if (!itemData.width && image?.naturalWidth && image.naturalHeight) {
+      if (size) {
+        [itemData.width, itemData.height] = size;
+      } else if (!itemData.width && image?.naturalWidth && image.naturalHeight) {
         itemData.width = image.naturalWidth;
         itemData.height = image.naturalHeight;
       }
 
       return itemData;
+    });
+
+    // A new R2 image has no build-time dimensions. The slide can open before
+    // its lazy thumbnail loads, so update it once PhotoSwipe loads the full source.
+    lightbox.on("loadComplete", ({ slide, content }) => {
+      const src = content.data.src;
+      const image = content.element;
+
+      if (slide.width || !src || !(image instanceof HTMLImageElement) || !image.naturalWidth) return;
+
+      const size: [number, number] = [image.naturalWidth, image.naturalHeight];
+
+      loadedSizes.set(src, size);
+      queueMicrotask(() => {
+        if (!content.hasSlide || content.slide !== slide) return;
+
+        [content.width, content.height] = size;
+        [slide.width, slide.height] = size;
+        slide.resize();
+      });
     });
 
     lightbox.on("uiRegister", () => {

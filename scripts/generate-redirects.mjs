@@ -124,8 +124,14 @@ function main() {
   // Hugo used to generate these at /index.xml, they're now at /rss.xml, manually redirect old feed readers.
   lines.push(`/index.xml /rss.xml 301`);
   lines.push(`/notes/index.xml /notes/rss.xml 301`);
-  // I moved my picture out from the /images path
-  lines.push(`/images/harsh-shandilya.webp /harsh-shandilya.webp 301`);
+  // Keep previously published image URLs working after the R2 migration.
+  lines.push(
+    `/images/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301`,
+  );
+  lines.push(`/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301`);
+  lines.push(
+    `/posts/how-i-use-git/diff-so-fancy-screenshot.webp https://media.msfjarvis.dev/content/posts/how-i-use-git/diff-so-fancy-screenshot.webp 301`,
+  );
 
   const dest = join(PROJECT_ROOT, "public", "_redirects");
   writeFileSync(dest, lines.join("\n"), "utf8");

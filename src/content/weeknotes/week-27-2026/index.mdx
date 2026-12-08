@@ -12,27 +12,9 @@ draft: false
 deleted: false
 ---
 
-import Figure from "@components/Figure.astro";
 import Gallery from "@components/Gallery.astro";
-import chicken_meal_at_maravanthe from "./chicken-meal-at-maravanthe.webp";
-import chickpea_curry from "./chickpea-curry.webp";
-import clickhouse_ad from "./clickhouse-ad.webp";
-import cloudflare_security_rules_dark from "./cloudflare-security-rules-dark.webp";
-import cloudflare_security_rules_light from "./cloudflare-security-rules-light.webp";
-import curries_at_zaitoon from "./curries-at-zaitoon.webp";
-import da_moon from "./da-moon.webp";
-import egg_rice from "./egg-rice.webp";
-import fail2ban_dark from "./fail2ban-dark.webp";
-import fail2ban_light from "./fail2ban-light.webp";
-import faluda_at_zaitoon from "./faluda-at-zaitoon.webp";
-import kebabs_at_zaitoon from "./kebabs-at-zaitoon.webp";
 
-<Figure
-  src={da_moon}
-  title="I don't think I did justice to how pretty the Moon looked that night"
-  alt="Bright moon glowing through palm leaves against a dark night sky"
-  small={true}
-/>
+![Bright moon glowing through palm leaves against a dark night sky](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/da-moon.webp "I don't think I did justice to how pretty the Moon looked that night")
 
 # Personal
 
@@ -47,40 +29,22 @@ I've been ramping up my reading so I can hit my self imposed 24 books a year goa
 The group chat had planned a visit to [Zaitoon](https://thezaitoon.com/) last week which kept getting put off for one reason or another, but we finally were able to make time this week. The food was excellent, even though I'm not usually a mutton enjoyer I quite liked the curry we got. Will definitely be visiting again!
 
 <Gallery>
-  <Figure
-    src={curries_at_zaitoon}
-    title="Everything in the main course was delicious"
-    alt="Restaurant table with a variety of naan, and two rich curries in white bowls"
-  />
-  <Figure
-    src={kebabs_at_zaitoon}
-    title="A little drier than I would've liked but still quite tasty"
-    alt="Plate of grilled kebabs with dipping sauces, fries, and onions"
-  />
-  <Figure
-    src={faluda_at_zaitoon}
-    title="We made a mess trying to split this four ways lol"
-    alt="Tall faluda dessert with ice cream, wafers, fruit, and a small paper umbrella"
-  />
+
+![Restaurant table with a variety of naan, and two rich curries in white bowls](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/curries-at-zaitoon.webp "Everything in the main course was delicious")
+
+![Plate of grilled kebabs with dipping sauces, fries, and onions](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/kebabs-at-zaitoon.webp "A little drier than I would've liked but still quite tasty")
+
+![Tall faluda dessert with ice cream, wafers, fruit, and a small paper umbrella](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/faluda-at-zaitoon.webp "We made a mess trying to split this four ways lol")
+
 </Gallery>
 
 We decided to burn the calories by walking back home, and came across a ClickHouse ad on a billboard, definitely "only in Bengaluru"! Funnily enough the very next day I saw this post on [Lobsters](https://lobste.rs) : ["ClickHouse is winning the observability wars"](https://matduggan.com/clickhouse-is-winning-the-observability-wars/).
 
-<Figure
-  src={clickhouse_ad}
-  title="Only in Bengaluru am I subjected to database companies advertising on the streets"
-  alt="Large ClickHouse billboard above a road at night with streetlights and trees"
-  small={true}
-/>
+![Large ClickHouse billboard above a road at night with streetlights and trees](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/clickhouse-ad.webp "Only in Bengaluru am I subjected to database companies advertising on the streets")
 
 [Sasikanth](https://www.sasikanth.dev/) is back in Bengaluru, he visited me on Saturday to catch up for a bit, then we went for lunch to the nearby [Maravanthe Coastal Cuisine](https://maravanthe-coastal-cuisine.eatwithnia.com/) with Yash tagging along.
 
-<Figure
-  src={chicken_meal_at_maravanthe}
-  title="Not the best meal we've had but you can't really beat their prices"
-  alt="Chicken meal on a banana leaf with rice, curry, papad, and side dishes"
-  small={true}
-/>
+![Chicken meal on a banana leaf with rice, curry, papad, and side dishes](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/chicken-meal-at-maravanthe.webp "Not the best meal we've had but you can't really beat their prices")
 
 # Work
 
@@ -98,32 +62,18 @@ The site has received some upgrades! The image component now has the ability to 
 
 I published a new post on Monday about the changes I made last week to [keep AI crawlers off my Forgejo server](/posts/keeping-ai-crawlers-off-my-forgejo-server/). So far all the mitigations have borne fruit, and the number of IPs that need to be banned by my server has stopped going up. Since the penalty for the 404 ban lasts a full month, that graph will hold at that level until the end of July and hopefully never climb back up 🤞
 
-<Figure
-  src={cloudflare_security_rules_light}
-  srcDark={cloudflare_security_rules_dark}
-  alt="Cloudflare dashboard showing a series of security rules and the number of individual requests being handled by them"
-  title="I still don't know why those two repos specifically are so interesting to the crawlers"
-/>
-<Figure
-  src={fail2ban_light}
-  srcDark={fail2ban_dark}
-  alt="Grafana dashboard showing over 30 thousand bans issued by fail2ban"
-  title="The Cloudflare mitigations have taken care of most of the problems so far, I might take off the nuclear 404 -> ban rule from the server"
-/>
+![Cloudflare dashboard showing a series of security rules and the number of individual requests being handled by them](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/cloudflare-security-rules-light.webp "I still don't know why those two repos specifically are so interesting to the crawlers")
+
+![Grafana dashboard showing over 30 thousand bans issued by fail2ban](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/fail2ban-light.webp "The Cloudflare mitigations have taken care of most of the problems so far, I might take off the nuclear 404 -> ban rule from the server")
 
 # Cooking
 
 We cooked all nights we were at home, other than one where I fell asleep reading 😬. Nothing new this week, but Prime Day finally had a discount on a blender Yash and I had been eyeing so there are many a blended cottage cheese recipes in our future.
 
 <Gallery>
-  <Figure
-    src={egg_rice}
-    title="The Instagram egg rice recipe continues to deliver"
-    alt="Bowl of egg rice with a spoon, held in one hand"
-  />
-  <Figure
-    src={chickpea_curry}
-    title="TIL baking soda speeds up pressure cooking of chickpeas"
-    alt="Steel plate with chapatis, a bowl of chickpea curry, and a glass of buttermilk"
-  />
+
+![Bowl of egg rice with a spoon, held in one hand](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/egg-rice.webp "The Instagram egg rice recipe continues to deliver")
+
+![Steel plate with chapatis, a bowl of chickpea curry, and a glass of buttermilk](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/chickpea-curry.webp "TIL baking soda speeds up pressure cooking of chickpeas")
+
 </Gallery>

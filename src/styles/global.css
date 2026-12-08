@@ -252,6 +252,16 @@ img {
   height: auto;
 }
 
+.image-modal__trigger {
+  display: block;
+  cursor: zoom-in;
+}
+
+.image-modal__trigger img {
+  display: block;
+  width: 100%;
+}
+
 [data-image-modal-root].half {
   max-width: 100%;
   margin-inline: auto;

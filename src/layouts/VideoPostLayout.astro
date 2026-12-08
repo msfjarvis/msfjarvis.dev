@@ -233,9 +233,8 @@ const postProps = Astro.props;
       margin: 0 auto;
     }
 
-    /* Reset ImageModal's width: 100% on the nested <img> and .half cap inside the narrow media column */
-    .prose [data-video-focused] .vp-row-media [data-image-modal-root] img,
-    .prose [data-video-focused] .vp-row-media .image-modal__media img {
+    /* Fit screenshots to the narrow media column instead of stretching them. */
+    .prose [data-video-focused] .vp-row-media [data-image-modal-root] img {
       max-height: min(54vh, 36rem);
       height: min(54vh, 36rem);
       width: auto;

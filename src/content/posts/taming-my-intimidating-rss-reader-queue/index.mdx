@@ -9,12 +9,7 @@ draft: false
 deleted: false
 ---
 
-import Figure from "@components/Figure.astro";
 import Gallery from "@components/Gallery.astro";
-import hide_category_in_global_queue from "./hide-category-in-global-queue.webp";
-import hide_entries_in_global_queue from "./hide-entries-in-global-queue.webp";
-import unread_before_hiding from "./unread-before-hiding.webp";
-import unread_sans_counts from "./unread-sans-counts.webp";
 
 I talked in [last week's weeknote](https://msfjarvis.dev/weeknotes/week-24-2026/#:~:text=I%20checked%20my%20Miniflux%20unread%20count%20at%20the%20start%20of%20this%20week) about how I was struggling with getting my Miniflux reader situation under control, and what I was attempting to identify the problem. Today, I came across [this blog post](https://michal.sapka.pl/2026/no-more-rss/) from Michał Sapka talking about the exact feeling, and choosing to entirely drop RSS and rely on manually checking up on bookmarks instead.
 
@@ -37,21 +32,11 @@ At least on Miniflux, these are both solvable problems, and it has helped me imm
 
 For the first: Exclude the high volume/low signal feeds from the global unread list. Head over to Feeds > Click 'Edit' on the one you want > Check 'Hide entries in global unread list'
 
-<Figure
-  src={hide_entries_in_global_queue}
-  title="Hiding high volume feeds does wonders for your unread page"
-  alt="Feed settings page with the option to hide entries in the global unread list checked."
-  small={true}
-/>
+![Feed settings page with the option to hide entries in the global unread list checked.](https://media.msfjarvis.dev/content/posts/taming-my-intimidating-rss-reader-queue/hide-entries-in-global-queue.webp "Hiding high volume feeds does wonders for your unread page")
 
 You can also hide entire categories if your feeds are already categorized
 
-<Figure
-  src={hide_category_in_global_queue}
-  title="Gone, just like that"
-  alt="Category settings page with the option to hide entries in the global unread list checked."
-  small={true}
-/>
+![Category settings page with the option to hide entries in the global unread list checked.](https://media.msfjarvis.dev/content/posts/taming-my-intimidating-rss-reader-queue/hide-category-in-global-queue.webp "Gone, just like that")
 
 This removes the feed/category's entries from the homepage while still letting me browse the posts individually in the feeds/category page when I am ready for my daily dose of Biz & IT.
 
@@ -67,19 +52,10 @@ Now the second problem: the ever looming unread counter haunting your dreams can
 With these changes you should find your default view of Miniflux a much more approachable space
 
 <Gallery>
-    <Figure
-        src={unread_before_hiding}
-        title="The unread feed before changes, a big looming number over your head and a lot of relatively uninteresting things taking up most of your screen"
-        alt="Unread list in Miniflux before hiding one feed, showing more articles and a higher unread count."
-        small={true}
-    />
 
-    <Figure
-        src={unread_sans_counts}
-        title="A much cleaner experience with more focus on writing by individuals, and more attuned to what you'd like to naturally discover in a casual browsing"
-        alt="Unread list in Miniflux with article titles shown and unread count badges removed from the top bar."
-        small={true}
-    />
+![Unread list in Miniflux before hiding one feed, showing more articles and a higher unread count.](https://media.msfjarvis.dev/content/posts/taming-my-intimidating-rss-reader-queue/unread-before-hiding.webp "The unread feed before changes, a big looming number over your head and a lot of relatively uninteresting things taking up most of your screen")
+
+![Unread list in Miniflux with article titles shown and unread count badges removed from the top bar.](https://media.msfjarvis.dev/content/posts/taming-my-intimidating-rss-reader-queue/unread-sans-counts.webp "A much cleaner experience with more focus on writing by individuals, and more attuned to what you'd like to naturally discover in a casual browsing")
 
 </Gallery>
 

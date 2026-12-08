@@ -1,13 +1,5 @@
-import type { ImageMetadata } from "astro";
+import { httpsImageUrl } from "./media.ts";
 import { z } from "astro/zod";
-
-const httpsUrl = z.url().refine((value) => {
-  try {
-    return new URL(value).protocol === "https:";
-  } catch {
-    return false;
-  }
-}, "URL must use https");
 
 const readingTimestamp = z
   .string()
@@ -18,50 +10,42 @@ const readingTimestamp = z
     "Timestamp must be an ISO 8601 date-time with an offset",
   );
 
-export function createBookSchema<T extends z.ZodType>(localBookCover: T) {
-  return z
-    .object({
-      bookTitle: z.string().trim().min(1),
-      bookAuthors: z.array(z.string()),
-      bookCover: z.union([httpsUrl, localBookCover]).optional(),
-      bookCoverAlt: z.string().optional(),
-      bookSeries: z.string().optional(),
-      bookSeriesNumber: z.string().optional(),
-      bookPublishedYear: z.number().int().optional(),
-      readingShelf: z.enum(["read", "reading", "stopped-reading", "want-to-read"]),
-      readingStartedAt: readingTimestamp.optional(),
-      readingFinishedAt: readingTimestamp.optional(),
-      readingStoppedAt: readingTimestamp.optional(),
-      readingLastReadAt: readingTimestamp.optional(),
-    })
-    .superRefine((book, context) => {
-      if (book.readingFinishedAt && book.readingStoppedAt) {
-        context.addIssue({
-          code: "custom",
-          message: "A book cannot be both finished and stopped",
-          path: ["readingStoppedAt"],
-        });
-      }
+export const bookSchema = z
+  .object({
+    bookTitle: z.string().trim().min(1),
+    bookAuthors: z.array(z.string()),
+    bookCover: httpsImageUrl.optional(),
+    bookCoverAlt: z.string().optional(),
+    bookSeries: z.string().optional(),
+    bookSeriesNumber: z.string().optional(),
+    bookPublishedYear: z.number().int().optional(),
+    readingShelf: z.enum(["read", "reading", "stopped-reading", "want-to-read"]),
+    readingStartedAt: readingTimestamp.optional(),
+    readingFinishedAt: readingTimestamp.optional(),
+    readingStoppedAt: readingTimestamp.optional(),
+    readingLastReadAt: readingTimestamp.optional(),
+  })
+  .superRefine((book, context) => {
+    if (book.readingFinishedAt && book.readingStoppedAt) {
+      context.addIssue({
+        code: "custom",
+        message: "A book cannot be both finished and stopped",
+        path: ["readingStoppedAt"],
+      });
+    }
 
-      const lastReadAt = book.readingFinishedAt ?? book.readingStoppedAt ?? book.readingStartedAt;
+    const lastReadAt = book.readingFinishedAt ?? book.readingStoppedAt ?? book.readingStartedAt;
 
-      if (book.readingLastReadAt !== lastReadAt) {
-        context.addIssue({
-          code: "custom",
-          message: "readingLastReadAt must equal the finished, stopped, or started timestamp",
-          path: ["readingLastReadAt"],
-        });
-      }
-    });
-}
+    if (book.readingLastReadAt !== lastReadAt) {
+      context.addIssue({
+        code: "custom",
+        message: "readingLastReadAt must equal the finished, stopped, or started timestamp",
+        path: ["readingLastReadAt"],
+      });
+    }
+  });
 
-export const bookSchema = createBookSchema(
-  z.string().startsWith("./", "Local book covers must be relative paths"),
-);
-
-export type Book = Omit<z.infer<typeof bookSchema>, "bookCover"> & {
-  bookCover?: string | ImageMetadata;
-};
+export type Book = z.infer<typeof bookSchema>;
 
 export type BookEntry = { data: Book; id: string };
 

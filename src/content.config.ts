@@ -1,4 +1,5 @@
-import { createBookSchema } from "./lib/books";
+import { bookSchema } from "./lib/books";
+import { httpsImageUrl } from "./lib/media";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
@@ -37,18 +38,17 @@ const weeknotes = defineCollection({
 
 const games = defineCollection({
   loader: glob({ base: "./src/content/games", pattern: "**/index.{md,mdx}" }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.coerce.date(),
-      cover: image(),
-      subtitle: z.string().optional(),
-    }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    cover: httpsImageUrl,
+    subtitle: z.string().optional(),
+  }),
 });
 
 const books = defineCollection({
   loader: glob({ base: "./src/content/books", pattern: "**/index.{md,mdx}" }),
-  schema: ({ image }) => createBookSchema(image()),
+  schema: bookSchema,
 });
 
 export const collections = {

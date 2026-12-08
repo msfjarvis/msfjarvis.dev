@@ -14,10 +14,6 @@ draft: false
 deleted: false
 ---
 
-import Figure from "@components/Figure.astro";
-import cloudflare_security_rules from "./cloudflare-security-rules.webp";
-import grafana_cpu_usage from "./grafana-cpu-usage.webp";
-
 > [!NOTE]
 > This post will mention Cloudflare. People have a lot of strong opinions about the company's effective monopoly, myself included, but it was the fastest way for me to solve my immediate problem.
 > I'm also employed at Cloudflare, and get a free Enterprise account from them, but I believe nothing I have set up here requires one. If someone tries this out and runs into any free-tier limitations, please let me know and I will make a correction.
@@ -100,14 +96,6 @@ So now that I had wasted an hour and could _finally_ get back these 31K rules, I
 
 Here's some graphs to spruce up this word salad of a post.
 
-<Figure
-  src={cloudflare_security_rules}
-  title="The 0% there means nobody hitting the endpoint is solving the challenge, a.k.a that's all bots"
-  alt="Cloudflare security rules list for a Forgejo server, showing several active block and challenge rules for crawler traffic."
-/>
+![Cloudflare security rules list for a Forgejo server, showing several active block and challenge rules for crawler traffic.](https://media.msfjarvis.dev/content/posts/keeping-ai-crawlers-off-my-forgejo-server/cloudflare-security-rules.webp "The 0% there means nobody hitting the endpoint is solving the challenge, a.k.a that's all bots")
 
-<Figure
-  src={grafana_cpu_usage}
-  title="No points for guessing when the ruleset was deployed"
-  alt="Grafana CPU usage chart with heavy load over several days, followed by a sharp drop to near idle levels."
-/>
+![Grafana CPU usage chart with heavy load over several days, followed by a sharp drop to near idle levels.](https://media.msfjarvis.dev/content/posts/keeping-ai-crawlers-off-my-forgejo-server/grafana-cpu-usage.webp "No points for guessing when the ruleset was deployed")

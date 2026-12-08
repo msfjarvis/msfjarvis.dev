@@ -38,12 +38,6 @@ test("parses the flat book frontmatter contract", () => {
   assert.equal(parsed.readingStoppedAt, "2026-01-02T00:00:00Z");
 });
 
-test("allows local cover paths", () => {
-  const parsed = bookSchema.parse(book({ bookCover: "./cover.jpg" }));
-
-  assert.equal(parsed.bookCover, "./cover.jpg");
-});
-
 test("allows missing optional book and reading metadata", () => {
   const parsed = bookSchema.parse(
     book({
@@ -59,6 +53,8 @@ test("allows missing optional book and reading metadata", () => {
 });
 
 test("rejects invalid URLs, timestamps, and inconsistent reading data", () => {
+  assert.throws(() => bookSchema.parse(book({ bookCover: "./cover.jpg" })));
+  assert.throws(() => bookSchema.parse(book({ bookCover: "http://example.com/cover.jpg" })));
   assert.throws(() => bookSchema.parse(book({ bookPublishedYear: 2024.5 })));
   assert.throws(() => bookSchema.parse(book({ readingStartedAt: "yesterday" })));
   assert.throws(() => bookSchema.parse(book({ readingStoppedAt: "2026-01-02T00:00:00Z" })));

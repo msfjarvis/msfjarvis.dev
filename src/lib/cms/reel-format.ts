@@ -5,10 +5,8 @@ import type { CmsValue } from "./open-library-book-import.ts";
 /**
  * The `reel-mdx` custom format used by the games collection.
  *
- * The CMS edits a structured `frames` list, but the file on disk keeps Astro's
- * `ImageMetadata` style: each frame is an imported image referenced through a
- * JSX expression, so `Frame.astro` gets real width/height values without the
- * editor ever touching an import statement.
+ * The CMS edits a structured `frames` list. Each frame stores a public image
+ * URL instead of an Astro asset import.
  */
 
 export interface ReelFrame {
@@ -27,7 +25,6 @@ export interface ReelEntry {
 }
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
-const IMPORT_PATTERN = /^import\s+([A-Za-z_$][\w$]*)\s+from\s+"([^"]+)";?\s*$/gm;
 
 const FIELD_ORDER = ["title", "date", "cover", "subtitle"] as const satisfies readonly (keyof Omit<
   ReelEntry,
@@ -57,17 +54,11 @@ export function parseReelMdx(text: string): ReelEntry {
   const body = match?.[2] ?? text;
   const data = cmsDataSchema.parse(load(frontmatter) ?? {});
 
-  const imports = new Map<string, string>();
-
-  for (const [, name, path] of body.matchAll(IMPORT_PATTERN)) {
-    imports.set(name, path);
-  }
-
   const frames = extractFrames(body).map((attributes) => {
     const parsed = parseAttributes(attributes);
 
     return {
-      src: resolveSrc(parsed.get("image") ?? "", imports),
+      src: resolveValue(parsed.get("image") ?? ""),
       alt: resolveValue(parsed.get("alt") ?? ""),
       title: resolveValue(parsed.get("title") ?? ""),
       caption: resolveValue(parsed.get("caption") ?? ""),
@@ -88,31 +79,15 @@ export function parseReelMdx(text: string): ReelEntry {
   return entry;
 }
 
-/** Serialize the flat CMS object back into MDX with imports and JSX frames. */
+/** Serialize the CMS fields as frontmatter and JSX frames with remote images. */
 export function formatReelMdx(entry: ReelEntry): string {
   const { frames = [], ...front } = entry;
 
-  const imports = new Map<string, string>();
-
-  for (const frame of frames) {
-    if (frame.src && !imports.has(frame.src)) {
-      imports.set(frame.src, importName(frame.src, imports));
-    }
-  }
-
-  const importBlock = [
-    FRAME_IMPORT,
-    ...[...imports].map(([src, name]) => `import ${name} from ${JSON.stringify(src)};`),
-  ].join("\n");
-
   const frameBlock = frames
     .map((frame, index) => {
-      const name = imports.get(frame.src);
-      const image = name ? `{${name}}` : JSON.stringify(frame.src);
-
       return [
         "<Frame",
-        `  image=${image}`,
+        `  image={${JSON.stringify(frame.src)}}`,
         `  title={${JSON.stringify(frame.title)}}`,
         `  caption={${JSON.stringify(frame.caption)}}`,
         `  alt={${JSON.stringify(frame.alt)}}`,
@@ -122,7 +97,7 @@ export function formatReelMdx(entry: ReelEntry): string {
     })
     .join("\n\n");
 
-  const body = [importBlock, frameBlock].filter(Boolean).join("\n\n");
+  const body = [FRAME_IMPORT, frameBlock].filter(Boolean).join("\n\n");
 
   return `---\n${serializeFrontmatter(front)}\n---\n\n${body}\n`;
 }
@@ -262,16 +237,6 @@ function findBraceEnd(source: string, start: number): number {
   return source.length;
 }
 
-function resolveSrc(image: string, imports: Map<string, string>): string {
-  const value = image.trim();
-
-  if (value.startsWith("{") || value.startsWith('"') || value.startsWith("'")) {
-    return resolveValue(value);
-  }
-
-  return imports.get(value) ?? value;
-}
-
 /** Unwrap a `{…}` JSX expression down to its string value. */
 function resolveValue(value: string): string {
   const trimmed = value.trim();
@@ -289,19 +254,4 @@ function resolveValue(value: string): string {
   }
 
   return trimmed;
-}
-
-function importName(src: string, imports: Map<string, string>): string {
-  const base = src.split("/").pop() ?? "frame";
-  let name = base.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_$]/g, "_");
-
-  if (!/^[A-Za-z_$]/.test(name)) name = `_${name}`;
-
-  const taken = new Set(imports.values());
-  let candidate = name;
-  let suffix = 2;
-
-  while (taken.has(candidate)) candidate = `${name}_${suffix++}`;
-
-  return candidate;
 }

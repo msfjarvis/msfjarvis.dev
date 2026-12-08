@@ -56,7 +56,6 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "@xingwangzhe/satteri-photoswipe": "^0.2.7",
     "js-yaml": "^5.5.0",
     "keep-sorted-node": "^0.1.0",
     "oxfmt": "0.81.0",

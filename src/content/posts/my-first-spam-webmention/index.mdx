@@ -13,22 +13,9 @@ categories:
   - meta
 ---
 
-import Figure from "@components/Figure.astro";
-import bsky_spam_post_dark from "./bsky-spam-post-dark.webp";
-import bsky_spam_post_light from "./bsky-spam-post-light.webp";
-import pages_with_webmentions_dark from "./pages-with-webmentions-dark.webp";
-import pages_with_webmentions_light from "./pages-with-webmentions-light.webp";
-import received_webmentions_dark from "./received-webmentions-dark.webp";
-import received_webmentions_light from "./received-webmentions-light.webp";
-
 I finally got my first spam Webmention on this site
 
-<Figure
-  src={bsky_spam_post_light}
-  srcDark={bsky_spam_post_dark}
-  title="A spam post from Bluesky that bridged over as a Webmention"
-  alt="Screenshot of a Bluesky spam post asking the reader to visit a pinned page."
-/>
+![Screenshot of a Bluesky spam post asking the reader to visit a pinned page.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-light.webp "A spam post from Bluesky that bridged over as a Webmention")
 
 I chanced across this on one of my weeknotes, which seems to have already been deleted by Bluesky moderation or the poster by the time I got around to seeing it. I have been coasting along for a few months now without any moderation set up to easily moderate Webmentions, but I clearly should be paying more attention. This is far from being bad as far as spam goes, but I'd like to be prepared for the eventuality of something really terrible showing up in one of these.
 
@@ -36,19 +23,11 @@ So far I had been resorting to manually running queries in the Cloudflare dashbo
 
 To that effect I now have a very brutalist dashboard being served by the Webmentions server (code [here](https://git.msfjarvis.dev/msfjarvis/acceptable-vibes/src/branch/main/webmentions-server)) which has a list of all pages that have received Webmentions. To mask my inability to do good web design, it is styled using the [Oat](https://oat.ink) CSS library like all my non-blog web projects. I find the minimalist aesthetic of Oat quite nice and it rarely needs any significant changes to a semantically laid out page when you add it.
 
-<Figure
-  src={pages_with_webmentions_light}
-  srcDark={pages_with_webmentions_dark}
-  alt="Webmentions admin page listing site pages with mention counts and verification times."
-/>
+![Webmentions admin page listing site pages with mention counts and verification times.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/pages-with-webmentions-light.webp)
 
 Clicking on one of these links takes you to this equally terrible UI which could be reduced down to a list with delete buttons and still serve exactly the same purpose. Not exactly rocket science here.
 
-<Figure
-  src={received_webmentions_light}
-  srcDark={received_webmentions_dark}
-  alt="Admin page showing received webmentions for one post with delete buttons."
-/>
+![Admin page showing received webmentions for one post with delete buttons.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/received-webmentions-light.webp)
 
 I didn't want to figure out passwords and bearer auth, so the server does not attempt to do any authentication and just relies on Cloudflare Access to guard access to the UI and the endpoints this uses.
 

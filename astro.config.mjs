@@ -11,12 +11,12 @@ import {
   legacyTableAlignment,
   remarkSmartypantsCompatibility,
 } from "./src/satteri/compatibility.ts";
+import { markdownImages } from "./src/satteri/markdown-images.ts";
 import { mermaidDiagrams } from "./src/satteri/mermaid.ts";
 import cloudflare from "@astrojs/cloudflare";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import { photoswipe } from "@xingwangzhe/satteri-photoswipe";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-iconset";
 import { defineConfig } from "astro/config";
@@ -47,13 +47,12 @@ const markdownProcessor = satteri({
     },
   },
   mdastPlugins: [remarkSmartypantsCompatibility, githubAlerts, mermaidDiagrams],
-  hastPlugins: [footnoteSidenotes, legacyTableAlignment, photoswipe()],
+  hastPlugins: [footnoteSidenotes, legacyTableAlignment, markdownImages],
 });
 
 export default defineConfig({
   site: siteUrl,
   output: "server",
-  image: {},
   session: false,
   experimental: {
     incrementalBuild: true,
@@ -92,6 +91,8 @@ export default defineConfig({
           await buildVite({
             configFile: false,
             root: process.cwd(),
+            // The standalone Vite build doesn't inherit Astro's public env prefix.
+            envPrefix: "PUBLIC_R2_",
             build: {
               outDir: fileURLToPath(dir),
               emptyOutDir: false,

@@ -30,4 +30,6 @@
 
 /index.xml /rss.xml 301
 /notes/index.xml /notes/rss.xml 301
-/images/harsh-shandilya.webp /harsh-shandilya.webp 301
+/images/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301
+/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301
+/posts/how-i-use-git/diff-so-fancy-screenshot.webp https://media.msfjarvis.dev/content/posts/how-i-use-git/diff-so-fancy-screenshot.webp 301

@@ -1,5 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
+import { PROFILE_PHOTO_URL } from "../lib/media";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import PagefindConfig from "../components/PagefindConfig.astro";
@@ -53,7 +54,7 @@ const {
     <div class="h-card" style="display: none;" data-pagefind-ignore="all">
       <a class="u-url" href="https://msfjarvis.dev/"></a>
       <figure>
-        <img class="nolink u-photo u-logo" src="/harsh-shandilya.webp" alt="" />
+        <img class="nolink u-photo u-logo" src={PROFILE_PHOTO_URL} alt="" />
         <figcaption>Harsh Shandilya's profile picture</figcaption>
       </figure>
       <p>
