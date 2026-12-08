@@ -2,12 +2,15 @@
 import { getCollection } from "astro:content";
 import FormattedDate from "@components/FormattedDate.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCdnImageSize } from "../../lib/cdn-image-size";
 
 export const prerender = true;
 
 const games = await getCollection("games");
 
 games.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const covers = await Promise.all(games.map((game) => getCdnImageSize(game.data.cover)));
 ---
 
 <!--TODO(msfjarvis): add feeds -->
@@ -18,13 +21,15 @@ games.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 >
   <h1>Games</h1>
   <ul class="game-list">
-    {games.map((game) => (
+    {games.map((game, index) => (
       <li>
         <a class="game-link" href={`/games/${game.id}/`}>
           <img
             class="game-cover"
             src={game.data.cover}
             alt=""
+            width={covers[index]?.width}
+            height={covers[index]?.height}
             loading="lazy"
             decoding="async"
           />

@@ -11,7 +11,7 @@ import {
   legacyTableAlignment,
   remarkSmartypantsCompatibility,
 } from "./src/satteri/compatibility.ts";
-import { markdownImages } from "./src/satteri/markdown-images.ts";
+import { markdownImageDimensions, markdownImages } from "./src/satteri/markdown-images.ts";
 import { mermaidDiagrams } from "./src/satteri/mermaid.ts";
 import cloudflare from "@astrojs/cloudflare";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -47,7 +47,7 @@ const markdownProcessor = satteri({
     },
   },
   mdastPlugins: [remarkSmartypantsCompatibility, githubAlerts, mermaidDiagrams],
-  hastPlugins: [footnoteSidenotes, legacyTableAlignment, markdownImages],
+  hastPlugins: [footnoteSidenotes, legacyTableAlignment, markdownImageDimensions, markdownImages],
 });
 
 export default defineConfig({

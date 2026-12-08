@@ -136,6 +136,20 @@
         itemData.height = image.naturalHeight;
       }
 
+      if (!itemData.width) {
+        const link = itemData.element;
+        const darkSrc = link instanceof HTMLAnchorElement ? link.dataset.pswpDarkSrc : undefined;
+        const useDark = darkSrc && new URL(darkSrc, document.baseURI).href === itemData.src;
+        const source = useDark ? link?.querySelector("picture > source") : image;
+        const width = Number(source?.getAttribute("width"));
+        const height = Number(source?.getAttribute("height"));
+
+        if (width > 0 && height > 0) {
+          itemData.width = width;
+          itemData.height = height;
+        }
+      }
+
       if (image?.currentSrc !== itemData.src) itemData.msrc = undefined;
 
       return itemData;

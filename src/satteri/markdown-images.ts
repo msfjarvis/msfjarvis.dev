@@ -1,3 +1,4 @@
+import { getCdnImageSize } from "../lib/cdn-image-size.ts";
 import { z } from "astro/zod";
 import { defineHastPlugin } from "satteri";
 import type { HastNode } from "satteri";
@@ -6,6 +7,27 @@ type Element = Extract<HastNode, { type: "element" }>;
 
 const textProperty = z.string().catch("");
 const smallImageMarker = /^\[small\](?:\s+|$)/;
+
+export const markdownImageDimensions = defineHastPlugin({
+  name: "markdown-image-dimensions",
+  element: {
+    filter: ["img"],
+    visit(node, context) {
+      const { src, width, height } = node.properties ?? {};
+
+      if (width && height) return;
+
+      const dimensions = getCdnImageSize(textProperty.parse(src));
+
+      return dimensions?.then((size) => {
+        if (!size) return;
+
+        context.setProperty(node, "width", size.width);
+        context.setProperty(node, "height", size.height);
+      });
+    },
+  },
+});
 
 export const markdownImages = defineHastPlugin({
   name: "markdown-images",

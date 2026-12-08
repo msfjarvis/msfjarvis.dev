@@ -1,4 +1,6 @@
 ---
+import { getCdnImageSize } from "../lib/cdn-image-size";
+
 interface Props {
   image: string;
   alt: string;
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { image, alt, title, caption = "", priority = false } = Astro.props;
+const size = await getCdnImageSize(image);
 ---
 
 <li class="rl-slide" data-reel-slide>
@@ -16,6 +19,8 @@ const { image, alt, title, caption = "", priority = false } = Astro.props;
       class="rl-mat pswp-gallery-item"
       data-reel-link
       href={image}
+      data-pswp-width={size?.width}
+      data-pswp-height={size?.height}
       data-pswp-title={title}
       data-pswp-caption={caption}
       aria-label={`Open ${title} in the viewer`}
@@ -23,6 +28,8 @@ const { image, alt, title, caption = "", priority = false } = Astro.props;
       <img
         src={image}
         alt={alt}
+        width={size?.width}
+        height={size?.height}
         decoding="async"
         loading={priority ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : undefined}

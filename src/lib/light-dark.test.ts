@@ -34,6 +34,24 @@ test("combines two images into one theme-aware figure and lightbox item", () => 
   assert.equal(lightbox.find("picture source").attr("media"), "(prefers-color-scheme: dark)");
 });
 
+test("keeps each variant's own dimensions for browsers to reserve the right aspect ratio", () => {
+  const { html } = markdownToHtml("![Light](light.webp)\n\n![Dark](dark.webp)", {
+    hastPlugins: [markdownImages],
+  });
+
+  const input = load(html, null, false);
+
+  input("img").eq(0).attr({ width: "800", height: "600" });
+  input("img").eq(1).attr({ width: "1200", height: "700" });
+
+  const $ = load(renderLightDark(input.html()));
+
+  assert.equal($("picture img").attr("width"), "800");
+  assert.equal($("picture img").attr("height"), "600");
+  assert.equal($("picture source").attr("width"), "1200");
+  assert.equal($("picture source").attr("height"), "700");
+});
+
 test("requires exactly two standalone images", () => {
   const light = "![Light](light.webp)";
   const dark = "![Dark](dark.webp)";

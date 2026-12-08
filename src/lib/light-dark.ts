@@ -16,7 +16,8 @@ export function renderLightDark(html: string): string {
   const trigger = light.children("a.pswp-gallery-item");
   const image = trigger.children("img");
   const lightSrc = image.attr("src");
-  const darkSrc = figures.eq(1).children("a.pswp-gallery-item").children("img").attr("src");
+  const dark = figures.eq(1).children("a.pswp-gallery-item").children("img");
+  const darkSrc = dark.attr("src");
 
   if (content.length !== 2 || figures.length !== 2 || !lightSrc || !darkSrc) {
     throw new Error(
@@ -28,6 +29,11 @@ export function renderLightDark(html: string): string {
     media: "(prefers-color-scheme: dark)",
     srcset: darkSrc,
   });
+
+  const width = dark.attr("width");
+  const height = dark.attr("height");
+
+  if (width && height) source.attr({ width, height });
 
   trigger.attr({ "data-pswp-light-src": lightSrc, "data-pswp-dark-src": darkSrc });
   image.wrap("<picture>").before(source);

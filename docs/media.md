@@ -124,7 +124,7 @@ import LightDark from "@components/LightDark.astro";
 
 The browser selects a variant based on the reader's color scheme. The first image supplies the shared alt text, caption, and optional `[small]` marker. The second supplies only the dark URL. No filename convention or metadata entry is needed.
 
-Game covers, reel frames, and manual book covers also use the R2 picker. Open Library can still fill in a remote book cover. Images are served directly from the CDN; builds don't fetch them.
+Game covers, reel frames, and manual book covers also use the R2 picker. Open Library can still fill in a remote book cover. Images are served directly from the CDN and aren't re-encoded. During the build, Astro reads a small prefix of each CDN image to reserve space before it loads. If the size can't be read, the browser sizes the image when it loads.
 
 ## One-time R2 setup
 
