@@ -117,6 +117,8 @@ const r2Library =
       }
     : false;
 
+const imageSizeHint = 'For a smaller standalone image, start the image Title with "[small]".';
+
 const config: CmsConfig = {
   load_config_file: false,
   output: {
@@ -196,6 +198,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
+          hint: imageSizeHint,
           editor_components: ["code-block", "image"],
           modes: ["raw", "rich_text"],
         },
@@ -241,6 +244,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
+          hint: imageSizeHint,
           modes: ["raw", "rich_text"],
         },
       ],
@@ -320,6 +324,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
+          hint: imageSizeHint,
           modes: ["raw", "rich_text"],
           required: false,
         },
@@ -344,6 +349,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
+          hint: imageSizeHint,
           modes: ["raw", "rich_text"],
         },
       ],
@@ -405,6 +411,7 @@ const config: CmsConfig = {
           label: "Body",
           name: "body",
           widget: "markdown",
+          hint: imageSizeHint,
           editor_components: ["code-block", "image"],
           modes: ["raw", "rich_text"],
         },

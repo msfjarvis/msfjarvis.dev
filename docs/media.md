@@ -3,8 +3,10 @@
 Use the **Image** tool in Sveltia's Markdown editor to upload or select an image from Cloudflare R2. Supply alt text for the image and use **Title** for an optional visible caption. The CMS saves regular Markdown, not MDX image components:
 
 ```markdown
-![A person petting Pluto, a golden retriever on a leash.](https://media.msfjarvis.dev/content/weeknotes/week-49-2026/pluto-pets.webp "Met this gentle giant on our Sunday morning outing")
+![A person petting Pluto, a golden retriever on a leash.](https://media.msfjarvis.dev/content/weeknotes/week-49-2026/pluto-pets.webp "[small] Met this gentle giant on our Sunday morning outing")
 ```
+
+For a smaller standalone image, start **Title** with `[small]`, followed by a space and the caption. Use just `[small]` if you don't want a caption. The marker isn't displayed; the image is centered and capped at half the article width on larger screens. On mobile it can use the full width, and gallery images still follow the gallery grid. Remove the marker to restore normal width, even on migrated images.
 
 Game covers, reel frames, and manual book covers also use the R2 picker. Open Library can still fill in a remote book cover. Images are served directly from the CDN; builds don't fetch them. Keep optional layout wrappers such as `<Gallery>` in raw mode, with blank lines around Markdown images inside the wrapper.
 

@@ -6,6 +6,7 @@ import type { HastNode } from "satteri";
 type Element = Extract<HastNode, { type: "element" }>;
 
 const textProperty = z.string().catch("");
+const smallImageMarker = /^\[small\](?:\s+|$)/;
 
 export const markdownImages = defineHastPlugin({
   name: "markdown-images",
@@ -23,7 +24,9 @@ export const markdownImages = defineHastPlugin({
 
       if (!src) return;
 
-      const caption = textProperty.parse(title);
+      const imageTitle = textProperty.parse(title);
+      const small = smallImageMarker.test(imageTitle);
+      const caption = imageTitle.replace(smallImageMarker, "");
       const [width, height, layout] = getMigratedImage(src) ?? [];
       const darkSrc = layout?.dark ? `${MEDIA_BASE_URL}/${layout.dark}` : undefined;
 
@@ -78,7 +81,7 @@ export const markdownImages = defineHastPlugin({
         tagName: "figure",
         properties: {
           "data-image-modal-root": true,
-          className: layout?.small ? ["half"] : undefined,
+          className: small ? ["half"] : undefined,
         },
         children: caption
           ? [

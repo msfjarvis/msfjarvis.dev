@@ -9,7 +9,7 @@ export const httpsImageUrl = z.url({ protocol: /^https$/ });
 export type MigratedImage = readonly [
   width: number,
   height: number,
-  legacyLayout?: { small?: true; dark?: string },
+  legacyLayout?: { dark: string },
 ];
 
 const images: Readonly<Partial<Record<string, MigratedImage>>> = migratedImages;
