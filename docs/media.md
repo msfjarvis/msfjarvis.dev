@@ -136,7 +136,7 @@ Game covers, reel frames, and manual book covers also use the R2 picker. Open Li
      --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
    ```
 
-   Run this from the original checkout. Don't add an extra prefix or delete existing bucket objects. If you need to recover the bundle from Git history, copy images from the parent of the migration commit, replacing `src/content/` with `content/`. Copy `public/harsh-shandilya.webp` to `site/harsh-shandilya.webp`.
+   Run this from the original checkout. Don't add an extra prefix or delete existing bucket objects. If you need to recover the bundle from Git, use the private full-history archive, not the public Astro-only history. Copy images from the parent of the R2 migration commit in the archive, replacing `src/content/` with `content/`. Copy `public/harsh-shandilya.webp` to `site/harsh-shandilya.webp`.
 
 3. Create an **Object Read & Write** R2 token scoped to this bucket. Set `PUBLIC_R2_ACCOUNT_ID`, `PUBLIC_R2_ACCESS_KEY_ID`, and (if different from the default) `PUBLIC_R2_BUCKET` in the site build environment; see [`.env.example`](../.env.example). The CMS uploader is disabled without the two public IDs. Enter the **Secret Access Key** only when Sveltia prompts for it in the browser; don't put it in the build environment or in Git.
 4. Set the [bucket CORS policy](https://sveltiacms.app/docs/media/cloudflare-r2#cors) to allow the CMS origin, for example:
@@ -157,4 +157,4 @@ Game covers, reel frames, and manual book covers also use the R2 picker. Open Li
 
 5. Verify a migrated URL opens on the CDN, then try uploading an image and confirm the CMS inserts a `https://media.msfjarvis.dev/content/…` URL and commits only the text.
 
-Sveltia opens the library under `content/` so it can browse the migrated collection folders as well as new uploads. Favicons, the touch icon, and generated Open Graph images are separate from editorial media.
+Sveltia opens the library under `content/` so it can browse the migrated collection folders as well as new uploads. Favicons and the Apple touch icon live under `site/` on R2. Open Graph images are generated at build time.

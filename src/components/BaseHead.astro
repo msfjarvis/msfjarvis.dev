@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import "../styles/markdown-alert.css";
 import { getImagePath } from "../integrations/opengraph-images-paths.ts";
+import { MEDIA_BASE_URL } from "../lib/media.ts";
 import { generateSitePaletteCss } from "../lib/site-palette.ts";
 import type { AlternateFeed } from "../lib/feed.ts";
 
@@ -53,8 +54,8 @@ const feeds = alternateFeeds ?? [
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="canonical" href={canonicalURL} />
 <meta name="generator" content={Astro.generator} />
-<link rel="icon" href="/favicon.ico" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href={`${MEDIA_BASE_URL}/site/favicon.ico`} />
+<link rel="apple-touch-icon" href={`${MEDIA_BASE_URL}/site/apple-touch-icon.png`} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <title>{title}</title>

@@ -11,6 +11,7 @@
  *   2. Aliases in frontmatter: any path listed in the `aliases` field of a
  *      content file gets a 301 to that entry's canonical URL.
  */
+import { MEDIA_BASE_URL } from "../src/lib/media.ts";
 import { readFileSync, readdirSync, statSync, writeFileSync } from "fs";
 import * as yaml from "js-yaml";
 import { dirname, join } from "path";
@@ -124,7 +125,12 @@ function main() {
   // Hugo used to generate these at /index.xml, they're now at /rss.xml, manually redirect old feed readers.
   lines.push(`/index.xml /rss.xml 301`);
   lines.push(`/notes/index.xml /notes/rss.xml 301`);
+
   // Keep previously published image URLs working after the R2 migration.
+  for (const name of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) {
+    lines.push(`/${name} ${MEDIA_BASE_URL}/site/${name} 301`);
+  }
+
   lines.push(
     `/images/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301`,
   );

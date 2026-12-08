@@ -30,6 +30,9 @@
 
 /index.xml /rss.xml 301
 /notes/index.xml /notes/rss.xml 301
+/favicon.ico https://media.msfjarvis.dev/site/favicon.ico 301
+/favicon.svg https://media.msfjarvis.dev/site/favicon.svg 301
+/apple-touch-icon.png https://media.msfjarvis.dev/site/apple-touch-icon.png 301
 /images/harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301
 /harsh-shandilya.webp https://media.msfjarvis.dev/site/harsh-shandilya.webp 301
 /posts/how-i-use-git/diff-so-fancy-screenshot.webp https://media.msfjarvis.dev/content/posts/how-i-use-git/diff-so-fancy-screenshot.webp 301
