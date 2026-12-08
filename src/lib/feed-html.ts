@@ -7,13 +7,14 @@ export function sizeMediaForFeeds(html: string, videoFocused: boolean): string {
     const $media = $(element);
     const width = Number($media.attr("width"));
     const inRow = videoFocused && $media.closest(".vp-row-media").length > 0;
+    const small = $media.closest(".half").length > 0;
     const isVideo = element.tagName === "video";
     const zoom = Number($media.attr("style")?.match(/(?:^|;)\s*zoom:\s*([\d.]+)/)?.[1] ?? 1);
     let targetWidth = Number.isFinite(width) && width > 0 ? width : undefined;
 
     if (inRow) targetWidth = Math.min(targetWidth ?? 272, 272);
     else if (targetWidth && isVideo && zoom > 0) targetWidth *= zoom;
-    else if (targetWidth && $media.closest(".half").length > 0) targetWidth /= 2;
+    else if (targetWidth && small) targetWidth /= 2;
 
     if (targetWidth) {
       $media.attr("width", String(Math.max(1, Math.round(targetWidth))));
@@ -22,7 +23,9 @@ export function sizeMediaForFeeds(html: string, videoFocused: boolean): string {
     }
 
     const existingStyle = ($media.attr("style") ?? "").replace(/(?:^|;)\s*zoom:\s*[^;]*/g, "");
-    $media.attr("style", `${existingStyle}; max-width: 100%; height: auto;`);
+    const maxWidth = small && !targetWidth ? "50%" : "100%";
+
+    $media.attr("style", `${existingStyle}; max-width: ${maxWidth}; height: auto;`);
 
     if (isVideo) {
       const src = $media.attr("src") || $media.find("source[src]").first().attr("src");

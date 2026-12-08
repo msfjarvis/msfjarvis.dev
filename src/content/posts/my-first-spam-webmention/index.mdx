@@ -13,9 +13,17 @@ categories:
   - meta
 ---
 
+import LightDark from "@components/LightDark.astro";
+
 I finally got my first spam Webmention on this site
 
+<LightDark>
+
 ![Screenshot of a Bluesky spam post asking the reader to visit a pinned page.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-light.webp "A spam post from Bluesky that bridged over as a Webmention")
+
+![Screenshot of a Bluesky spam post asking the reader to visit a pinned page.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-dark.webp)
+
+</LightDark>
 
 I chanced across this on one of my weeknotes, which seems to have already been deleted by Bluesky moderation or the poster by the time I got around to seeing it. I have been coasting along for a few months now without any moderation set up to easily moderate Webmentions, but I clearly should be paying more attention. This is far from being bad as far as spam goes, but I'd like to be prepared for the eventuality of something really terrible showing up in one of these.
 
@@ -23,11 +31,23 @@ So far I had been resorting to manually running queries in the Cloudflare dashbo
 
 To that effect I now have a very brutalist dashboard being served by the Webmentions server (code [here](https://git.msfjarvis.dev/msfjarvis/acceptable-vibes/src/branch/main/webmentions-server)) which has a list of all pages that have received Webmentions. To mask my inability to do good web design, it is styled using the [Oat](https://oat.ink) CSS library like all my non-blog web projects. I find the minimalist aesthetic of Oat quite nice and it rarely needs any significant changes to a semantically laid out page when you add it.
 
+<LightDark>
+
 ![Webmentions admin page listing site pages with mention counts and verification times.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/pages-with-webmentions-light.webp)
+
+![Webmentions admin page listing site pages with mention counts and verification times.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/pages-with-webmentions-dark.webp)
+
+</LightDark>
 
 Clicking on one of these links takes you to this equally terrible UI which could be reduced down to a list with delete buttons and still serve exactly the same purpose. Not exactly rocket science here.
 
+<LightDark>
+
 ![Admin page showing received webmentions for one post with delete buttons.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/received-webmentions-light.webp)
+
+![Admin page showing received webmentions for one post with delete buttons.](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/received-webmentions-dark.webp)
+
+</LightDark>
 
 I didn't want to figure out passwords and bearer auth, so the server does not attempt to do any authentication and just relies on Cloudflare Access to guard access to the UI and the endpoints this uses.
 

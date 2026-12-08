@@ -1,4 +1,3 @@
-import { getMigratedImage, MEDIA_BASE_URL } from "../lib/media.ts";
 import { z } from "astro/zod";
 import { defineHastPlugin } from "satteri";
 import type { HastNode } from "satteri";
@@ -27,38 +26,11 @@ export const markdownImages = defineHastPlugin({
       const imageTitle = textProperty.parse(title);
       const small = smallImageMarker.test(imageTitle);
       const caption = imageTitle.replace(smallImageMarker, "");
-      const [width, height, layout] = getMigratedImage(src) ?? [];
-      const darkSrc = layout?.dark ? `${MEDIA_BASE_URL}/${layout.dark}` : undefined;
 
       const img: Element = {
         ...image,
-        properties: {
-          ...properties,
-          src,
-          alt,
-          width: width ?? properties.width,
-          height: height ?? properties.height,
-          loading: "lazy",
-          decoding: "async",
-        },
+        properties: { ...properties, src, alt, loading: "lazy", decoding: "async" },
       };
-
-      const picture: Element = darkSrc
-        ? {
-            type: "element",
-            tagName: "picture",
-            properties: {},
-            children: [
-              {
-                type: "element",
-                tagName: "source",
-                properties: { media: "(prefers-color-scheme: dark)", srcSet: darkSrc },
-                children: [],
-              },
-              img,
-            ],
-          }
-        : img;
 
       const link: Element = {
         type: "element",
@@ -67,13 +39,9 @@ export const markdownImages = defineHastPlugin({
           href: src,
           className: ["pswp-gallery-item", "image-modal__trigger"],
           ariaLabel: textProperty.parse(alt) || caption || "Open image in gallery",
-          "data-pswp-width": width,
-          "data-pswp-height": height,
           "data-pswp-caption": caption || undefined,
-          "data-pswp-light-src": darkSrc ? src : undefined,
-          "data-pswp-dark-src": darkSrc,
         },
-        children: [picture],
+        children: [img],
       };
 
       context.replaceNode(node, {

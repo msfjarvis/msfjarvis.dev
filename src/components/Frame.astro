@@ -1,6 +1,4 @@
 ---
-import { getMigratedImage } from "../lib/media";
-
 interface Props {
   image: string;
   alt: string;
@@ -10,7 +8,6 @@ interface Props {
 }
 
 const { image, alt, title, caption = "", priority = false } = Astro.props;
-const [width, height] = getMigratedImage(image) ?? [];
 ---
 
 <li class="rl-slide" data-reel-slide>
@@ -19,8 +16,6 @@ const [width, height] = getMigratedImage(image) ?? [];
       class="rl-mat pswp-gallery-item"
       data-reel-link
       href={image}
-      data-pswp-width={width}
-      data-pswp-height={height}
       data-pswp-title={title}
       data-pswp-caption={caption}
       aria-label={`Open ${title} in the viewer`}
@@ -28,8 +23,6 @@ const [width, height] = getMigratedImage(image) ?? [];
       <img
         src={image}
         alt={alt}
-        width={width}
-        height={height}
         decoding="async"
         loading={priority ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : undefined}

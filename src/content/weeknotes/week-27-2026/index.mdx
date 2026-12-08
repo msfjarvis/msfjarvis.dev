@@ -13,6 +13,7 @@ deleted: false
 ---
 
 import Gallery from "@components/Gallery.astro";
+import LightDark from "@components/LightDark.astro";
 
 ![Bright moon glowing through palm leaves against a dark night sky](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/da-moon.webp "[small] I don't think I did justice to how pretty the Moon looked that night")
 
@@ -62,9 +63,21 @@ The site has received some upgrades! The image component now has the ability to 
 
 I published a new post on Monday about the changes I made last week to [keep AI crawlers off my Forgejo server](/posts/keeping-ai-crawlers-off-my-forgejo-server/). So far all the mitigations have borne fruit, and the number of IPs that need to be banned by my server has stopped going up. Since the penalty for the 404 ban lasts a full month, that graph will hold at that level until the end of July and hopefully never climb back up 🤞
 
+<LightDark>
+
 ![Cloudflare dashboard showing a series of security rules and the number of individual requests being handled by them](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/cloudflare-security-rules-light.webp "I still don't know why those two repos specifically are so interesting to the crawlers")
 
+![Cloudflare dashboard showing a series of security rules and the number of individual requests being handled by them](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/cloudflare-security-rules-dark.webp)
+
+</LightDark>
+
+<LightDark>
+
 ![Grafana dashboard showing over 30 thousand bans issued by fail2ban](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/fail2ban-light.webp "The Cloudflare mitigations have taken care of most of the problems so far, I might take off the nuclear 404 -> ban rule from the server")
+
+![Grafana dashboard showing over 30 thousand bans issued by fail2ban](https://media.msfjarvis.dev/content/weeknotes/week-27-2026/fail2ban-dark.webp)
+
+</LightDark>
 
 # Cooking
 

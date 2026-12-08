@@ -131,16 +131,18 @@
 
       if (size) {
         [itemData.width, itemData.height] = size;
-      } else if (!itemData.width && image?.naturalWidth && image.naturalHeight) {
+      } else if (image && image.currentSrc === itemData.src && image.naturalWidth && image.naturalHeight) {
         itemData.width = image.naturalWidth;
         itemData.height = image.naturalHeight;
       }
 
+      if (image?.currentSrc !== itemData.src) itemData.msrc = undefined;
+
       return itemData;
     });
 
-    // A new R2 image has no build-time dimensions. The slide can open before
-    // its lazy thumbnail loads, so update it once PhotoSwipe loads the full source.
+    // A slide can open before its lazy thumbnail loads. For images without
+    // dimensions, update the slide once PhotoSwipe loads the full source.
     lightbox.on("loadComplete", ({ slide, content }) => {
       const src = content.data.src;
       const image = content.element;

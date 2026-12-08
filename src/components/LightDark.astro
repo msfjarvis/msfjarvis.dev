@@ -1,0 +1,7 @@
+---
+import { renderLightDark } from "../lib/light-dark";
+
+const figure = renderLightDark((await Astro.slots.render("default")) ?? "");
+---
+
+<Fragment set:html={figure} />

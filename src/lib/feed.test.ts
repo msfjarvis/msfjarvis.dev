@@ -36,6 +36,19 @@ test("sizes regular images without enlarging them", () => {
   assert.match($("img").last().attr("style")!, /height: auto/);
 });
 
+test("preserves small images in feeds without image dimensions", () => {
+  const $ = load(
+    sizeMediaForFeeds(
+      '<figure class="half"><img src="small.webp"></figure><img src="regular.webp">',
+      false,
+    ),
+  );
+
+  assert.equal($("img").first().attr("width"), undefined);
+  assert.match($("img").first().attr("style") ?? "", /max-width: 50%/);
+  assert.match($("img").last().attr("style") ?? "", /max-width: 100%/);
+});
+
 test("restores standard GFM footnotes in feed HTML", () => {
   const { html } = markdownToHtml("A note[^1].\n\n[^1]: Definition text.\n", {
     features: { gfm: true },

@@ -21,6 +21,8 @@ test("renders a new CDN image with a caption and a link, without needing image m
   assert.equal(link.attr("data-pswp-caption"), "A caption & more");
   assert.equal(link.attr("data-pswp-width"), undefined);
   assert.equal(link.find("img").attr("src"), src);
+  assert.equal(link.find("img").attr("width"), undefined);
+  assert.equal(link.find("img").attr("height"), undefined);
   assert.equal(link.find("img").attr("loading"), "lazy");
   assert.equal($("figcaption").text(), "A caption & more");
 });
@@ -44,19 +46,6 @@ test("uses the title marker per image occurrence without displaying it", () => {
   assert.equal(figures.eq(1).find("a").attr("data-pswp-caption"), undefined);
   assert.equal(figures.eq(2).hasClass("half"), false);
   assert.equal(figures.eq(2).find("figcaption").text(), "[small]ish");
-});
-
-test("retains migrated dimensions independently of the width marker and preserves dark-mode alternatives", () => {
-  const small = `${MEDIA_BASE_URL}/content/weeknotes/week-49-2026/pluto-pets.webp`;
-  const base = `${MEDIA_BASE_URL}/content/posts/my-first-spam-webmention/bsky-spam-post`;
-  const $ = render(`![Pluto](${small})\n\n![Bluesky screenshot](${base}-light.webp)`);
-
-  assert.equal($("figure.half").length, 0);
-  assert.equal($("figure img").first().attr("width"), "3072");
-  assert.equal($("figure img").first().attr("height"), "4080");
-  assert.equal($("picture source").attr("srcset"), `${base}-dark.webp`);
-  assert.equal($("picture img").attr("src"), `${base}-light.webp`);
-  assert.equal($("a:has(picture)").attr("data-pswp-dark-src"), `${base}-dark.webp`);
 });
 
 test("does not intercept linked images or turn inline images into block figures", () => {

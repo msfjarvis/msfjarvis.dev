@@ -108,13 +108,21 @@ The marker is hidden on the site. The image is centered and capped at half the a
 />
 ```
 
-**After** — insert only the light image in Sveltia. The site still switches to the paired dark image based on the reader's color scheme.
+**After** — upload both variants with Sveltia's **Image** tool, then switch to **Raw** mode. Add the import once at the top of the MDX body and wrap the two Markdown images in `<LightDark>`. The first image is light; the second is dark. Leave blank lines around and between them.
 
-```markdown
-![Screenshot of a Bluesky spam post](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-light.webp)
+```mdx
+import LightDark from "@components/LightDark.astro";
+
+<LightDark>
+
+![Screenshot of a Bluesky spam post](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-light.webp "A spam post bridged over as a Webmention")
+
+![Screenshot of a Bluesky spam post](https://media.msfjarvis.dev/content/posts/my-first-spam-webmention/bsky-spam-post-dark.webp)
+
+</LightDark>
 ```
 
-The five migrated pairs are already registered in [`src/data/migrated-images.ts`](../src/data/migrated-images.ts). For a **new** pair, upload both images, then add the light image's object key with `[width, height, { dark: "content/path/to/dark.webp" }]` to that file. Use the light URL in the post. Matching filenames alone don't create a pair, and Sveltia doesn't have a dark-variant field.
+The browser selects a variant based on the reader's color scheme. The first image supplies the shared alt text, caption, and optional `[small]` marker. The second supplies only the dark URL. No filename convention or metadata entry is needed.
 
 Game covers, reel frames, and manual book covers also use the R2 picker. Open Library can still fill in a remote book cover. Images are served directly from the CDN; builds don't fetch them.
 
@@ -149,4 +157,4 @@ Game covers, reel frames, and manual book covers also use the R2 picker. Open Li
 
 5. Verify a migrated URL opens on the CDN, then try uploading an image and confirm the CMS inserts a `https://media.msfjarvis.dev/content/…` URL and commits only the text.
 
-Sveltia opens the library under `content/` so it can browse the migrated collection folders as well as new uploads. Ordinary new images don't require a change to the migration's image metadata. Favicons, the touch icon, and generated Open Graph images are separate from editorial media.
+Sveltia opens the library under `content/` so it can browse the migrated collection folders as well as new uploads. Favicons, the touch icon, and generated Open Graph images are separate from editorial media.
