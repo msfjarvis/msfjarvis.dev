@@ -1,0 +1,35 @@
+---
+title: "Build authoring improvements in AGP 9.6.x"
+date: "2026-12-09T14:04:00+05:30"
+lastmod: "2026-12-09T14:04:00+05:30"
+summary: "The one time centralization is cool!"
+tags:
+  - "gradle"
+  - "android"
+draft: true
+deleted: false
+---
+
+As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plugin team is up to and AGP 9.6.x is introducing a lot of cool improvements for how builds are configured and for tests specifically. I'm writing this as of AGP 9.6.0-alpha08 being the current release, things may change by the time it becomes the next stable version.
+
+# Configuring SDK levels via Settings plugin
+
+![A Git diff showing the introduction of a `com.android.settings` plugin to settings.gradle.kts and configuring compileSdk/minSdk/targetSdk ](https://media.msfjarvis.dev/content/20261209-144701.webp "Configure once, use forever!")
+
+Completely self-explanatory, this change allows you to configure your SDK levels centrally in settings.gradle.kts and all your modules will automatically pick it up. Not the biggest win if you were [configuring `CommonExtension` to achieve this](https://github.com/msfjarvis/compose-lobsters/commit/12a181471a1aca966e2f211ec1b97b2708ba634d) but nice to have it be supported in a first-party solution now.
+
+# Configuring version for built-in Kotlin
+
+Within that same Settings block, you can now specify `kotlinGradlePluginVersion = "2.5.0"` to override the version of the Kotlin plugin applied by AGP. For more details on how version selection works and what ranges are supported, check out the [preview release notes](https://developer.android.com/build/releases/agp-9-6-0-release-notes#specify-kgp-version).
+
+# Aggregated code coverage reports
+
+If you use AGP's [code coverage support](https://developer.android.com/studio/test/coverage-report), you can now get a combined report for your entire test suite in a single task. Set `android.experimental.reportAggregationSupport=true` in your `gradle.properties` file and use the new `gradle :module-name:testAllSuites` task to generate a unified report.
+
+# Markdown test reports
+
+Set `android.experimental.testOptions.enableMarkdownReport=true` in your `gradle.properties` file to start generating a new `report.md` file next to your pre-existing JUnit XML and HTML test reports. Great improvement for terminal dwellers like myself who'd otherwise have to flip over to a browser to check test results, and naturally for the AI agents that this was done for. No reason to pretend otherwise 😄
+
+# Test Suite improvements
+
+[Test Suites](https://developer.android.com/studio/preview/test-suites) are an in-development feature to enable organizing tests in a more flexible manner than the current restricted set of unit tests in `test` and instrumentation tests in `androidTest`.
