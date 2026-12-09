@@ -1,0 +1,84 @@
+<now-listening>
+  <p class="label"><span aria-hidden="true">♪</span> Now listening</p>
+  <p class="detail" data-detail>Loading listening status…</p>
+  <noscript>Enable JavaScript to see the current track.</noscript>
+</now-listening>
+
+<style>
+  now-listening {
+    display: block;
+    padding: 1rem 0;
+    border-block: 1px solid var(--border);
+  }
+
+  .label {
+    margin: 0 0 0.4rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+
+  .detail {
+    margin: 0;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  class NowListeningElement extends HTMLElement {
+    private timer: ReturnType<typeof setTimeout> | undefined;
+    private controller: AbortController | undefined;
+
+    private readonly onVisibilityChange = () => {
+      if (document.hidden) {
+        clearTimeout(this.timer);
+        this.controller?.abort();
+      } else {
+        void this.refresh();
+      }
+    };
+
+    connectedCallback() {
+      document.addEventListener("visibilitychange", this.onVisibilityChange);
+
+      if (!document.hidden) void this.refresh();
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener("visibilitychange", this.onVisibilityChange);
+      clearTimeout(this.timer);
+      this.controller?.abort();
+    }
+
+    private async refresh() {
+      clearTimeout(this.timer);
+      this.controller?.abort();
+      const controller = new AbortController();
+      this.controller = controller;
+      const detail = this.querySelector("[data-detail]");
+
+      try {
+        const response = await fetch("/api/now-listening.json", { signal: controller.signal });
+
+        if (!response.ok) throw new Error("Unavailable");
+        const data = await response.json();
+
+        if (detail) {
+          detail.textContent = data.playing
+            ? `${data.title} — ${data.artist}${data.album ? ` · ${data.album}` : ""}`
+            : "Not listening right now.";
+        }
+      } catch {
+        if (!controller.signal.aborted && detail) detail.textContent = "Listening status unavailable.";
+      } finally {
+        if (!controller.signal.aborted && this.isConnected && !document.hidden) {
+          this.timer = setTimeout(() => void this.refresh(), 30_000);
+        }
+      }
+    }
+  }
+
+  if (!customElements.get("now-listening")) customElements.define("now-listening", NowListeningElement);
+</script>
