@@ -13,11 +13,11 @@ deleted: false
 
 ![My hand opening up my Passport to the first page, with an immigration stamp for the 10th of December from the Bengaluru airport.](https://media.msfjarvis.dev/content/weeknotes/week-50-2026/immigration-stamp.webp "[small] Stamp 1 of hopefully many more")
 
-I'm writing this from an Airbnb in Singapore, a day before this will actually go out because I will be in the Singapore Indoor Stadium watching the grand finals of the [PGL Major](https://www.pglesports.com/cs2/pgl-major-singapore-2026/) during my usual publishing time. Since I'm traveling, a usual week note would probably involve a lot of pictures but I want to recount the trip in a separate post when I'm back and dump them all in that, so you'll have to make do with word salad.
+I'm writing this from an Airbnb in Singapore, a day before this will actually go out because I will be in the Singapore Indoor Stadium watching the grand finals of the [PGL Major](https://www.pglesports.com/cs2/pgl-major-singapore-2026/) during my usual publishing time. Since I'm traveling, a usual week note would probably involve a lot of pictures but I want to recount the trip in a separate post when I'm back and dump them all in that, so you'll have to make do with word salad. And entirely too much LLM talk because I was immersed in too much _society_. Feel free to skip this one TBH, I've written much better week notes.
 
 # Personal
 
-I flew out for a 2 week trip to Singapore and Thailand on Thursday night with [Yash](https://yashgarg.dev/). [Anunay](https://github.com/anunaym14) and [Akhil](https://akhilnarang.dev/) joined us at the Singapore airport where we roamed around a bunch of disappointing eateries while trying to kill time until our Airbnb's check-in opened up. Aforementioned laziness applies, details will follow in a standalone post.
+I flew out for a 2 week trip to Singapore and Thailand on Thursday night with [Yash](https://yashgarg.dev/). [Anunay](https://github.com/anunaym14) and [Akhil](https://akhilnarang.dev/) joined us at the Singapore airport where we roamed around a bunch of disappointing eateries while trying to kill time until our Airbnb's check-in opened up. Aforementioned laziness applies, details will follow in a standalone post. All I want to say right now: WAY. TOO. DAMN. HOT.
 
 ![A hand-drawn and colored drawing of a "Labubu" doll. It has been given a purple body, a bright pink mane and ears, and seems to be holding a staff with a brown handle and a glowing yellow end. It has been stuck to the wall with cute stickers depicting various baked goods.](https://media.msfjarvis.dev/content/weeknotes/week-50-2026/lilac-oak-labubu.webp "[small] Came across this Labubu drawing in a cafe here")
 
@@ -52,6 +52,10 @@ I've been playing around with [OpenAI dots](https://openai.com/index/introducing
 ### miss poteto's prompt
 
 [Lauren](https://x.com/poteto) of Cursor/GrokBot shared [a prompt](https://x.com/poteto/status/2128595523787431957) that would replace loosely worded AGENTS.md guidance with stricter lint-style checks that LLMs are forced to adhere to due and it did wonders in my work monorepo. 7 of 8 AGENTS.md files removed, root AGENTS.md trimmed down to just 4 lines, replaced with a battery of [Lint](https://developer.android.com/studio/write/lint) checks which found many pre-existing bugs and caught a regression the very next day. The prompt is expensive to run since it spawns many subagents but the value add seems legitimate so far, so probably worth one reset.
+
+### GPT 6.3 Astra
+
+Despite being subjected to the [worst image of my life](https://x.com/TLoCam/status/2131619796911362257) (warning: links to erstwhile Twitter and includes a pedophile rapist, a megalomaniac liar, and a guy who makes the world worse every morning he wakes up) I decided to give the model a shot in OpenAI's garbage [Codex Cloud](https://learn.chatgpt.com/docs/cloud) environment with a rather simple task to port the 'do networking over Tailscale' parts of [Rax](https://github.com/uditkarode/rax) into [qBitController](https://github.com/Bartuzen/qBitController) because I didn't want to have to toggle Tailscale every time. It did well on that test, though it did get tangled up in OpenAI's networking mess that involves a proxy that I had to prompt it to discover and configure for Gradle to fix dependency resolution. APK downloads were failing for me with the default file sharing option, and the model was able to autonomously try a couple of third-party temporary file hosts then hack up a solution through [ChatGPT Sites](https://chatgpt.com/features/sites/) where it made a private preview for me and hosted a Python based `http.server` to let me download the compiled build. Definitely much more capable than the disaster that is the 6.2 series of models.
 
 ## Personal Projects
 
