@@ -3,6 +3,7 @@
 import feedDiscovery from "./src/integrations/feed-discovery.ts";
 import feedMermaidAssets from "./src/integrations/feed-mermaid-assets.ts";
 import opengraphImages from "./src/integrations/opengraph-images.ts";
+import redirects from "./src/integrations/redirects.ts";
 import pagefind from "./src/integrations/pagefind.ts";
 import webmentionsIntegration from "./src/integrations/webmentions.ts";
 import {
@@ -55,6 +56,7 @@ export default defineConfig({
   output: "server",
   session: false,
   experimental: {
+    collectionMetadata: true,
     incrementalBuild: true,
   },
   markdown: {
@@ -143,6 +145,7 @@ export default defineConfig({
       },
       render: renderCollectionCard,
     }),
+    redirects(),
     feedDiscovery(),
     feedMermaidAssets({
       publicDir: fileURLToPath(new URL("./public", import.meta.url)),
