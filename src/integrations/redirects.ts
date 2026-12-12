@@ -1,11 +1,8 @@
 import { generateRedirects } from "../lib/redirects.ts";
+import type { AstroIntegration } from "astro";
 import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const COLLECTION_NAMES = ["posts", "notes", "weeknotes"] as const;
-
-export default function redirects() {
+export default function redirects(): AstroIntegration {
   return {
     name: "redirects",
     hooks: {
@@ -14,18 +11,16 @@ export default function redirects() {
           throw new Error("Redirect generation requires experimental.collectionMetadata");
         }
 
-        const [posts, notes, weeknotes] = await Promise.all(
-          COLLECTION_NAMES.map((name) => collections.entries!(name, { content: false })),
-        );
+        const [posts, notes, weeknotes] = await Promise.all([
+          collections.entries("posts", { content: false }),
+          collections.entries("notes", { content: false }),
+          collections.entries("weeknotes", { content: false }),
+        ]);
 
         const lines = generateRedirects({ posts, notes, weeknotes });
 
-        await writeFile(join(fileURLToPath(dir), "_redirects"), lines.join("\n"), "utf8");
-
-        logger.info(
-          "redirects",
-          `Wrote ${lines.filter((line) => line.includes("301")).length} redirects`,
-        );
+        await writeFile(new URL("_redirects", dir), lines.join("\n"));
+        logger.info(`Wrote ${lines.filter((line) => line.startsWith("/")).length} redirects`);
       },
     },
   };
