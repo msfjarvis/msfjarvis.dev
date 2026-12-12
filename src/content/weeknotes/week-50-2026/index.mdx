@@ -1,0 +1,62 @@
+---
+title: "Weeknotes: Week #50 (2026)"
+date: "2026-12-12T23:49:00+08:00"
+lastmod: "2026-12-12T23:49:00+08:00"
+summary: "Singapore Trip!"
+tags:
+  - "travel"
+  - "ai"
+  - "homelab"
+draft: true
+deleted: false
+---
+
+![My hand opening up my Passport to the first page, with an immigration stamp for the 10th of December from the Bengaluru airport.](https://media.msfjarvis.dev/content/weeknotes/week-50-2026/immigration-stamp.webp "[small] Stamp 1 of hopefully many more")
+
+I'm writing this from an Airbnb in Singapore, a day before this will actually go out because I will be in the Singapore Indoor Stadium watching the grand finals of the [PGL Major](https://www.pglesports.com/cs2/pgl-major-singapore-2026/) during my usual publishing time. Since I'm traveling, a usual week note would probably involve a lot of pictures but I want to recount the trip in a separate post when I'm back and dump them all in that, so you'll have to make do with word salad.
+
+# Personal
+
+I flew out for a 2 week trip to Singapore and Thailand on Thursday night with [Yash](https://yashgarg.dev/). [Anunay](https://github.com/anunaym14) and [Akhil](https://akhilnarang.dev/) joined us at the Singapore airport where we roamed around a bunch of disappointing eateries while trying to kill time until our Airbnb's check-in opened up. Aforementioned laziness applies, details will follow in a standalone post.
+
+![A hand-drawn and colored drawing of a "Labubu" doll. It has been given a purple body, a bright pink mane and ears, and seems to be holding a staff with a brown handle and a glowing yellow end. It has been stuck to the wall with cute stickers depicting various baked goods.](https://media.msfjarvis.dev/content/weeknotes/week-50-2026/lilac-oak-labubu.webp "[small] Came across this Labubu drawing in a cafe here")
+
+Before this trip I struggled with the [Fast Track Immigration](https://ftittp.mha.gov.in/fti/) website for 2 days with a nonsensical "not a jpg or jpeg" error for a file that was decidedly JPEG. What made the error go away was renaming it from the auto-generated name like `PXL_20261210_150558040.RAW-01.MP.COVER.jpg` to `123456,jpg` which was immediately accepted. I shudder to think of what injection vulnerabilities exist in this service.
+
+# Media
+
+I watched the [Avatar Aang: The Last Airbender](https://en.wikipedia.org/wiki/Avatar_Aang:_The_Last_Airbender) movie on my flight and was pleasantly surprised to find it rather faithful to the characters. Definitely not bad despite my reservations going in.
+
+# Work
+
+In preparation for my 2 week absence I pulled long shifts in the office to interview a handful of people from our iOS Engineer hiring pipeline. They were my first interviews from the other side of the desk in a hot minute so I was also rather nervous but I think they all went well. If you know/are someone with iOS experience and looking for opportunity to expand your horizons beyond just mobile engineering, please [apply](https://job-boards.greenhouse.io/cloudflare/jobs/8398448)! I'm happy to refer you if we know each other so feel free to reach out. I don't usually shill for my employer(s) but this is hiring for my own team so this is self-promo at worst and it's my own blog so deal with it.
+
+# Tech Stuff
+
+## Obsidian
+
+The [Obsidian](https://obsidian.md) team has been cooking great stuff for the mobile client recently, so I finally decided to pony up support and got their [Catalyst license](https://obsidian.md/pricing#catalyst) for early access to builds. Native interface changes are looking pretty solid so far! Excited for this to spread out to even more UI components and the app to get even faster.
+
+## Homelab
+
+The post-quantum hype/scare cycle finally convinced me to move my servers off lazily generating age identities from their ED25519 SSH host keys to dedicated, better secured ones. My primary age identities that have access to everything are now using Yubikeys, and all servers have brand new age keys using its `-pq` flag. As part of that my age identities went from 62 characters to a whopping 1959 😳. No wonder browsers are planning for a [whole new way](https://datatracker.ietf.org/doc/draft-davidben-tls-merkle-tree-certs/) to do certificates in the presence of these algorithms.
+
+I also rotated some [Tailscale](https://tailscale.com/) credentials as part of this exercise since they were not properly scoped to their tasks and had too much access. Unsurprisingly I broke things with this that needed debugging while I was out here in Singapore. Never touching a perfectly functional homelab one day before vacation ever again :)
+
+## LLMs
+
+### dots
+
+I've been playing around with [OpenAI dots](https://openai.com/index/introducing-dots/) a bit to try and understand the hype behind always-on assistants and so far my experience has just been kind of meh? It seems to rely a lot on being able to access just about anything from provided GMail and Calendar connections that I didn't add since I have no access to them. So far I've mostly used it to go do one off research into menial shit that I was having trouble with and it seems to do a bit better than regular LLM searches since it also has a real browser to use. At one point it said it had read my last weeknote and informed me about needing to fill out a required form for entering Thailand, which was both a little creepy and also pointless because you have to do it 3 days before entering. I presume that was the result of me asking it to look up some travel related things earlier. I [slopped together](https://git.msfjarvis.dev/msfjarvis/acceptable-vibes/src/commit/579cbe159a304c1e2860d686606b79ca243b5f86/calmail-mcp) an MCP server that bridges my [Purelymail](https://purelymail.com) calendar and e-mail to ChatGPT surfaces and will see if that gets me any real value out of dots.
+
+### miss poteto's prompt
+
+[Lauren](https://x.com/poteto) of Cursor/GrokBot shared [a prompt](https://x.com/poteto/status/2128595523787431957) that would replace loosely worded AGENTS.md guidance with stricter lint-style checks that LLMs are forced to adhere to due and it did wonders in my work monorepo. 7 of 8 AGENTS.md files removed, root AGENTS.md trimmed down to just 4 lines, replaced with a battery of [Lint](https://developer.android.com/studio/write/lint) checks which found many pre-existing bugs and caught a regression the very next day. The prompt is expensive to run since it spawns many subagents but the value add seems legitimate so far, so probably worth one reset.
+
+## Personal Projects
+
+I've not learned anything from the homelab mishap and continued working on [Claw](https://github.com/msfjarvis/compose-lobsters/). There is now a "Zen" mode to hide comments entirely, which is most certainly not a reflection of the state of the site. There's now a new floating action button on the saved posts page that opens a random one, similar to the daily reminder that I introduced previously. I also seem to have found a [Kotlin compiler bug](https://youtrack.jetbrains.com/issue/KT-92694/JavaScript-Dead-Code-Elimination-reorders-null-check-unsafely-in-Kotlin-2.5.0) which manifested as crashes in Claw. It was [easy to work around](https://github.com/msfjarvis/compose-lobsters/commit/f3dffaacdda44acf09be108a2b2b03886d9a53b1), and immediately rolled out to all users thanks to a lot of [previous hard work](/posts/rewriting-claw-html-parser-for-over-the-air-updates/).
+
+# Meta
+
+This site's images are now all directly stored on Cloudflare R2 to simplify the authoring experience. As part of this I also trimmed out the entire pre-Astro history along with images. The Git pack shrank from about 357 MiB to 4.9 MiB, and Cloudflare Workers Builds now finish end-to-end deployments in under 30 seconds in most cases.
