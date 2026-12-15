@@ -131,22 +131,27 @@ if (!idPattern.test(postId)) {
     VoteApiError,
   } from "../lib/votes-client.ts";
 
+  const isButton = (element: Element | null): element is HTMLButtonElement =>
+    element?.namespaceURI === "http://www.w3.org/1999/xhtml" &&
+    element.localName === "button";
+
+  const isHtmlElement = (element: Element | null): element is HTMLElement =>
+    element?.namespaceURI === "http://www.w3.org/1999/xhtml";
+
   class UpvoteButtonElement extends HTMLElement {
     private summary: Extract<VoteSummary, { type: "upvote" }> | null = null;
     private busy = false;
 
     connectedCallback() {
-      if (this.dataset.initialized === "true") return;
+      if (this.dataset.initialized === "true") {return;}
+
       this.dataset.initialized = "true";
 
       const button = this.querySelector("[data-upvote]");
       const retry = this.querySelector("[data-retry]");
 
-      if (
-        !(button instanceof HTMLButtonElement) ||
-        !(retry instanceof HTMLButtonElement)
-      )
-        return;
+      if (!isButton(button) || !isButton(retry)) {return;}
+
       button.addEventListener("click", () => void this.toggle());
       retry.addEventListener("click", () => void this.load());
       void this.load();
@@ -167,7 +172,8 @@ if (!idPattern.test(postId)) {
         });
 
         if (summary.type !== "upvote")
-          throw new VoteApiError("Invalid upvote response");
+          {throw new VoteApiError("Invalid upvote response");}
+
         this.summary = summary;
         this.renderSummary();
         this.setStatus("");
@@ -186,7 +192,8 @@ if (!idPattern.test(postId)) {
     }
 
     private async toggle() {
-      if (this.busy || this.summary === null) return;
+      if (this.busy || this.summary === null) {return;}
+
       const wasVoted = this.summary.voted;
       this.setBusy(true);
       this.setStatus(wasVoted ? "Removing upvote…" : "Adding upvote…");
@@ -197,7 +204,8 @@ if (!idPattern.test(postId)) {
           : await submitVote({ type: "upvote", postId: this.postId });
 
         if (summary.type !== "upvote")
-          throw new VoteApiError("Invalid upvote response");
+          {throw new VoteApiError("Invalid upvote response");}
+
         this.summary = summary;
         this.renderSummary();
         this.setStatus(wasVoted ? "Upvote removed." : "Upvote added.");
@@ -214,15 +222,12 @@ if (!idPattern.test(postId)) {
     }
 
     private renderSummary() {
-      if (this.summary === null) return;
+      if (this.summary === null) {return;}
+
       const button = this.querySelector("[data-upvote]");
       const count = this.querySelector("[data-count]");
 
-      if (
-        !(button instanceof HTMLButtonElement) ||
-        !(count instanceof HTMLElement)
-      )
-        return;
+      if (!isButton(button) || !isHtmlElement(count)) {return;}
 
       button.setAttribute("aria-pressed", String(this.summary.voted));
       count.textContent = this.summary.total.toLocaleString();
@@ -237,23 +242,24 @@ if (!idPattern.test(postId)) {
       this.setAttribute("aria-busy", String(busy));
       const button = this.querySelector("[data-upvote]");
 
-      if (button instanceof HTMLButtonElement)
-        button.disabled = busy || this.summary === null;
+      if (isButton(button)) {button.disabled = busy || this.summary === null;}
+
       const retry = this.querySelector("[data-retry]");
 
-      if (retry instanceof HTMLButtonElement) retry.disabled = busy;
+      if (isButton(retry)) {retry.disabled = busy;}
     }
 
     private setRetryVisible(visible: boolean) {
       const retry = this.querySelector("[data-retry]");
 
-      if (retry instanceof HTMLButtonElement) retry.hidden = !visible;
+      if (isButton(retry)) {retry.hidden = !visible;}
     }
 
     private setStatus(message: string, isError = false) {
       const status = this.querySelector("[data-status]");
 
-      if (!(status instanceof HTMLElement)) return;
+      if (!isHtmlElement(status)) {return;}
+
       status.textContent = message;
       status.toggleAttribute("data-error", isError);
     }

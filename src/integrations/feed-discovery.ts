@@ -1,6 +1,6 @@
 import type { AstroIntegration } from "astro";
-import * as fs from "node:fs";
-import * as path from "node:path";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const VIRTUAL_MODULE_ID = "virtual:site-feeds";
@@ -10,15 +10,17 @@ const RESOLVED_ID = "\0" + VIRTUAL_MODULE_ID;
  * Recursively find all files named `[format].ts` or `[format].js`
  * under `dir`. Returns absolute paths.
  */
-function findFormatFiles(dir: string): string[] {
-  if (!fs.existsSync(dir)) return [];
-  const results: string[] = [];
+function findFormatFiles(dir: string): Array<string> {
+  if (!existsSync(dir)) {
+    return [];
+  }
 
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  const results: Array<string> = [];
+
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
 
-    const isDir =
-      entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(full).isDirectory());
+    const isDir = entry.isDirectory() || (entry.isSymbolicLink() && statSync(full).isDirectory());
 
     if (isDir) {
       results.push(...findFormatFiles(full));
@@ -48,7 +50,7 @@ function findFormatFiles(dir: string): string[] {
  */
 export default function feedDiscovery(): AstroIntegration {
   let projectRoot: string;
-  let cachedFeedFiles: string[] | null = null;
+  let cachedFeedFiles: Array<string> | null = null;
 
   return {
     name: "feed-discovery",
@@ -63,11 +65,15 @@ export default function feedDiscovery(): AstroIntegration {
                 name: "vite-plugin-site-feeds",
 
                 resolveId(id: string) {
-                  if (id === VIRTUAL_MODULE_ID) return RESOLVED_ID;
+                  if (id === VIRTUAL_MODULE_ID) {
+                    return RESOLVED_ID;
+                  }
                 },
 
                 load(id: string) {
-                  if (id !== RESOLVED_ID) return;
+                  if (id !== RESOLVED_ID) {
+                    return;
+                  }
 
                   const pagesDir = path.join(projectRoot, "src", "pages");
                   cachedFeedFiles ??= findFormatFiles(pagesDir);

@@ -423,9 +423,15 @@ const dateLabel = date.toLocaleDateString("en-GB", {
   const counter = root?.querySelector<HTMLElement>("[data-reel-count]");
   const total = slides.length;
 
+  const midOf = (element: Element) => {
+    const box = element.getBoundingClientRect();
+
+    return box.left + box.width / 2;
+  };
+
   if (strip && total > 0 && links.every((link) => link !== null)) {
     // SAFETY: The preceding `every` check proves each mapped link is non-null.
-    const anchors = links as HTMLAnchorElement[];
+    const anchors = links as Array<HTMLAnchorElement>;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduced = () => reduce.matches;
 
@@ -435,12 +441,6 @@ const dateLabel = date.toLocaleDateString("en-GB", {
     let queued = false;
     let resizeTimer = 0;
     let scrollFallbackTimer = 0;
-
-    const midOf = (element: Element) => {
-      const box = element.getBoundingClientRect();
-
-      return box.left + box.width / 2;
-    };
 
     const nearestIndex = () => {
       const mid = midOf(strip);
@@ -506,7 +506,8 @@ const dateLabel = date.toLocaleDateString("en-GB", {
     };
 
     const endProgrammatic = () => {
-      if (!programmatic) return;
+      if (!programmatic) {return;}
+
       programmatic = false;
       window.clearTimeout(programmaticTimer);
       paint(nearestIndex());
@@ -565,7 +566,6 @@ const dateLabel = date.toLocaleDateString("en-GB", {
     };
 
     const focusIsInStrip = () =>
-      document.activeElement instanceof HTMLElement &&
       anchors.some((anchor) => anchor === document.activeElement);
 
     strip.addEventListener(

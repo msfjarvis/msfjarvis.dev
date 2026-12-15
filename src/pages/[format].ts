@@ -5,7 +5,7 @@ import { getCollection } from "astro:content";
 
 export const prerender = true;
 
-export const { getStaticPaths, GET } = createFeedEndpoint({
+const feedEndpoint = createFeedEndpoint({
   async getSources() {
     const posts = await getCollection("posts", filterDrafts);
     const weeknotes = await getCollection("weeknotes", filterDrafts);
@@ -28,3 +28,6 @@ export const { getStaticPaths, GET } = createFeedEndpoint({
   description: SITE_DESCRIPTION,
   selfPath: (format) => `/${format}`,
 });
+
+export const getStaticPaths = () => feedEndpoint.getStaticPaths();
+export const GET = (context: Parameters<typeof feedEndpoint.GET>[0]) => feedEndpoint.GET(context);

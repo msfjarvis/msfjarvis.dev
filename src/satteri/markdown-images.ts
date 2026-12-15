@@ -15,12 +15,16 @@ export const markdownImageDimensions = defineHastPlugin({
     visit(node, context) {
       const { src, width, height } = node.properties ?? {};
 
-      if (width && height) return;
+      if (width && height) {
+        return;
+      }
 
       const dimensions = getCdnImageSize(textProperty.parse(src));
 
       return dimensions?.then((size) => {
-        if (!size) return;
+        if (!size) {
+          return;
+        }
 
         context.setProperty(node, "width", size.width);
         context.setProperty(node, "height", size.height);
@@ -37,13 +41,16 @@ export const markdownImages = defineHastPlugin({
       // A linked or inline image keeps its original destination and paragraph.
       const [image] = node.children;
 
-      if (node.children.length !== 1 || image?.type !== "element" || image.tagName !== "img")
+      if (node.children.length !== 1 || image?.type !== "element" || image.tagName !== "img") {
         return;
+      }
 
       const { src: source, alt, title, ...properties } = image.properties ?? {};
       const src = textProperty.parse(source);
 
-      if (!src) return;
+      if (!src) {
+        return;
+      }
 
       const imageTitle = textProperty.parse(title);
       const small = smallImageMarker.test(imageTitle);

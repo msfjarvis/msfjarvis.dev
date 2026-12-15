@@ -1,22 +1,20 @@
-import {
-  type CmsReactRuntime,
-  createOpenLibraryBookField,
-} from "../lib/cms/open-library-book-field";
+import { createOpenLibraryBookField } from "../lib/cms/open-library-book-field";
+import type { CmsReactRuntime } from "../lib/cms/open-library-book-field";
 import { openLibraryBookMetadataFields } from "../lib/cms/open-library-book-fields";
-import {
-  type CmsData,
-  type CmsValue,
-  applyImportedBook,
-  isImportedBook,
-} from "../lib/cms/open-library-book-import";
+import { applyImportedBook, isImportedBook } from "../lib/cms/open-library-book-import";
+import type { CmsData, CmsValue } from "../lib/cms/open-library-book-import";
 import { formatReelMdx, parseReelMdx } from "../lib/cms/reel-format";
 import { MEDIA_BASE_URL } from "../lib/media";
 import { deriveWeeknoteMetadata } from "../lib/weeknote-metadata";
-import CMS, { type CmsConfig } from "@sveltia/cms";
+import CMS from "@sveltia/cms";
+import type { CmsConfig } from "@sveltia/cms";
 import { z } from "astro/zod";
 
 declare global {
-  interface Window extends CmsReactRuntime {}
+  interface Window {
+    createClass: CmsReactRuntime["createClass"];
+    h: CmsReactRuntime["h"];
+  }
 }
 
 // ─── Tombstone hook ───────────────────────────────────────────────────────
@@ -46,7 +44,10 @@ function presentTimestamp(value: CmsValue | undefined): string | undefined {
 function normalizeBookForSave(data: CmsData): CmsData {
   const normalized = structuredClone(data);
 
-  if (normalized.bookAuthors === undefined) normalized.bookAuthors = [];
+  if (normalized.bookAuthors === undefined) {
+    normalized.bookAuthors = [];
+  }
+
   const finishedAt = presentTimestamp(normalized.readingFinishedAt);
   const stoppedAt = presentTimestamp(normalized.readingStoppedAt);
 
@@ -56,7 +57,9 @@ function normalizeBookForSave(data: CmsData): CmsData {
 
   const lastReadAt = finishedAt ?? stoppedAt ?? presentTimestamp(normalized.readingStartedAt);
 
-  if (lastReadAt) normalized.readingLastReadAt = lastReadAt;
+  if (lastReadAt) {
+    normalized.readingLastReadAt = lastReadAt;
+  }
 
   return normalized;
 }
@@ -80,11 +83,11 @@ CMS.registerEventListener({
       data,
     });
 
-    return entry.set("data", entry.get("data").clear().merge(normalized.data));
+    return entry.update("data", () => normalized.data);
   },
 });
 
-const cmsReact: CmsReactRuntime = window;
+const cmsReact: CmsReactRuntime = { createClass: window.createClass, h: window.h };
 
 CMS.registerFieldType("open-library-book", createOpenLibraryBookField(cmsReact));
 
@@ -101,8 +104,16 @@ CMS.registerCustomFormat("reel-mdx", "mdx", {
 // Sveltia has no ISO-week template tag. Calculate the configured default at
 // load time instead, matching the CLI's canonical weeknote naming scheme.
 const newWeeknote = deriveWeeknoteMetadata(new Date());
-const r2AccountId = import.meta.env.PUBLIC_R2_ACCOUNT_ID;
-const r2AccessKeyId = import.meta.env.PUBLIC_R2_ACCESS_KEY_ID;
+
+const r2AccountId = z
+  .string()
+  .optional()
+  .parse(import.meta.env.PUBLIC_R2_ACCOUNT_ID);
+
+const r2AccessKeyId = z
+  .string()
+  .optional()
+  .parse(import.meta.env.PUBLIC_R2_ACCESS_KEY_ID);
 
 // Only public identifiers are bundled. Sveltia asks editors for the secret key.
 const r2Library =
@@ -110,7 +121,11 @@ const r2Library =
     ? {
         account_id: r2AccountId,
         access_key_id: r2AccessKeyId,
-        bucket: import.meta.env.PUBLIC_R2_BUCKET || "blog-images",
+        bucket:
+          z
+            .string()
+            .optional()
+            .parse(import.meta.env.PUBLIC_R2_BUCKET) || "blog-images",
         default: true,
         prefix: "content/",
         public_url: MEDIA_BASE_URL,

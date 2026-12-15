@@ -63,8 +63,12 @@ function resolveCssVariables(svg: string, variables: Map<string, string>): strin
     let depth = 1;
 
     while (end < svg.length && depth > 0) {
-      if (svg[end] === "(") depth++;
-      else if (svg[end] === ")") depth--;
+      if (svg[end] === "(") {
+        depth++;
+      } else if (svg[end] === ")") {
+        depth--;
+      }
+
       end++;
     }
 
@@ -78,9 +82,11 @@ function resolveCssVariables(svg: string, variables: Map<string, string>): strin
     let nestedDepth = 0;
 
     for (let index = 0; index < body.length; index++) {
-      if (body[index] === "(") nestedDepth++;
-      else if (body[index] === ")") nestedDepth--;
-      else if (body[index] === "," && nestedDepth === 0) {
+      if (body[index] === "(") {
+        nestedDepth++;
+      } else if (body[index] === ")") {
+        nestedDepth--;
+      } else if (body[index] === "," && nestedDepth === 0) {
         comma = index;
         break;
       }
@@ -108,8 +114,8 @@ export function addMermaidSvgNamespace(svgHtml: string): string {
 function normalizeFeedSvg(svgHtml: string, background?: string): string {
   return svgHtml.replace(/^<svg\b([^>]*)>/, (_root, attributes: string) => {
     const normalizedAttributes = attributes
-      .replace(/\s+xmlns=(?:"[^"]*"|'[^']*')/g, "")
-      .replace(/\s+/g, " ");
+      .replaceAll(/\s+xmlns=(?:"[^"]*"|'[^']*')/g, "")
+      .replaceAll(/\s+/g, " ");
 
     const openingTag = `<svg${normalizedAttributes} xmlns="http://www.w3.org/2000/svg">`;
 

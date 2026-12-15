@@ -8,7 +8,7 @@ export type CmsValue =
   | boolean
   | null
   | undefined
-  | CmsValue[]
+  | Array<CmsValue>
   | { [key: string]: CmsValue };
 
 export type CmsData = { [key: string]: CmsValue };
@@ -31,13 +31,15 @@ export function applyImportedBook(data: CmsData, importedBook: OpenLibraryBook):
   for (const field of openLibraryBookMetadataFieldNames) {
     const incoming = importedBook[field];
 
-    if (incoming !== undefined && incoming !== "") expanded[field] = incoming;
+    if (incoming !== undefined && incoming !== "") {
+      expanded[field] = incoming;
+    }
   }
 
   return expanded;
 }
 
-export function isImportedBook(value: CmsValue | undefined): value is OpenLibraryBook {
+export function isImportedBook(value: unknown): value is OpenLibraryBook {
   const result = importedBookSchema.safeParse(value);
 
   return result.success;

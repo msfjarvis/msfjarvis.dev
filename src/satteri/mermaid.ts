@@ -8,7 +8,9 @@ export const mermaidDiagrams = defineMdastPlugin({
   name: "mermaid-diagrams",
 
   code(node: Code, context) {
-    if (node.lang !== "mermaid") return;
+    if (node.lang !== "mermaid") {
+      return;
+    }
 
     const { svg } = render(node.value, {
       idPrefix: `mermaid-${++diagramIndex}`,

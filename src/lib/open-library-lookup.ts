@@ -1,6 +1,6 @@
 export type OpenLibraryBook = {
   bookTitle: string;
-  bookAuthors: string[];
+  bookAuthors: Array<string>;
   bookCover: string;
   bookCoverAlt: string;
   bookSeries: string;
@@ -14,7 +14,7 @@ export type LookupOptions = {
   maxAuthors?: number;
 };
 
-type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
+type JsonValue = string | number | boolean | null | Array<JsonValue> | JsonObject;
 
 interface JsonObject {
   [key: string]: JsonValue;
@@ -38,14 +38,21 @@ export function parseOpenLibraryUrl(
     return undefined;
   }
 
-  if (url.protocol !== "https:" || url.hostname !== "openlibrary.org" || url.port !== "")
+  if (url.protocol !== "https:" || url.hostname !== "openlibrary.org" || url.port !== "") {
     return undefined;
+  }
+
   const work = WORK_PATH.exec(url.pathname);
 
-  if (work) return { kind: "work", key: work[2].toUpperCase() };
+  if (work) {
+    return { kind: "work", key: work[2].toUpperCase() };
+  }
+
   const edition = EDITION_PATH.exec(url.pathname);
 
-  if (edition) return { kind: "edition", key: edition[2].toUpperCase() };
+  if (edition) {
+    return { kind: "edition", key: edition[2].toUpperCase() };
+  }
 
   return undefined;
 }
@@ -75,7 +82,10 @@ export async function lookupOpenLibraryBook(
   if (canCache) {
     const cached = cache.get(canonical);
 
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
+
     const request = lookup(parsed, options);
     cache.set(canonical, request);
     request.catch(() => cache.delete(canonical));
@@ -115,7 +125,9 @@ async function lookup(
   const series = normalizeSeries(edition?.series ?? work.series);
   const year = publishedYear(edition?.publish_date) ?? numberValue(work.first_publish_year);
 
-  if (!title) throw new Error("Open Library returned a record without a title.");
+  if (!title) {
+    throw new Error("Open Library returned a record without a title.");
+  }
 
   return {
     bookTitle: title,
@@ -150,13 +162,22 @@ function workKeyFromEdition(edition: JsonObject | undefined): string {
   const firstWork = Array.isArray(works) ? works[0] : undefined;
   const key = propertyValue(firstWork, "key");
 
-  if (!isString(key)) throw new Error("Open Library edition has no work identity.");
+  if (!isString(key)) {
+    throw new Error("Open Library edition has no work identity.");
+  }
+
   const path = /^\/works\/(OL\d+W)\/?$/i.exec(key);
 
-  if (path) return path[1].toUpperCase();
+  if (path) {
+    return path[1].toUpperCase();
+  }
+
   const url = parseOpenLibraryUrl(key);
 
-  if (url?.kind === "work") return url.key;
+  if (url?.kind === "work") {
+    return url.key;
+  }
+
   throw new Error("Open Library edition has no work identity.");
 }
 
@@ -165,8 +186,10 @@ async function authorNames(
   fetcher: typeof globalThis.fetch,
   deadline: number,
   maxAuthors: number,
-): Promise<string[]> {
-  if (!Array.isArray(entries)) return [];
+): Promise<Array<string>> {
+  if (!Array.isArray(entries)) {
+    return [];
+  }
 
   const keys = entries
     .slice(0, Math.max(0, Math.min(maxAuthors, MAX_AUTHORS)))
@@ -177,13 +200,15 @@ async function authorNames(
     })
     .filter((key): key is string => isString(key) && /^\/authors\/OL\d+A$/i.test(key));
 
-  const names: string[] = [];
+  const names: Array<string> = [];
 
   for (const key of keys) {
     const author = await getJson(fetcher, `${key}.json`, deadline);
     const name = stringValue(author.name);
 
-    if (name) names.push(name);
+    if (name) {
+      names.push(name);
+    }
   }
 
   return names;
@@ -196,7 +221,10 @@ async function getJson(
 ): Promise<JsonObject> {
   const remaining = deadline - Date.now();
 
-  if (remaining <= 0) throw new Error("Open Library request timed out.");
+  if (remaining <= 0) {
+    throw new Error("Open Library request timed out.");
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), remaining);
 
@@ -205,18 +233,26 @@ async function getJson(
       signal: controller.signal,
     });
 
-    if (!response.ok) throw new Error(`Open Library request failed (${response.status}).`);
+    if (!response.ok) {
+      throw new Error(`Open Library request failed (${response.status}).`);
+    }
+
     const data: JsonValue = await response.json();
 
-    if (!isJsonObject(data)) throw new Error("Open Library returned invalid JSON.");
+    if (!isJsonObject(data)) {
+      throw new Error("Open Library returned invalid JSON.");
+    }
 
     return data;
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError")
+    if (error instanceof DOMException && error.name === "AbortError") {
       throw new Error("Open Library request timed out.", { cause: error });
+    }
 
-    if (error instanceof Error && error.name === "AbortError")
+    if (error instanceof Error && error.name === "AbortError") {
       throw new Error("Open Library request timed out.", { cause: error });
+    }
+
     throw error instanceof Error ? error : new Error("Open Library request failed.");
   } finally {
     clearTimeout(timer);
@@ -234,13 +270,16 @@ function coverUrl(covers: JsonValue | undefined): string {
 function normalizeSeries(value: JsonValue | undefined): Series {
   const item = Array.isArray(value) ? value[0] : value;
 
-  if (isString(item)) return { name: item, number: "" };
+  if (isString(item)) {
+    return { name: item, number: "" };
+  }
 
-  if (isJsonObject(item))
+  if (isJsonObject(item)) {
     return {
       name: stringValue(propertyValue(item, "name")),
       number: stringValue(propertyValue(item, "number")),
     };
+  }
 
   return { name: "", number: "" };
 }
@@ -252,7 +291,11 @@ function publishedYear(value: JsonValue | undefined): number | undefined {
 }
 
 function stringValue(value: JsonValue | undefined): string {
-  return isString(value) ? value.trim() : value == null ? "" : String(value).trim();
+  return isString(value)
+    ? value.trim()
+    : value === null || value === undefined
+      ? ""
+      : String(value).trim();
 }
 
 function numberValue(value: JsonValue | undefined): number | undefined {

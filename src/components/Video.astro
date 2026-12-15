@@ -40,7 +40,7 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     const progress = player.querySelector<HTMLInputElement>(".video-progress");
     const expand = player.querySelector<HTMLButtonElement>(".video-expand");
 
-    if (!video || !progress || !expand) return;
+    if (!video || !progress || !expand) {return;}
 
     expand.hidden = false;
     expand.addEventListener("click", () => {
@@ -69,7 +69,7 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
       }, { once: true });
       close.addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) {dialog.close();}
       });
       dialog.addEventListener("close", () => {
         const resume = !expanded.paused;
@@ -81,16 +81,17 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
         expanded.pause();
         dialog.remove();
 
-        if (resume) void video.play().catch(() => {});
+        if (resume) {void video.play().catch(() => {});}
+
         expand.focus();
       }, { once: true });
 
       dialog.append(close, expanded);
-      document.body.appendChild(dialog);
+      document.body.append(dialog);
       dialog.showModal();
       close.focus();
 
-      if (wasPlaying) void expanded.play().catch(() => {});
+      if (wasPlaying) {void expanded.play().catch(() => {});}
     });
 
     video.controls = false;
@@ -99,8 +100,8 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     progress.hidden = false;
 
     const toggle = () => {
-      if (video.paused) void video.play().catch(() => {});
-      else video.pause();
+      if (video.paused) {void video.play().catch(() => {});}
+      else {video.pause();}
     };
 
     video.addEventListener("click", toggle);
@@ -120,7 +121,8 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     video.addEventListener("timeupdate", update);
     video.addEventListener("durationchange", update);
     progress.addEventListener("input", () => {
-      if (Number.isFinite(video.duration)) video.currentTime = (Number(progress.value) / 1000) * video.duration;
+      if (Number.isFinite(video.duration)) {video.currentTime = (Number(progress.value) / 1000) * video.duration;}
+
       update();
     });
     video.classList.add("processed");

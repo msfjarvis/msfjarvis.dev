@@ -12,17 +12,23 @@ export function sizeMediaForFeeds(html: string, videoFocused: boolean): string {
     const zoom = Number($media.attr("style")?.match(/(?:^|;)\s*zoom:\s*([\d.]+)/)?.[1] ?? 1);
     let targetWidth = Number.isFinite(width) && width > 0 ? width : undefined;
 
-    if (inRow) targetWidth = Math.min(targetWidth ?? 272, 272);
-    else if (targetWidth && isVideo && zoom > 0) targetWidth *= zoom;
-    else if (targetWidth && small) targetWidth /= 2;
+    if (inRow) {
+      targetWidth = Math.min(targetWidth ?? 272, 272);
+    } else if (targetWidth && isVideo && zoom > 0) {
+      targetWidth *= zoom;
+    } else if (targetWidth && small) {
+      targetWidth /= 2;
+    }
 
     if (targetWidth) {
       $media.attr("width", String(Math.max(1, Math.round(targetWidth))));
 
-      if (targetWidth !== width) $media.removeAttr("height");
+      if (targetWidth !== width) {
+        $media.removeAttr("height");
+      }
     }
 
-    const existingStyle = ($media.attr("style") ?? "").replace(/(?:^|;)\s*zoom:\s*[^;]*/g, "");
+    const existingStyle = ($media.attr("style") ?? "").replaceAll(/(?:^|;)\s*zoom:\s*[^;]*/g, "");
     const maxWidth = small && !targetWidth ? "50%" : "100%";
 
     $media.attr("style", `${existingStyle}; max-width: ${maxWidth}; height: auto;`);
@@ -63,8 +69,11 @@ export function restoreFootnotesForFeeds(html: string): string {
   $("template[data-footnotes-fallback]").each((_, template) => {
     const fallbackHtml = $(template).html();
 
-    if (fallbackHtml) $(template).replaceWith(fallbackHtml);
-    else $(template).remove();
+    if (fallbackHtml) {
+      $(template).replaceWith(fallbackHtml);
+    } else {
+      $(template).remove();
+    }
   });
 
   return $("body").html() ?? html;
@@ -90,12 +99,18 @@ export function simplifyCodeBlocksForFeeds(html: string): string {
     const language = $pre.attr("data-language");
     const $code = $("<code>").text(code);
 
-    if (language) $code.addClass(`language-${language}`);
+    if (language) {
+      $code.addClass(`language-${language}`);
+    }
+
     const $plainPre = $("<pre>").append($code);
     const $container = $pre.closest(".expressive-code");
 
-    if ($container.length > 0) $container.replaceWith($plainPre);
-    else $pre.replaceWith($plainPre);
+    if ($container.length > 0) {
+      $container.replaceWith($plainPre);
+    } else {
+      $pre.replaceWith($plainPre);
+    }
   });
 
   return $("body").html() ?? html;

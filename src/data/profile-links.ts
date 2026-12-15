@@ -5,7 +5,7 @@ export interface ProfileLink {
   icon: string;
 }
 
-export const profileLinks: ProfileLink[] = [
+export const profileLinks: Array<ProfileLink> = [
   {
     label: "mastodon",
     href: "https://fantastic.earth/@msfjarvis",

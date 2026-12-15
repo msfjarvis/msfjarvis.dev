@@ -56,9 +56,13 @@ export function parseOpenGraphPage(html: string): OpenGraphPageMetadata {
 
   const metadata: OpenGraphPageMetadata = { title, url, type, image };
 
-  if (description && description !== title) metadata.description = description;
+  if (description && description !== title) {
+    metadata.description = description;
+  }
 
-  if (date) metadata.date = date;
+  if (date) {
+    metadata.date = date;
+  }
 
   if (collection === "posts" || collection === "notes" || collection === "weeknotes") {
     metadata.collection = collection;

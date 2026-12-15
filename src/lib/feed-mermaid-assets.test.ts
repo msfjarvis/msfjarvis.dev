@@ -14,7 +14,7 @@ const svg =
 const dataUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 const publicSiteUrl = "https://msfjarvis.dev";
 
-test("normalizes Mermaid namespaces to exactly one SVG namespace", () => {
+void test("normalizes Mermaid namespaces to exactly one SVG namespace", () => {
   const normalized = addMermaidSvgNamespace(
     '<svg xmlns="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg"><g/></svg>',
   );
@@ -27,7 +27,7 @@ test("normalizes Mermaid namespaces to exactly one SVG namespace", () => {
   assert.doesNotThrow(() => new Resvg(normalized).render());
 });
 
-test("externalizes parsed SVGs with a background and absolute public URLs", async () => {
+void test("externalizes parsed SVGs with a background and absolute public URLs", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "feed-mermaid-assets-"));
   const clientDir = path.join(root, "client");
   const publicDir = path.join(root, "public");
@@ -84,7 +84,7 @@ test("externalizes parsed SVGs with a background and absolute public URLs", asyn
   }
 });
 
-test("uses the configured draft origin for draft feed URLs", async () => {
+void test("uses the configured draft origin for draft feed URLs", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "feed-mermaid-drafts-"));
   const draftSiteUrl = "https://drafts.msfjarvis.dev";
 

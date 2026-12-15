@@ -1,4 +1,5 @@
-import { type OpenLibraryBook, lookupOpenLibraryBook } from "../open-library-lookup";
+import { lookupOpenLibraryBook } from "../open-library-lookup";
+import type { OpenLibraryBook } from "../open-library-lookup";
 import { isImportedBook } from "./open-library-book-import";
 import type { ReactNode } from "react";
 import type { CustomFieldControl, CustomFieldControlProps } from "@sveltia/cms";
@@ -32,7 +33,7 @@ type CmsProps = {
   placeholder?: string;
 };
 
-type H = (type: string, props?: CmsProps | null, ...children: ReactNode[]) => ReactNode;
+type H = (type: string, props?: CmsProps | null, ...children: Array<ReactNode>) => ReactNode;
 
 type FieldState = {
   book?: OpenLibraryBook;
@@ -85,9 +86,9 @@ export function createOpenLibraryBookField({
         const book = await lookupOpenLibraryBook(this.state.url);
         this.setState({ book });
         this.props.onChange(book);
-      } catch (reason) {
+      } catch (error) {
         this.setState({
-          error: reason instanceof Error ? reason.message : "Lookup failed.",
+          error: error instanceof Error ? error.message : "Lookup failed.",
         });
       } finally {
         this.setState({ loading: false });
@@ -137,7 +138,7 @@ export function createOpenLibraryBookField({
 }
 
 function bookPreview(h: H, book: OpenLibraryBook): ReactNode {
-  const detail = (label: string, value: ReactNode[]): ReactNode[] => [
+  const detail = (label: string, value: Array<ReactNode>): Array<ReactNode> => [
     h("dt", { style: { fontWeight: "bold" } }, label),
     h("dd", { style: { margin: "0" } }, ...value),
   ];

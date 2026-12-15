@@ -23,11 +23,11 @@ interface Props {
   date: Date;
   lastmod?: Date;
   minutesRead?: number;
-  tags?: string[];
+  tags?: Array<string>;
   image?: string;
   autoImage?: boolean;
   collection?: "posts" | "notes" | "weeknotes" | "games";
-  headings?: Heading[];
+  headings?: Array<Heading>;
 }
 
 const {

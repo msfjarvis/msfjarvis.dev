@@ -6,8 +6,8 @@ import test from "node:test";
 const imageUrl = `${MEDIA_BASE_URL}/content/test.gif`;
 const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
 
-test("reads a bounded range and shares a probe for the same CDN object", async () => {
-  const requests: string[] = [];
+void test("reads a bounded range and shares a probe for the same CDN object", async () => {
+  const requests: Array<string> = [];
 
   const lookup = createCdnImageSizeLookup(async (input, options) => {
     requests.push(String(input));
@@ -25,7 +25,7 @@ test("reads a bounded range and shares a probe for the same CDN object", async (
   assert.deepEqual(requests, [imageUrl]);
 });
 
-test("does not fetch non-CDN URLs", () => {
+void test("does not fetch non-CDN URLs", () => {
   const lookup = createCdnImageSizeLookup(() => {
     assert.fail("non-CDN URL reached fetch");
   });
@@ -41,7 +41,7 @@ test("does not fetch non-CDN URLs", () => {
   }
 });
 
-test("falls back on missing images, redirects, network failures, and unrecognized formats", async () => {
+void test("falls back on missing images, redirects, network failures, and unrecognized formats", async () => {
   const lookup = createCdnImageSizeLookup(async (input) => {
     const name = new URL(String(input)).pathname;
 
@@ -62,7 +62,7 @@ test("falls back on missing images, redirects, network failures, and unrecognize
   }
 });
 
-test("cancels the body when the server ignores Range", async () => {
+void test("cancels the body when the server ignores Range", async () => {
   let canceled = false;
 
   const lookup = createCdnImageSizeLookup(async () => {

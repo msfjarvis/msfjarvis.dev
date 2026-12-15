@@ -3,7 +3,7 @@ export interface NavLinks {
   href: string;
 }
 
-export const navLinks: NavLinks[] = [
+export const navLinks: Array<NavLinks> = [
   {
     label: "about",
     href: "/about",

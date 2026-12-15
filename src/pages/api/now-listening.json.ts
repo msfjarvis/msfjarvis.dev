@@ -7,7 +7,9 @@ export const prerender = false;
 export const GET: APIRoute = async () => {
   const token = env.MULTI_SCROBBLER_API_KEY;
 
-  if (!token) return unavailable();
+  if (!token) {
+    return unavailable();
+  }
 
   try {
     const response = await fetch("https://listen.msfjarvis.dev/api/components", {

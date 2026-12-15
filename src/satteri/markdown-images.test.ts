@@ -11,7 +11,7 @@ function render(markdown: string) {
   return load(html);
 }
 
-test("renders a new CDN image with a caption and a link, without needing image metadata", () => {
+void test("renders a new CDN image with a caption and a link, without needing image metadata", () => {
   const src = `${MEDIA_BASE_URL}/content/new.webp`;
   const $ = render(`![A photo](${src} "A caption & more")`);
   const link = $("figure > a.pswp-gallery-item");
@@ -27,7 +27,7 @@ test("renders a new CDN image with a caption and a link, without needing image m
   assert.equal($("figcaption").text(), "A caption & more");
 });
 
-test("uses the title marker per image occurrence without displaying it", () => {
+void test("uses the title marker per image occurrence without displaying it", () => {
   const src = `${MEDIA_BASE_URL}/content/new.webp`;
 
   const $ = render(
@@ -48,7 +48,7 @@ test("uses the title marker per image occurrence without displaying it", () => {
   assert.equal(figures.eq(2).find("figcaption").text(), "[small]ish");
 });
 
-test("does not intercept linked images or turn inline images into block figures", () => {
+void test("does not intercept linked images or turn inline images into block figures", () => {
   const src = `${MEDIA_BASE_URL}/content/new.webp`;
   const $ = render(`[![Linked](${src})](/target/)\n\nAn ![inline image](${src}) in a sentence.`);
 

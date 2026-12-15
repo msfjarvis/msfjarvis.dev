@@ -13,7 +13,7 @@ type MultiplePollSubmission = {
   type: "multiple";
   postId: string;
   pollId: string;
-  choices: string[];
+  choices: Array<string>;
 };
 
 export type BrowserVoteSubmission =
@@ -67,11 +67,15 @@ export function clearVote(target: BrowserVoteTarget): Promise<VoteSummary> {
 }
 
 export function parseVoteSummary(input: JsonValue, target: BrowserVoteTarget): VoteSummary {
-  if (!isRecord(input)) throw new VoteApiError("The vote server returned an invalid response");
+  if (!isRecord(input)) {
+    throw new VoteApiError("The vote server returned an invalid response");
+  }
 
   const { total } = input;
 
-  if (!isCount(total)) throw new VoteApiError("The vote server returned an invalid vote total");
+  if (!isCount(total)) {
+    throw new VoteApiError("The vote server returned an invalid vote total");
+  }
 
   if (target.type === "upvote") {
     if (input.type !== "upvote" || input.postId !== target.postId || !isBoolean(input.voted)) {
@@ -141,7 +145,7 @@ async function requestVote(
   try {
     response = await fetch(url, {
       ...init,
-      headers: { Accept: "application/json", ...init.headers },
+      headers: { Accept: "application/json", ...Object.fromEntries(new Headers(init.headers)) },
     });
   } catch {
     throw new VoteApiError("Could not reach the vote server. Please try again.");
@@ -175,7 +179,7 @@ function targetForSubmission(submission: BrowserVoteSubmission): BrowserVoteTarg
 }
 
 function isRecord(value: JsonValue | undefined): value is { [key: string]: JsonValue } {
-  return value instanceof Object && !Array.isArray(value);
+  return Object.prototype.toString.call(value) === "[object Object]";
 }
 
 function isString(value: JsonValue | undefined): value is string {

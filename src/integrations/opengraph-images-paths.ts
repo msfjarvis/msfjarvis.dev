@@ -1,4 +1,4 @@
-import * as fs from "node:fs/promises";
+import { access } from "node:fs/promises";
 import path from "node:path";
 
 export function getImagePath({ url, site }: { url: URL; site: URL }): URL {
@@ -28,7 +28,7 @@ export async function getPageHtmlPath({
 
   for (const candidate of candidates) {
     try {
-      await fs.access(candidate);
+      await access(candidate);
 
       return candidate;
     } catch {

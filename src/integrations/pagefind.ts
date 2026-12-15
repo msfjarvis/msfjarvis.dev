@@ -1,7 +1,8 @@
 import type { AstroIntegration } from "astro";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { type PagefindServiceConfig, createIndex } from "pagefind";
+import { createIndex } from "pagefind";
+import type { PagefindServiceConfig } from "pagefind";
 import sirv from "sirv";
 
 export interface PagefindOptions {
@@ -42,7 +43,10 @@ export default function pagefind({ indexConfig }: PagefindOptions = {}): AstroIn
 
         if (!index) {
           logger.error("Pagefind failed to create index");
-          createErrors.forEach(logger.error);
+
+          for (const error of createErrors) {
+            logger.error(error);
+          }
 
           return;
         }
@@ -53,7 +57,10 @@ export default function pagefind({ indexConfig }: PagefindOptions = {}): AstroIn
 
         if (addErrors.length) {
           logger.error("Pagefind failed to index files");
-          addErrors.forEach(logger.error);
+
+          for (const error of addErrors) {
+            logger.error(error);
+          }
 
           return;
         }
@@ -66,7 +73,10 @@ export default function pagefind({ indexConfig }: PagefindOptions = {}): AstroIn
 
         if (writeErrors.length) {
           logger.error("Pagefind failed to write index");
-          writeErrors.forEach(logger.error);
+
+          for (const error of writeErrors) {
+            logger.error(error);
+          }
 
           return;
         }

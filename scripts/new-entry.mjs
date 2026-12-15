@@ -3,10 +3,8 @@
 import { deriveWeeknoteMetadata } from "../src/lib/weeknote-metadata.ts";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.join(__dirname, "..");
+const PROJECT_ROOT = path.join(import.meta.dirname, "..");
 
 const TYPE_TO_DIR = {
   posts: "posts",
@@ -17,10 +15,10 @@ const TYPE_TO_DIR = {
 
 export function slugifyTitle(str) {
   return str
-    .replace(/\s+/g, "-")
-    .replace(/[^A-Za-z0-9-]/g, "-")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/\s+/g, "-")
+    .replaceAll(/[^A-Za-z0-9-]/g, "-")
+    .replaceAll(/-{2,}/g, "-")
+    .replaceAll(/^-|-$/g, "");
 }
 
 /**
@@ -30,7 +28,10 @@ export function slugifyTitle(str) {
  * @param {Array<string>} categories
  */
 function formatCategories(categories) {
-  if (categories.length == 0) return "categories: []";
+  if (categories.length === 0) {
+    return "categories: []";
+  }
+
   const formatted = categories.map((category) => `  - ${category}`).join("\n");
 
   return `categories:\n${formatted}`;
@@ -92,16 +93,16 @@ function main() {
   const title = titleParts.join(" ").trim();
 
   if (!type || (type !== "weeknotes" && !title)) {
-    console.error("Usage: node scripts/new-entry.mjs <posts|notes|games> <title>");
-    console.error("   or: node scripts/new-entry.mjs <weeknotes>");
+    process.stderr.write("Usage: node scripts/new-entry.mjs <posts|notes|games> <title>\n");
+    process.stderr.write("   or: node scripts/new-entry.mjs <weeknotes>\n");
     process.exit(1);
   }
 
   try {
     const entryPath = createEntry({ type, title });
-    console.log(`✓ Created ${path.relative(PROJECT_ROOT, entryPath)}`);
+    process.stdout.write(`✓ Created ${path.relative(PROJECT_ROOT, entryPath)}\n`);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exit(1);
   }
 }

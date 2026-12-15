@@ -1,13 +1,13 @@
-import {
-  type LocalIntegrationInput,
-  type OpenGraphOptions,
-  type OpenGraphRenderInput,
-  parseOpenGraphPage,
+import { parseOpenGraphPage } from "./opengraph-images-local.ts";
+import type {
+  LocalIntegrationInput,
+  OpenGraphOptions,
+  OpenGraphRenderInput,
 } from "./opengraph-images-local.ts";
 import { getPageHtmlPath } from "./opengraph-images-paths.ts";
 import { Resvg } from "@resvg/resvg-js";
 import type { AstroIntegration } from "astro";
-import * as fs from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import satori from "satori";
@@ -85,64 +85,66 @@ export default function opengraphImages({
                 name: "local-astro-opengraph-images:dev",
                 enforce: "pre",
                 configureServer(server) {
-                  server.middlewares.use(async (req, res, next) => {
-                    if (req.method !== "GET" && req.method !== "HEAD") {
-                      next();
-
-                      return;
-                    }
-
-                    const origin = `http://${req.headers.host ?? "localhost"}`;
-                    const imageUrl = new URL(req.url ?? "/", origin);
-                    const devServerUrl = server.resolvedUrls?.local[0] ?? imageUrl.origin;
-                    const pageUrlPathname = getPagePathname(imageUrl.pathname);
-
-                    if (!pageUrlPathname) {
-                      next();
-
-                      return;
-                    }
-
-                    const pathname = pageUrlPathname.slice(1);
-
-                    if (matchPathname && !matchPathname(pathname)) {
-                      next();
-
-                      return;
-                    }
-
-                    try {
-                      const pageResponse = await fetch(new URL(pageUrlPathname, devServerUrl));
-
-                      if (!pageResponse.ok) {
+                  server.middlewares.use((req, res, next) => {
+                    void (async () => {
+                      if (req.method !== "GET" && req.method !== "HEAD") {
                         next();
 
                         return;
                       }
 
-                      const rendered = await renderPng({
-                        page: { pathname },
-                        html: await pageResponse.text(),
-                        dir: pathToFileURL(`${server.config.root}${path.sep}`),
-                      });
+                      const origin = `http://${req.headers.host ?? "localhost"}`;
+                      const imageUrl = new URL(req.url ?? "/", origin);
+                      const devServerUrl = server.resolvedUrls?.local[0] ?? imageUrl.origin;
+                      const pageUrlPathname = getPagePathname(imageUrl.pathname);
 
-                      if (!rendered) {
+                      if (!pageUrlPathname) {
                         next();
 
                         return;
                       }
 
-                      res.writeHead(200, {
-                        "Cache-Control": "no-store",
-                        "Content-Type": "image/png",
-                      });
-                      res.end(req.method === "HEAD" ? undefined : rendered.png);
-                    } catch (error) {
-                      logger.error(
-                        `Failed to render the Open Graph image for ${pathname}: ${error instanceof Error ? error.message : String(error)}`,
-                      );
-                      next(error);
-                    }
+                      const pathname = pageUrlPathname.slice(1);
+
+                      if (matchPathname && !matchPathname(pathname)) {
+                        next();
+
+                        return;
+                      }
+
+                      try {
+                        const pageResponse = await fetch(new URL(pageUrlPathname, devServerUrl));
+
+                        if (!pageResponse.ok) {
+                          next();
+
+                          return;
+                        }
+
+                        const rendered = await renderPng({
+                          page: { pathname },
+                          html: await pageResponse.text(),
+                          dir: pathToFileURL(`${server.config.root}${path.sep}`),
+                        });
+
+                        if (!rendered) {
+                          next();
+
+                          return;
+                        }
+
+                        res.writeHead(200, {
+                          "Cache-Control": "no-store",
+                          "Content-Type": "image/png",
+                        });
+                        res.end(req.method === "HEAD" ? undefined : rendered.png);
+                      } catch (error) {
+                        logger.error(
+                          `Failed to render the Open Graph image for ${pathname}: ${error instanceof Error ? error.message : String(error)}`,
+                        );
+                        next(error);
+                      }
+                    })().catch(next);
                   });
                 },
               },
@@ -170,7 +172,7 @@ export default function opengraphImages({
 
             const rendered = await renderPng({
               page,
-              html: await fs.readFile(htmlFile, "utf8"),
+              html: await readFile(htmlFile, "utf8"),
               dir,
             });
 
@@ -183,7 +185,7 @@ export default function opengraphImages({
             }
 
             const pngFile = htmlFile.replace(/\.html$/, ".png");
-            await fs.writeFile(pngFile, rendered.png);
+            await writeFile(pngFile, rendered.png);
 
             const relativePngFile = path
               .relative(fileURLToPath(dir), pngFile)

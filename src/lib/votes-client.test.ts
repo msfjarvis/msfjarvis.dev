@@ -3,7 +3,7 @@ import type { JsonValue } from "./votes.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("parses an upvote summary for the requested target", () => {
+void test("parses an upvote summary for the requested target", () => {
   assert.deepEqual(
     parseVoteSummary(
       {
@@ -19,7 +19,7 @@ test("parses an upvote summary for the requested target", () => {
   );
 });
 
-test("parses a poll summary and preserves configured response values", () => {
+void test("parses a poll summary and preserves configured response values", () => {
   assert.deepEqual(
     parseVoteSummary(
       {
@@ -56,7 +56,7 @@ test("parses a poll summary and preserves configured response values", () => {
   );
 });
 
-test("serializes summary requests through a global queue", async () => {
+void test("serializes summary requests through a global queue", async () => {
   const originalFetch = globalThis.fetch;
   const queueKey = Symbol.for("msfjarvis.dev.votes.summary-request-queue");
   // SAFETY: this test accesses only its own symbol-keyed queue slot on the shared global.
@@ -64,13 +64,19 @@ test("serializes summary requests through a global queue", async () => {
   delete sharedGlobal[queueKey];
 
   let resolveFirst: ((response: Response) => void) | undefined;
-  const firstResponse = new Promise<Response>((resolve) => (resolveFirst = resolve));
-  const requestedUrls: string[] = [];
+
+  const firstResponse = new Promise<Response>((resolve) => {
+    resolveFirst = resolve;
+  });
+
+  const requestedUrls: Array<string> = [];
   // SAFETY: the mock accepts fetch's input shape and resolves only Response values.
-  globalThis.fetch = (async (input) => {
+  globalThis.fetch = async (input) => {
     requestedUrls.push(String(input));
 
-    if (requestedUrls.length === 1) return firstResponse;
+    if (requestedUrls.length === 1) {
+      return firstResponse;
+    }
 
     return jsonResponse({
       type: "upvote",
@@ -78,7 +84,7 @@ test("serializes summary requests through a global queue", async () => {
       total: 2,
       voted: false,
     });
-  }) as typeof fetch;
+  };
 
   try {
     const first = fetchVoteSummary({ type: "upvote", postId: "posts/first" });
@@ -103,7 +109,7 @@ test("serializes summary requests through a global queue", async () => {
   }
 });
 
-test("releases the summary queue after request errors", async () => {
+void test("releases the summary queue after request errors", async () => {
   const originalFetch = globalThis.fetch;
   const queueKey = Symbol.for("msfjarvis.dev.votes.summary-request-queue");
   // SAFETY: this test accesses only its own symbol-keyed queue slot on the shared global.
@@ -112,10 +118,12 @@ test("releases the summary queue after request errors", async () => {
 
   let requestCount = 0;
   // SAFETY: the mock accepts fetch's input shape and resolves only Response values.
-  globalThis.fetch = (async () => {
+  globalThis.fetch = async () => {
     requestCount += 1;
 
-    if (requestCount === 1) throw new Error("network unavailable");
+    if (requestCount === 1) {
+      throw new Error("network unavailable");
+    }
 
     return jsonResponse({
       type: "upvote",
@@ -123,7 +131,7 @@ test("releases the summary queue after request errors", async () => {
       total: 0,
       voted: false,
     });
-  }) as typeof fetch;
+  };
 
   try {
     const first = fetchVoteSummary({ type: "upvote", postId: "posts/first" });
@@ -143,7 +151,7 @@ test("releases the summary queue after request errors", async () => {
   }
 });
 
-test("releases the summary queue after API errors", async () => {
+void test("releases the summary queue after API errors", async () => {
   const originalFetch = globalThis.fetch;
   const queueKey = Symbol.for("msfjarvis.dev.votes.summary-request-queue");
   // SAFETY: this test accesses only its own symbol-keyed queue slot on the shared global.
@@ -152,10 +160,12 @@ test("releases the summary queue after API errors", async () => {
 
   let requestCount = 0;
   // SAFETY: the mock accepts fetch's input shape and resolves only Response values.
-  globalThis.fetch = (async () => {
+  globalThis.fetch = async () => {
     requestCount += 1;
 
-    if (requestCount === 1) return jsonResponse({ error: "temporarily unavailable" }, 503);
+    if (requestCount === 1) {
+      return jsonResponse({ error: "temporarily unavailable" }, 503);
+    }
 
     return jsonResponse({
       type: "upvote",
@@ -163,7 +173,7 @@ test("releases the summary queue after API errors", async () => {
       total: 0,
       voted: false,
     });
-  }) as typeof fetch;
+  };
 
   try {
     const first = fetchVoteSummary({ type: "upvote", postId: "posts/first" });
@@ -178,7 +188,7 @@ test("releases the summary queue after API errors", async () => {
   }
 });
 
-test("does not queue vote mutations behind summary requests", async () => {
+void test("does not queue vote mutations behind summary requests", async () => {
   const originalFetch = globalThis.fetch;
   const queueKey = Symbol.for("msfjarvis.dev.votes.summary-request-queue");
   // SAFETY: this test accesses only its own symbol-keyed queue slot on the shared global.
@@ -186,14 +196,20 @@ test("does not queue vote mutations behind summary requests", async () => {
   delete sharedGlobal[queueKey];
 
   let resolveSummary: ((response: Response) => void) | undefined;
-  const summaryResponse = new Promise<Response>((resolve) => (resolveSummary = resolve));
-  const methods: string[] = [];
+
+  const summaryResponse = new Promise<Response>((resolve) => {
+    resolveSummary = resolve;
+  });
+
+  const methods: Array<string> = [];
   // SAFETY: the mock accepts fetch's input shape and resolves only Response values.
-  globalThis.fetch = (async (_input, init) => {
+  globalThis.fetch = async (_input, init) => {
     const method = init?.method ?? "GET";
     methods.push(method);
 
-    if (method === "GET") return summaryResponse;
+    if (method === "GET") {
+      return summaryResponse;
+    }
 
     return jsonResponse({
       type: "upvote",
@@ -201,7 +217,7 @@ test("does not queue vote mutations behind summary requests", async () => {
       total: 1,
       voted: true,
     });
-  }) as typeof fetch;
+  };
 
   try {
     const summary = fetchVoteSummary({ type: "upvote", postId: "posts/hello" });
@@ -225,7 +241,7 @@ test("does not queue vote mutations behind summary requests", async () => {
   }
 });
 
-test("rejects summaries for a different target or with invalid counts", () => {
+void test("rejects summaries for a different target or with invalid counts", () => {
   assert.throws(
     () =>
       parseVoteSummary(
@@ -259,7 +275,9 @@ test("rejects summaries for a different target or with invalid counts", () => {
 });
 
 function flushQueuedRequest(): Promise<void> {
-  return new Promise((resolve) => setImmediate(resolve));
+  return new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
 }
 
 function jsonResponse(body: JsonValue, status = 200): Response {

@@ -1,6 +1,4 @@
 import {
-  type BallotMetadata,
-  type VoteStore,
   VoteValidationError,
   applyRetractionToSummary,
   applyVoteToSummary,
@@ -11,10 +9,11 @@ import {
   retractVote,
   voteTargetFromQuery,
 } from "./votes.ts";
+import type { BallotMetadata, VoteStore } from "./votes.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("records idempotent upvotes once per voter", async () => {
+void test("records idempotent upvotes once per voter", async () => {
   const memory = createMemoryStore();
 
   const submission = parseVoteSubmission({
@@ -37,7 +36,7 @@ test("records idempotent upvotes once per voter", async () => {
   );
 });
 
-test("aggregates single-choice poll ballots and lets a voter change their choice", async () => {
+void test("aggregates single-choice poll ballots and lets a voter change their choice", async () => {
   const memory = createMemoryStore();
 
   const target = {
@@ -77,7 +76,7 @@ test("aggregates single-choice poll ballots and lets a voter change their choice
   });
 });
 
-test("counts every selection in multiple-choice ballots", async () => {
+void test("counts every selection in multiple-choice ballots", async () => {
   const memory = createMemoryStore(1);
 
   const target = {
@@ -123,7 +122,7 @@ test("counts every selection in multiple-choice ballots", async () => {
   });
 });
 
-test("retracts poll ballots", async () => {
+void test("retracts poll ballots", async () => {
   const memory = createMemoryStore();
 
   const target = {
@@ -151,7 +150,7 @@ test("retracts poll ballots", async () => {
   });
 });
 
-test("keeps single- and multiple-choice poll modes isolated", async () => {
+void test("keeps single- and multiple-choice poll modes isolated", async () => {
   const memory = createMemoryStore();
   await recordVote(
     memory.store,
@@ -196,7 +195,7 @@ test("keeps single- and multiple-choice poll modes isolated", async () => {
   );
 });
 
-test("updates summaries without reading KV after a committed mutation", () => {
+void test("updates summaries without reading KV after a committed mutation", () => {
   const submission = parseVoteSubmission({
     type: "multiple",
     postId: "post",
@@ -231,7 +230,7 @@ test("updates summaries without reading KV after a committed mutation", () => {
   });
 });
 
-test("validates vote payloads and targets", () => {
+void test("validates vote payloads and targets", () => {
   assert.throws(
     () =>
       parseVoteSubmission({
@@ -289,7 +288,7 @@ type MemoryStore = {
   writes: () => number;
 };
 
-function createMemoryStore(pageSize = 1_000): MemoryStore {
+function createMemoryStore(pageSize = 1000): MemoryStore {
   const values = new Map<string, BallotMetadata>();
   let writeCount = 0;
 

@@ -40,19 +40,22 @@ export function extractArchiveJson(archive) {
   for (let offset = 0; offset + 512 <= contents.length;) {
     const name = archiveEntryName(contents, offset);
 
-    if (!name) break;
+    if (!name) {break;}
+
     const size = archiveEntrySize(contents, offset);
 
     if (!Number.isSafeInteger(size) || size < 0)
-      throw new Error(`Invalid tar entry size for ${name}`);
+      {throw new Error(`Invalid tar entry size for ${name}`);}
+
     const contentStart = offset + 512;
     const contentEnd = contentStart + size;
 
     if (contentEnd > contents.length)
-      throw new Error(`Truncated tar entry: ${name}`);
+      {throw new Error(`Truncated tar entry: ${name}`);}
 
     if (name === "archive.json")
-      return contents.subarray(contentStart, contentEnd);
+      {return contents.subarray(contentStart, contentEnd);}
+
     offset = contentStart + Math.ceil(size / 512) * 512;
   }
 
@@ -69,14 +72,15 @@ export function parseBookwyrmExport(contents) {
     );
 
     if (!Array.isArray(exportData.books))
-      throw new Error("archive.json has no books array");
+      {throw new Error("archive.json has no books array");}
 
     return exportData;
   } catch (error) {
     if (error instanceof SyntaxError)
-      throw new Error("BookWyrm archive.json is invalid JSON", {
+      {throw new Error("BookWyrm archive.json is invalid JSON", {
         cause: error,
-      });
+      });}
+
     throw error;
   }
 }
@@ -84,16 +88,16 @@ export function parseBookwyrmExport(contents) {
 export function normalizeTitleSlug(title) {
   const slug = title
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll('&', "and")
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
 
   if (!slug)
-    throw new Error(
+    {throw new Error(
       `Cannot generate a slug for title ${JSON.stringify(title)}`,
-    );
+    );}
 
   return slug;
 }
@@ -110,19 +114,20 @@ function displayAuthors(authors) {
 }
 
 function yearOf(value) {
-  if (!value) return undefined;
+  if (!value) {return undefined;}
+
   const match = String(value).match(/^(\d{4})/);
 
   return match ? Number(match[1]) : undefined;
 }
 
 function timestamp(value, field) {
-  if (value === null || value === undefined || value === "") return undefined;
+  if (value === null || value === undefined || value === "") {return undefined;}
 
   const parsed = parseString(value);
 
   if (parsed === undefined || Number.isNaN(Date.parse(parsed)))
-    throw new Error(`Invalid BookWyrm ${field}: ${JSON.stringify(value)}`);
+    {throw new Error(`Invalid BookWyrm ${field}: ${JSON.stringify(value)}`);}
 
   return parsed;
 }
@@ -131,7 +136,7 @@ function shelfIdentifier(shelf) {
   const id = parseString(shelf?.id);
 
   if (id === undefined)
-    throw new Error("BookWyrm book has a shelf without an ID");
+    {throw new Error("BookWyrm book has a shelf without an ID");}
 
   try {
     return new URL(id).pathname.split("/").at(-1);
@@ -145,12 +150,12 @@ export function selectReadingShelf(shelves) {
     .map(shelfIdentifier)
     .filter((shelf) => READING_SHELVES.has(shelf));
 
-  if (matchingShelves.length === 0) return undefined;
+  if (matchingShelves.length === 0) {return undefined;}
 
   if (matchingShelves.length > 1)
-    throw new Error(
+    {throw new Error(
       `BookWyrm book belongs to multiple reading shelves: ${matchingShelves.join(", ")}`,
-    );
+    );}
 
   return matchingShelves[0];
 }
@@ -163,9 +168,9 @@ export function selectReadthrough(readthroughs) {
       const stoppedAt = timestamp(readthrough.stopped_date, "stopped_date");
 
       if (finishedAt && stoppedAt)
-        throw new Error(
+        {throw new Error(
           "BookWyrm read-through has both finish_date and stopped_date",
-        );
+        );}
 
       if (
         startedAt &&
@@ -178,14 +183,14 @@ export function selectReadthrough(readthroughs) {
       const lastReadAt = finishedAt ?? stoppedAt ?? startedAt;
 
       if (!lastReadAt)
-        throw new Error("BookWyrm read-through has no reading timestamp");
+        {throw new Error("BookWyrm read-through has no reading timestamp");}
 
       return { startedAt, finishedAt, stoppedAt, lastReadAt };
     },
   );
 
   if (candidates.length === 0)
-    throw new Error("BookWyrm book has no read-throughs");
+    {throw new Error("BookWyrm book has no read-throughs");}
 
   return candidates.sort(
     (left, right) =>
@@ -198,24 +203,25 @@ export function selectReadthrough(readthroughs) {
 function coverUrl(cover) {
   const url = parseString(cover?.url);
 
-  if (!url) return undefined;
+  if (!url) {return undefined;}
 
-  if (/^https:\/\//i.test(url)) return url;
+  if (/^https:\/\//i.test(url)) {return url;}
 
   if (url.startsWith("images/"))
-    return new URL(url, BOOKWYRM_COVER_ORIGIN).toString();
+    {return new URL(url, BOOKWYRM_COVER_ORIGIN).toString();}
 
   return undefined;
 }
 
 async function downloadCover(sourceUrl, fetch) {
-  if (!sourceUrl) return undefined;
+  if (!sourceUrl) {return undefined;}
+
   const response = await fetch(sourceUrl);
 
   if (!response.ok)
-    throw new Error(
+    {throw new Error(
       `Failed to download cover (${response.status} ${response.statusText}): ${sourceUrl}`,
-    );
+    );}
 
   return {
     filename: `cover${extname(new URL(sourceUrl).pathname)}`,
@@ -235,20 +241,20 @@ export function projectBook(source) {
 
   const readingShelf = selectReadingShelf(source.shelves);
 
-  if (!readingShelf) return undefined;
+  if (!readingShelf) {return undefined;}
 
   const reading = selectReadthrough(source.readthroughs);
 
   if (readingShelf === "read" && !reading.finishedAt)
-    throw new Error(`${editionTitle}: read shelf entry has no finish_date`);
+    {throw new Error(`${editionTitle}: read shelf entry has no finish_date`);}
 
   if (readingShelf === "reading" && (reading.finishedAt || reading.stoppedAt))
-    throw new Error(`${editionTitle}: reading shelf entry has ended`);
+    {throw new Error(`${editionTitle}: reading shelf entry has ended`);}
 
   if (readingShelf === "stopped-reading" && !reading.stoppedAt)
-    throw new Error(
+    {throw new Error(
       `${editionTitle}: stopped-reading shelf entry has no stopped_date`,
-    );
+    );}
 
   const book = {
     bookTitle: editionTitle,
@@ -272,15 +278,15 @@ export function projectBook(source) {
     book.bookCoverAlt = parseString(edition.cover.name) || `Cover of ${editionTitle}`;
   }
 
-  if (edition.series) book.bookSeries = edition.series;
+  if (edition.series) {book.bookSeries = edition.series;}
 
   if (edition.seriesNumber)
-    book.bookSeriesNumber = String(edition.seriesNumber);
+    {book.bookSeriesNumber = String(edition.seriesNumber);}
 
   const publishedYear =
     yearOf(edition.publishedDate) ?? yearOf(edition.firstPublishedDate);
 
-  if (publishedYear !== undefined) book.bookPublishedYear = publishedYear;
+  if (publishedYear !== undefined) {book.bookPublishedYear = publishedYear;}
 
   return book;
 }
@@ -296,34 +302,35 @@ export function renderMdx(book) {
     lines.push("bookAuthors:");
 
     for (const author of book.bookAuthors)
-      lines.push(`  - ${yamlString(author)}`);
+      {lines.push(`  - ${yamlString(author)}`);}
   } else {
     lines.push("bookAuthors: []");
   }
 
   if (book.bookCover !== undefined) {
-    lines.push(`bookCover: ${yamlString(book.bookCover)}`);
-    lines.push(`bookCoverAlt: ${yamlString(book.bookCoverAlt)}`);
+    lines.push(`bookCover: ${yamlString(book.bookCover)}`, `bookCoverAlt: ${yamlString(book.bookCoverAlt)}`);
   }
 
   if (book.bookSeries !== undefined)
-    lines.push(`bookSeries: ${yamlString(book.bookSeries)}`);
+    {lines.push(`bookSeries: ${yamlString(book.bookSeries)}`);}
 
   if (book.bookSeriesNumber !== undefined)
-    lines.push(`bookSeriesNumber: ${yamlString(book.bookSeriesNumber)}`);
+    {lines.push(`bookSeriesNumber: ${yamlString(book.bookSeriesNumber)}`);}
 
   if (book.bookPublishedYear !== undefined)
-    lines.push(`bookPublishedYear: ${book.bookPublishedYear}`);
+    {lines.push(`bookPublishedYear: ${book.bookPublishedYear}`);}
+
   lines.push(`readingShelf: ${book.readingShelf}`);
 
   if (book.readingStartedAt !== undefined)
-    lines.push(`readingStartedAt: ${yamlString(book.readingStartedAt)}`);
+    {lines.push(`readingStartedAt: ${yamlString(book.readingStartedAt)}`);}
 
   if (book.readingFinishedAt !== undefined)
-    lines.push(`readingFinishedAt: ${yamlString(book.readingFinishedAt)}`);
+    {lines.push(`readingFinishedAt: ${yamlString(book.readingFinishedAt)}`);}
 
   if (book.readingStoppedAt !== undefined)
-    lines.push(`readingStoppedAt: ${yamlString(book.readingStoppedAt)}`);
+    {lines.push(`readingStoppedAt: ${yamlString(book.readingStoppedAt)}`);}
+
   lines.push(`readingLastReadAt: ${yamlString(book.readingLastReadAt)}`, "---");
 
   return `${lines.join("\n")}\n`;
@@ -333,7 +340,8 @@ async function isPopulated(directory) {
   try {
     return (await readdir(directory, { recursive: true })).length > 0;
   } catch (error) {
-    if (error.code === "ENOENT") return false;
+    if (error.code === "ENOENT") {return false;}
+
     throw error;
   }
 }
@@ -353,7 +361,8 @@ export async function importReadingCatalog({
   fs = { mkdir, readFile, writeFile, isPopulated },
 } = {}) {
   if (!exportData && !exportPath)
-    throw new Error("Provide a BookWyrm account export with --export");
+    {throw new Error("Provide a BookWyrm account export with --export");}
+
   const data = exportData ?? parseBookwyrmExport(await fs.readFile(exportPath));
   const sourceIds = new Set();
 
@@ -361,10 +370,11 @@ export async function importReadingCatalog({
     .map((source) => {
       const book = projectBook(source);
 
-      if (!book) return undefined;
+      if (!book) {return undefined;}
 
       if (sourceIds.has(source.edition.id))
-        throw new Error(`Duplicate BookWyrm source item: ${source.edition.id}`);
+        {throw new Error(`Duplicate BookWyrm source item: ${source.edition.id}`);}
+
       sourceIds.add(source.edition.id);
 
       return book;
@@ -379,7 +389,8 @@ export async function importReadingCatalog({
     let slug = base;
     let suffix = 2;
 
-    while (usedSlugs.has(slug)) slug = `${base}-${suffix++}`;
+    while (usedSlugs.has(slug)) {slug = `${base}-${suffix++}`;}
+
     usedSlugs.add(slug);
 
     return { slug, shelf: book.readingShelf, book };
@@ -391,7 +402,7 @@ export async function importReadingCatalog({
     );
   }
 
-  if (!fetch) throw new Error("No fetch implementation is available");
+  if (!fetch) {throw new Error("No fetch implementation is available");}
 
   const entriesWithCovers = await Promise.all(
     entries.map(async (entry) => ({
@@ -425,7 +436,7 @@ export async function importReadingCatalog({
   }
 
   if (writtenCount !== sourceIds.size)
-    throw new Error("Written count does not match source count");
+    {throw new Error("Written count does not match source count");}
 
   return {
     count: entries.length,
@@ -444,12 +455,12 @@ function parseArgs(args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
 
-    if (arg === "--") continue;
+    if (arg === "--") {continue;}
 
-    if (arg === "--force") options.force = true;
-    else if (arg === "--export") options.exportPath = args[++index];
-    else if (arg === "--output") options.destination = args[++index];
-    else throw new Error(`Unknown argument: ${arg}`);
+    if (arg === "--force") {options.force = true;}
+    else if (arg === "--export") {options.exportPath = args[++index];}
+    else if (arg === "--output") {options.destination = args[++index];}
+    else {throw new Error(`Unknown argument: ${arg}`);}
   }
 
   return options;
@@ -457,9 +468,11 @@ function parseArgs(args) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   importReadingCatalog(parseArgs(process.argv.slice(2)))
-    .then(({ count }) => console.log(`Imported ${count} books.`))
-    .catch((error) => {
-      console.error(error.message);
+    .then(({ count }) => process.stdout.write(`Imported ${count} books.\n`))
+    .catch(/** @param {unknown} error */ (error) => {
+      process.stderr.write(
+        `${error instanceof Error ? error.message : String(error)}\n`,
+      );
       process.exitCode = 1;
     });
 }

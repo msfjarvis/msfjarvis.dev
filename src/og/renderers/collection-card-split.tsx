@@ -15,7 +15,8 @@ import {
   getCollectionKindFromPath,
   getCollectionLabel,
 } from "../utils";
-import React, { type ReactNode } from "react";
+import React from "react";
+import type { ReactNode } from "react";
 
 // Right panel dimensions (1200px total, ~38 % left panel)
 const LEFT_PANEL_PERCENT = "38%";

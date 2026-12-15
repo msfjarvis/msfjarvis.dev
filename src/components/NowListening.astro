@@ -43,7 +43,7 @@
     connectedCallback() {
       document.addEventListener("visibilitychange", this.onVisibilityChange);
 
-      if (!document.hidden) void this.refresh();
+      if (!document.hidden) {void this.refresh();}
     }
 
     disconnectedCallback() {
@@ -62,7 +62,8 @@
       try {
         const response = await fetch("/api/now-listening.json", { signal: controller.signal });
 
-        if (!response.ok) throw new Error("Unavailable");
+        if (!response.ok) {throw new Error("Unavailable");}
+
         const data = await response.json();
 
         if (detail) {
@@ -71,7 +72,7 @@
             : "Not listening right now.";
         }
       } catch {
-        if (!controller.signal.aborted && detail) detail.textContent = "Listening status unavailable.";
+        if (!controller.signal.aborted && detail) {detail.textContent = "Listening status unavailable.";}
       } finally {
         if (!controller.signal.aborted && this.isConnected && !document.hidden) {
           this.timer = setTimeout(() => void this.refresh(), 30_000);
@@ -80,5 +81,5 @@
     }
   }
 
-  if (!customElements.get("now-listening")) customElements.define("now-listening", NowListeningElement);
+  if (!customElements.get("now-listening")) {customElements.define("now-listening", NowListeningElement);}
 </script>

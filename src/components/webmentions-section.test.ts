@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import * as cheerio from "cheerio";
+import { load } from "cheerio";
 import ts from "typescript";
 import { z } from "astro/zod";
 import { sanitizeWebmentionContent } from "../lib/webmention-content.ts";
 
-test("webmention replies render HTML markup on a weeknote", async () => {
+void test("webmention replies render HTML markup on a weeknote", async () => {
   const component = readFileSync(new URL("./WebmentionsSection.astro", import.meta.url), "utf8");
   const script = component.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);
 
-  const js = ts.transpile(script.replace(/^\s*import .*;\s*$/gm, ""), {
+  const js = ts.transpile(script.replaceAll(/^\s*import .*;\s*$/gm, ""), {
     module: ts.ModuleKind.None,
     target: ts.ScriptTarget.ES2022,
   });
@@ -42,7 +42,7 @@ test("webmention replies render HTML markup on a weeknote", async () => {
           mentions: [
             {
               id: 1,
-              verified_at: 1796105091,
+              verified_at: 1_796_105_091,
               source: "https://example.com/reply",
               content: '<p><a href="https://example.com">Reply</a> a writer&#39;s work</p>',
               interaction_type: "reply",
@@ -52,12 +52,14 @@ test("webmention replies render HTML markup on a weeknote", async () => {
       };
     },
   });
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
   assert.equal(
     requestedUrl,
     "/api/webmentions.json?target=https%3A%2F%2Fmsfjarvis.dev%2Fweeknotes%2Fweek-48-2026%2F",
   );
-  const $ = cheerio.load(container.innerHTML);
+  const $ = load(container.innerHTML);
   assert.equal($(".webmention-text p a").text(), "Reply");
   assert.equal($(".webmention-text p").text(), "Reply a writer's work");
 });

@@ -16,7 +16,8 @@ import {
   getCollectionKindFromPath,
   getCollectionLabel,
 } from "../utils";
-import React, { type ReactNode } from "react";
+import React from "react";
+import type { ReactNode } from "react";
 
 const BAND_HEIGHT = 82;
 

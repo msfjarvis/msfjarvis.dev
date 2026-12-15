@@ -11,7 +11,7 @@ interface Props {
   description: string;
   image?: string;
   autoImage?: boolean;
-  alternateFeeds?: AlternateFeed[];
+  alternateFeeds?: Array<AlternateFeed>;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);

@@ -22,7 +22,7 @@ const options: CompileOptions = {
   hastPlugins: [footnoteSidenotes, legacyTableAlignment],
 };
 
-test("preserves GitHub alert markup", async () => {
+void test("preserves GitHub alert markup", async () => {
   const { html } = await markdownToHtml("> [!NOTE]\n> Hello **world**.", options);
 
   assert.match(html, /^<div class="markdown-alert markdown-alert-note" dir="auto">/);
@@ -31,13 +31,13 @@ test("preserves GitHub alert markup", async () => {
   assert.match(html, /<p>Hello <strong>world<\/strong>\.<\/p>/);
 });
 
-test("preserves Remark smartypants behavior", async () => {
+void test("preserves Remark smartypants behavior", async () => {
   const { html } = await markdownToHtml("\"Hello *world*.\" -- Wait... . . . ``fine''", options);
 
   assert.equal(html, "<p>“Hello <em>world</em>.” — Wait… … “fine”</p>\n");
 });
 
-test("preserves legacy GFM table alignment attributes", async () => {
+void test("preserves legacy GFM table alignment attributes", async () => {
   const { html } = await markdownToHtml(
     "| left | right |\n| :--- | ---: |\n| one | two |",
     options,
@@ -48,7 +48,7 @@ test("preserves legacy GFM table alignment attributes", async () => {
   assert.doesNotMatch(html, /style="text-align:/);
 });
 
-test("renders linked sidenotes after the referencing block", async () => {
+void test("renders linked sidenotes after the referencing block", async () => {
   const { html } = await markdownToHtml(
     "A note[^1] and another reference[^1].\n\n[^1]: Definition with **bold** text.\n",
     options,
@@ -65,10 +65,12 @@ test("renders linked sidenotes after the referencing block", async () => {
   assert.match(html, /<template data-footnotes-fallback><section data-footnotes/);
   const notes = [...html.matchAll(/<aside class="sidenote"[^>]*>([\s\S]*?)<\/aside>/g)];
 
-  for (const [, content] of notes) assert.doesNotMatch(content!, /data-footnote-backref/);
+  for (const [, content] of notes) {
+    assert.doesNotMatch(content, /data-footnote-backref/);
+  }
 });
 
-test("places notes inside list items after their paragraphs", async () => {
+void test("places notes inside list items after their paragraphs", async () => {
   const { html } = await markdownToHtml(
     "- Item[^a]\n\n[^a]: First paragraph.\n\n    Second paragraph.",
     options,
@@ -79,7 +81,7 @@ test("places notes inside list items after their paragraphs", async () => {
   assert.match(html, /<\/aside>\s*<\/li>/);
 });
 
-test("retains GFM task lists, autolinks, and strikethrough", async () => {
+void test("retains GFM task lists, autolinks, and strikethrough", async () => {
   const { html } = await markdownToHtml(
     "- [x] done\n- [ ] todo\n\nhttps://example.com and ~~removed~~",
     options,

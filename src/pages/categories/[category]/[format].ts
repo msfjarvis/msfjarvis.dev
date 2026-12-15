@@ -40,18 +40,25 @@ export async function getStaticPaths() {
   });
 }
 
-export async function GET(context: APIContext) {
+export async function GET(context: APIContext<CategoryFeedProps>) {
   const { category, format } = context.params;
 
-  if (!category || !format) return new Response("Bad Request", { status: 400 });
-  // SAFETY: Astro attaches these props from the matching getStaticPaths entry for this prerendered route.
-  const { categoryName, filteredPosts, filteredWeeknotes } = context.props as CategoryFeedProps;
+  if (!category || !format) {
+    return new Response("Bad Request", { status: 400 });
+  }
 
-  if (!categoryName) return new Response("Internal Error", { status: 500 });
+  // SAFETY: Astro attaches these props from the matching getStaticPaths entry for this prerendered route.
+  const { categoryName, filteredPosts, filteredWeeknotes } = context.props;
+
+  if (!categoryName) {
+    return new Response("Internal Error", { status: 500 });
+  }
 
   const feedFormat = FEED_FORMATS.find((candidate) => candidate === format);
 
-  if (!feedFormat) return new Response("Not Found", { status: 404 });
+  if (!feedFormat) {
+    return new Response("Not Found", { status: 404 });
+  }
 
   const serializer = FEED_SERIALIZERS[feedFormat];
 

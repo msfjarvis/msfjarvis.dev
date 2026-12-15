@@ -23,7 +23,7 @@ export async function externalizeFeedMermaidSvgs(
   for (const feedPath of feeds) {
     const original = await readFile(feedPath, "utf8");
 
-    const updated = original.replace(EMBEDDED_SVG, (_dataUrl, base64: string) => {
+    const updated = original.replaceAll(EMBEDDED_SVG, (_dataUrl, base64: string) => {
       const originalSvg = Buffer.from(base64, "base64").toString("utf8");
       const darkSvg = concretizeMermaidSvgForFeeds(originalSvg, "dark");
       const hash = createHash("sha256").update(darkSvg).digest("hex");
@@ -33,7 +33,9 @@ export async function externalizeFeedMermaidSvgs(
       return `${siteUrl.replace(/\/$/, "")}/diagrams/${fileName}`;
     });
 
-    if (updated !== original) await writeFile(feedPath, updated);
+    if (updated !== original) {
+      await writeFile(feedPath, updated);
+    }
   }
 
   if (assets.size > 0) {
@@ -53,7 +55,7 @@ export async function externalizeFeedMermaidSvgs(
   return assets.size;
 }
 
-async function findFeedFiles(directory: string): Promise<string[]> {
+async function findFeedFiles(directory: string): Promise<Array<string>> {
   const entries = await readdir(directory, { withFileTypes: true });
 
   const nested = await Promise.all(

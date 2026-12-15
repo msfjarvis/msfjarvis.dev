@@ -9,7 +9,8 @@ import { addMermaidSvgNamespace } from "./feed-mermaid.ts";
 import mdxRenderer from "@astrojs/mdx/server.js";
 import type { APIContext } from "astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { type CollectionEntry, render } from "astro:content";
+import { render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { load } from "cheerio";
 
 /** Maximum number of entries to include in any feed. */
@@ -35,7 +36,7 @@ export type FeedEntry = CollectionEntry<"posts" | "notes" | "weeknotes">;
 
 /** One collection's contribution to a multi-source feed. */
 export interface FeedSource {
-  entries: FeedEntry[];
+  entries: Array<FeedEntry>;
   urlBuilder: (entry: FeedEntry, origin: string) => string;
 }
 
@@ -45,7 +46,7 @@ export type FeedSerializer = (opts: {
   description: string;
   selfPath: string;
   context: APIContext;
-  items: FeedItem[];
+  items: Array<FeedItem>;
 }) => Response;
 
 /** Config passed to createFeedEndpoint. */
@@ -55,7 +56,7 @@ export interface FeedEndpointConfig {
    * context is provided in case the implementation needs site/request info,
    * but most implementations will just call getCollection() here.
    */
-  getSources: () => Promise<FeedSource[]>;
+  getSources: () => Promise<Array<FeedSource>>;
   title: string;
   description: string;
   /**
@@ -70,15 +71,15 @@ export interface FeedEndpointConfig {
 /** Escape a string for safe embedding in XML text or attributes. */
 export function escapeXml(s: string): string {
   return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 /** Convert root-relative URLs in src/href attributes to absolute URLs. */
 function absolutizeUrls(html: string, origin: string): string {
-  return html.replace(/(src|href)="\/(?!\/)/g, `$1="${origin}/`);
+  return html.replaceAll(/(src|href)="\/(?!\/)/g, `$1="${origin}/`);
 }
 
 // --- AstroContainer helpers ---
@@ -129,7 +130,9 @@ async function createContainer() {
 let containerPromise: ReturnType<typeof createContainer> | undefined;
 
 function getSharedContainer() {
-  if (!containerPromise) containerPromise = createContainer();
+  if (!containerPromise) {
+    containerPromise = createContainer();
+  }
 
   return containerPromise;
 }
@@ -235,10 +238,10 @@ async function entryToFeedItem(
  * Shared by all serializers via createFeedEndpoint.
  */
 async function buildFeedItems(
-  sources: FeedSource[],
+  sources: Array<FeedSource>,
   container: Awaited<ReturnType<typeof createContainer>>,
   origin: string,
-): Promise<FeedItem[]> {
+): Promise<Array<FeedItem>> {
   const allEntries = sources.flatMap((source) =>
     source.entries.map((entry) => ({ entry, source })),
   );
@@ -258,16 +261,24 @@ async function buildFeedItems(
 
 // --- Serializers ---
 
+function requiredSite(context: APIContext): URL {
+  if (!context.site) {
+    throw new Error("Feed responses require a configured site URL");
+  }
+
+  return context.site;
+}
+
 /** Produce an RSS 2.0 response. */
 export function rssSerializer(opts: {
   title: string;
   description: string;
   selfPath: string;
   context: APIContext;
-  items: FeedItem[];
+  items: Array<FeedItem>;
 }): Response {
   const { title, description, selfPath, items } = opts;
-  const site = opts.context.site!;
+  const site = requiredSite(opts.context);
 
   const needsContent = items.some((i) => i.html);
 
@@ -287,7 +298,7 @@ export function rssSerializer(opts: {
       <guid>${escapeXml(guid)}</guid>
       ${item.summary ? `<description>${escapeXml(item.summary)}</description>` : ""}
       <pubDate>${item.date.toUTCString()}</pubDate>
-      ${item.html ? `<content:encoded><![CDATA[${item.html.replace(/]]>/g, "]]]]><![CDATA[>")}]]></content:encoded>` : ""}
+      ${item.html ? `<content:encoded><![CDATA[${item.html.replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>` : ""}
     </item>`;
   });
 
@@ -316,12 +327,13 @@ export function atomSerializer(opts: {
   description: string;
   selfPath: string;
   context: APIContext;
-  items: FeedItem[];
+  items: Array<FeedItem>;
 }): Response {
   const { title, description, selfPath, items } = opts;
-  const site = opts.context.site!;
+  const site = requiredSite(opts.context);
 
-  const updated = items.length > 0 ? items[0].date.toISOString() : new Date().toISOString();
+  const firstItem = items.at(0);
+  const updated = firstItem ? firstItem.date.toISOString() : new Date().toISOString();
 
   const entries = items
     .map(
@@ -332,7 +344,7 @@ export function atomSerializer(opts: {
     <published>${item.date.toISOString()}</published>
     <updated>${item.date.toISOString()}</updated>
     ${item.summary ? `<summary>${escapeXml(item.summary)}</summary>` : ""}
-    ${item.html ? `<content type="html"><![CDATA[${item.html.replace(/]]>/g, "]]]]><![CDATA[>")}]]></content>` : ""}
+    ${item.html ? `<content type="html"><![CDATA[${item.html.replaceAll("]]>", "]]]]><![CDATA[>")}]]></content>` : ""}
   </entry>`,
     )
     .join("\n");
@@ -360,10 +372,10 @@ export function jsonFeedSerializer(opts: {
   description: string;
   selfPath: string;
   context: APIContext;
-  items: FeedItem[];
+  items: Array<FeedItem>;
 }): Response {
   const { title, description, selfPath, items } = opts;
-  const site = opts.context.site!;
+  const site = requiredSite(opts.context);
 
   const feed = {
     version: "https://jsonfeed.org/version/1.1",
@@ -399,7 +411,7 @@ export const FEED_SERIALIZERS: Record<FeedFormat, FeedSerializer> = {
   "feed.json": jsonFeedSerializer,
 };
 
-export const FEED_FORMATS: FeedFormat[] = ["rss.xml", "atom.xml", "feed.json"];
+export const FEED_FORMATS: Array<FeedFormat> = ["rss.xml", "atom.xml", "feed.json"];
 
 const FORMAT_MIME_TYPES: Record<FeedFormat, string> = {
   "rss.xml": "application/rss+xml",
@@ -420,13 +432,13 @@ export interface AlternateFeed {
 }
 
 /** Module-level registry populated by createFeedEndpoint side effects. */
-const _feedRegistry: AlternateFeed[] = [];
+const _feedRegistry: Array<AlternateFeed> = [];
 
 /**
  * Return all feeds registered by createFeedEndpoint calls in this process.
  * Used by the feed-discovery integration's virtual module.
  */
-export function getRegisteredFeeds(): AlternateFeed[] {
+export function getRegisteredFeeds(): Array<AlternateFeed> {
   return _feedRegistry.map((f) => ({ ...f }));
 }
 
@@ -443,13 +455,13 @@ export function getRegisteredFeeds(): AlternateFeed[] {
  */
 export async function buildFeedFromSources(opts: {
   context: APIContext;
-  sources: FeedSource[];
+  sources: Array<FeedSource>;
   title: string;
   description: string;
   selfPath: string;
   serializer: FeedSerializer;
 }): Promise<Response> {
-  const site = opts.context.site!;
+  const site = requiredSite(opts.context);
   const container = await getSharedContainer();
   const items = await buildFeedItems(opts.sources, container, site.origin);
 
@@ -484,20 +496,25 @@ interface FeedPropsCandidate {
 
 function isFeedSource(value: FeedSourceCandidate | null): value is FeedSource {
   return (
-    value instanceof Object && Array.isArray(value.entries) && value.urlBuilder instanceof Function
+    value !== null &&
+    Object.prototype.toString.call(value) === "[object Object]" &&
+    Array.isArray(value.entries) &&
+    Object.prototype.toString.call(value.urlBuilder) === "[object Function]"
   );
 }
 
-function isFeedSources(value: unknown): value is FeedSource[] {
+function isFeedSources(value: unknown): value is Array<FeedSource> {
   return Array.isArray(value) && value.every(isFeedSource);
 }
 
 function isFeedProps(value: FeedPropsCandidate | null): value is FeedPropsCandidate {
-  return value instanceof Object;
+  return Object.prototype.toString.call(value) === "[object Object]";
 }
 
-function feedSourcesFromProps(value: APIContext["props"]): FeedSource[] | undefined {
-  if (!isFeedProps(value)) return undefined;
+function feedSourcesFromProps(value: APIContext["props"]): Array<FeedSource> | undefined {
+  if (!isFeedProps(value)) {
+    return undefined;
+  }
 
   return isFeedSources(value.sources) ? value.sources : undefined;
 }
@@ -516,8 +533,11 @@ export function createFeedEndpoint(config: FeedEndpointConfig) {
 
     const existing = _feedRegistry.findIndex((f) => f.href === href);
 
-    if (existing === -1) _feedRegistry.push(entry);
-    else _feedRegistry[existing] = entry;
+    if (existing === -1) {
+      _feedRegistry.push(entry);
+    } else {
+      _feedRegistry[existing] = entry;
+    }
   }
 
   return {
@@ -534,11 +554,16 @@ export function createFeedEndpoint(config: FeedEndpointConfig) {
     async GET(context: APIContext): Promise<Response> {
       const format = context.params.format;
 
-      if (!isFeedFormat(format)) return new Response("Not found", { status: 404 });
+      if (!isFeedFormat(format)) {
+        return new Response("Not found", { status: 404 });
+      }
+
       const serializer = FEED_SERIALIZERS[format];
       const sources = feedSourcesFromProps(context.props);
 
-      if (!sources) return new Response("Internal Error", { status: 500 });
+      if (!sources) {
+        return new Response("Internal Error", { status: 500 });
+      }
 
       return buildFeedFromSources({
         context,

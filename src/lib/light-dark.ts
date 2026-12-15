@@ -7,7 +7,9 @@ export function renderLightDark(html: string): string {
   const content = $.root()
     .contents()
     .filter((_, node) => {
-      if (node.type === "comment") return false;
+      if (node.type === "comment") {
+        return false;
+      }
 
       return node.type !== "text" || node.data.trim() !== "";
     });
@@ -33,7 +35,9 @@ export function renderLightDark(html: string): string {
   const width = dark.attr("width");
   const height = dark.attr("height");
 
-  if (width && height) source.attr({ width, height });
+  if (width && height) {
+    source.attr({ width, height });
+  }
 
   trigger.attr({ "data-pswp-light-src": lightSrc, "data-pswp-dark-src": darkSrc });
   image.wrap("<picture>").before(source);

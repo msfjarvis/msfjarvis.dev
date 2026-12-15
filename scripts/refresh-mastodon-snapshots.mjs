@@ -8,10 +8,8 @@
 import { fetchMastodonStatus, getMastodonSnapshotKey } from "../src/lib/mastodon.ts";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-export const PROJECT_ROOT = resolve(SCRIPT_DIR, "..");
+export const PROJECT_ROOT = resolve(import.meta.dirname, "..");
 export const SNAPSHOT_MODULE = join(PROJECT_ROOT, "src/data/mastodon-snapshots.ts");
 
 async function sourceFiles(directory) {
@@ -23,7 +21,9 @@ async function sourceFiles(directory) {
       .map(async (entry) => {
         const path = join(directory, entry.name);
 
-        if (entry.isDirectory()) return sourceFiles(path);
+        if (entry.isDirectory()) {
+          return sourceFiles(path);
+        }
 
         return entry.isFile() && /\.(astro|mdx)$/.test(entry.name) ? [path] : [];
       }),
@@ -34,11 +34,11 @@ async function sourceFiles(directory) {
 
 function activeComponentSource(source) {
   return source
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/~~~[\s\S]*?~~~/g, "")
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/(`+)([\s\S]*?)\1/g, "");
+    .replaceAll(/```[\s\S]*?```/g, "")
+    .replaceAll(/~~~[\s\S]*?~~~/g, "")
+    .replaceAll(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replaceAll(/<!--[\s\S]*?-->/g, "")
+    .replaceAll(/(`+)([\s\S]*?)\1/g, "");
 }
 
 export function extractMastodonUrls(source, file = "source") {
@@ -104,11 +104,17 @@ export async function refreshMastodonSnapshots({
   return urls.length;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function reportRefreshError(error) {
+  process.stderr.write(
+    `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+  );
+  process.exitCode = 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   refreshMastodonSnapshots()
-    .then((count) => console.log(`✓ refreshed ${count} Mastodon snapshot${count === 1 ? "" : "s"}`))
-    .catch((error) => {
-      console.error(error);
-      process.exitCode = 1;
-    });
+    .then((count) =>
+      process.stdout.write(`✓ refreshed ${count} Mastodon snapshot${count === 1 ? "" : "s"}\n`),
+    )
+    .catch(reportRefreshError);
 }

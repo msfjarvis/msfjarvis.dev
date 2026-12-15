@@ -1,4 +1,5 @@
-import { bookSchema, orderBooks, partitionBooks, type Book } from "./books.ts";
+import { bookSchema, orderBooks, partitionBooks } from "./books.ts";
+import type { Book } from "./books.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -18,7 +19,7 @@ function entry(data: ReturnType<typeof book>, id: string) {
   return { id, data: bookSchema.parse(data) };
 }
 
-test("parses the flat book frontmatter contract", () => {
+void test("parses the flat book frontmatter contract", () => {
   const parsed = bookSchema.parse(
     book({
       bookCover: "https://example.com/cover.jpg",
@@ -38,7 +39,7 @@ test("parses the flat book frontmatter contract", () => {
   assert.equal(parsed.readingStoppedAt, "2026-01-02T00:00:00Z");
 });
 
-test("allows missing optional book and reading metadata", () => {
+void test("allows missing optional book and reading metadata", () => {
   const parsed = bookSchema.parse(
     book({
       readingStartedAt: undefined,
@@ -52,7 +53,7 @@ test("allows missing optional book and reading metadata", () => {
   assert.equal(parsed.readingLastReadAt, undefined);
 });
 
-test("rejects invalid URLs, timestamps, and inconsistent reading data", () => {
+void test("rejects invalid URLs, timestamps, and inconsistent reading data", () => {
   assert.throws(() => bookSchema.parse(book({ bookCover: "./cover.jpg" })));
   assert.throws(() => bookSchema.parse(book({ bookCover: "http://example.com/cover.jpg" })));
   assert.throws(() => bookSchema.parse(book({ bookPublishedYear: 2024.5 })));
@@ -68,7 +69,7 @@ test("rejects invalid URLs, timestamps, and inconsistent reading data", () => {
   );
 });
 
-test("orders all books by their latest reading timestamp, descending", () => {
+void test("orders all books by their latest reading timestamp, descending", () => {
   const books = [
     entry(
       book({
@@ -110,7 +111,7 @@ test("orders all books by their latest reading timestamp, descending", () => {
   );
 });
 
-test("partitions the one ordered catalog into all reading shelves", () => {
+void test("partitions the one ordered catalog into all reading shelves", () => {
   const books = [
     entry(
       book({

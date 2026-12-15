@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { markdownToHtml } from "satteri";
 
-test("sizes video-focused feed media and preserves standalone scale", () => {
+void test("sizes video-focused feed media and preserves standalone scale", () => {
   const html = `<section class="vp-row"><div class="vp-row-media"><figure class="video-player"><video style="zoom: 1"><source src="https://example.com/row.webm" type="video/webm"></video></figure><figure class="half"><img src="image.webp" width="1080" height="2340"></figure></div></section><figure class="video-player"><video width="1080" height="2340" style="zoom: 0.4"><source src="https://example.com/final.webm" type="video/webm"></video></figure>`;
   const $ = load(sizeMediaForFeeds(html, true));
   assert.equal($(".vp-row video").attr("width"), "272");
@@ -23,7 +23,7 @@ test("sizes video-focused feed media and preserves standalone scale", () => {
   );
 });
 
-test("sizes regular images without enlarging them", () => {
+void test("sizes regular images without enlarging them", () => {
   const $ = load(
     sizeMediaForFeeds(
       `<figure class="half"><img width="400" height="800" src="x"></figure><img width="100" height="200" src="y">`,
@@ -36,7 +36,7 @@ test("sizes regular images without enlarging them", () => {
   assert.match($("img").last().attr("style")!, /height: auto/);
 });
 
-test("preserves small images in feeds without image dimensions", () => {
+void test("preserves small images in feeds without image dimensions", () => {
   const $ = load(
     sizeMediaForFeeds(
       '<figure class="half"><img src="small.webp"></figure><img src="regular.webp">',
@@ -49,7 +49,7 @@ test("preserves small images in feeds without image dimensions", () => {
   assert.match($("img").last().attr("style") ?? "", /max-width: 100%/);
 });
 
-test("restores standard GFM footnotes in feed HTML", () => {
+void test("restores standard GFM footnotes in feed HTML", () => {
   const { html } = markdownToHtml("A note[^1].\n\n[^1]: Definition text.\n", {
     features: { gfm: true },
     hastPlugins: [footnoteSidenotes],
@@ -67,7 +67,7 @@ test("restores standard GFM footnotes in feed HTML", () => {
   assert.equal(result('a[href="#user-content-fn-1"]').attr("aria-describedby"), "footnote-label");
 });
 
-test("simplifies Expressive Code blocks into plain preformatted text", () => {
+void test("simplifies Expressive Code blocks into plain preformatted text", () => {
   const html = `<div class="expressive-code"><figure><pre data-language="kotlin"><code><div class="ec-line"><div class="code"><span>fun</span> main() {</div></div><div class="ec-line"><div class="code"><span class="indent">  </span>println("hi &amp; bye")</div></div><div class="ec-line"><div class="code"></div></div><div class="ec-line"><div class="code">}</div></div></code></pre></figure></div>`;
 
   const result = load(simplifyCodeBlocksForFeeds(html));

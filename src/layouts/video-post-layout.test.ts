@@ -6,26 +6,30 @@ import { runInNewContext } from "node:vm";
 const layout = readFileSync(new URL("./VideoPostLayout.astro", import.meta.url), "utf8");
 const script = layout.match(/<script is:inline>([\s\S]*?)<\/script>/)?.[1];
 
-test("video-focused layout preserves standalone scale but leaves rows unscaled", () => {
+function missingHandler(_event: any): void {
+  assert.fail("missing keydown handler");
+}
+
+function player(inRow: boolean) {
+  const video = {
+    style: { zoom: "0.1", aspectRatio: "" },
+    readyState: 1,
+    videoWidth: 90,
+    videoHeight: 195,
+    classList: { add() {} },
+    getAttribute: () => null,
+  };
+
+  return {
+    video,
+    closest: () => (inRow ? {} : null),
+    querySelector: (selector: string) => (selector === "video" ? video : null),
+    getAttribute: () => null,
+  };
+}
+
+void test("video-focused layout preserves standalone scale but leaves rows unscaled", () => {
   assert.ok(script);
-
-  function player(inRow: boolean) {
-    const video = {
-      style: { zoom: "0.1", aspectRatio: "" },
-      readyState: 1,
-      videoWidth: 90,
-      videoHeight: 195,
-      classList: { add() {} },
-      getAttribute: () => null,
-    };
-
-    return {
-      video,
-      closest: () => (inRow ? {} : null),
-      querySelector: (selector: string) => (selector === "video" ? video : null),
-      getAttribute: () => null,
-    };
-  }
 
   const standalone = player(false);
   const row = player(true);
@@ -40,10 +44,10 @@ test("video-focused layout preserves standalone scale but leaves rows unscaled",
   assert.equal(row.video.style.zoom, "");
 });
 
-test("Page Up and Down navigate row anchors without trapping other keyboard behavior", () => {
+void test("Page Up and Down navigate row anchors without trapping other keyboard behavior", () => {
   assert.ok(script);
   let scrollY = 0;
-  let handler: (event: any) => void = () => assert.fail("missing keydown handler");
+  let handler: (event: any) => void = missingHandler;
   const anchors = [500, 1100, 1700];
   const rows = anchors.map((top) => ({ getBoundingClientRect: () => ({ top: top - scrollY }) }));
 

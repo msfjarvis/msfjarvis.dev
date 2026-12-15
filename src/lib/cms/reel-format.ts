@@ -21,15 +21,14 @@ export interface ReelEntry {
   date: string;
   cover: string;
   subtitle?: string;
-  frames: ReelFrame[];
+  frames: Array<ReelFrame>;
 }
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
-const FIELD_ORDER = ["title", "date", "cover", "subtitle"] as const satisfies readonly (keyof Omit<
-  ReelEntry,
-  "frames"
->)[];
+const FIELD_ORDER = ["title", "date", "cover", "subtitle"] as const satisfies ReadonlyArray<
+  keyof Omit<ReelEntry, "frames">
+>;
 
 const cmsValueSchema: z.ZodType<CmsValue> = z.lazy(() =>
   z.union([
@@ -74,7 +73,9 @@ export function parseReelMdx(text: string): ReelEntry {
 
   const subtitle = frontmatterString(data.subtitle);
 
-  if (subtitle) entry.subtitle = subtitle;
+  if (subtitle) {
+    entry.subtitle = subtitle;
+  }
 
   return entry;
 }
@@ -119,8 +120,8 @@ function frontmatterString(value: CmsValue | undefined): string {
 }
 
 /** Collect the raw attribute text of every `<Frame … />` in the body. */
-function extractFrames(body: string): string[] {
-  const frames: string[] = [];
+function extractFrames(body: string): Array<string> {
+  const frames: Array<string> = [];
   const opener = /<Frame\b/g;
   let match: RegExpExecArray | null;
 
@@ -128,7 +129,10 @@ function extractFrames(body: string): string[] {
     const start = match.index + match[0].length;
     const end = findSelfClosingEnd(body, start);
 
-    if (end === -1) break;
+    if (end === -1) {
+      break;
+    }
+
     frames.push(body.slice(start, end));
     opener.lastIndex = end + 2;
   }
@@ -145,16 +149,26 @@ function findSelfClosingEnd(source: string, start: number): number {
     const char = source[i];
 
     if (inString) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === '"') inString = false;
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+
       continue;
     }
 
-    if (char === '"') inString = true;
-    else if (char === "{") braces++;
-    else if (char === "}") braces = Math.max(0, braces - 1);
-    else if (char === "/" && source[i + 1] === ">") return i;
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      braces++;
+    } else if (char === "}") {
+      braces = Math.max(0, braces - 1);
+    } else if (char === "/" && source[i + 1] === ">") {
+      return i;
+    }
   }
 
   return -1;
@@ -166,11 +180,16 @@ function parseAttributes(source: string): Map<string, string> {
   let i = 0;
 
   while (i < source.length) {
-    while (i < source.length && /\s/.test(source[i]!)) i++;
+    while (i < source.length && /\s/.test(source[i])) {
+      i++;
+    }
 
     const nameStart = i;
 
-    while (i < source.length && /[\w$-]/.test(source[i]!)) i++;
+    while (i < source.length && /[\w$-]/.test(source[i])) {
+      i++;
+    }
+
     const name = source.slice(nameStart, i);
 
     if (!name) {
@@ -178,7 +197,9 @@ function parseAttributes(source: string): Map<string, string> {
       continue;
     }
 
-    while (i < source.length && /\s/.test(source[i]!)) i++;
+    while (i < source.length && /\s/.test(source[i])) {
+      i++;
+    }
 
     if (source[i] !== "=") {
       attributes.set(name, "");
@@ -187,7 +208,9 @@ function parseAttributes(source: string): Map<string, string> {
 
     i++;
 
-    while (i < source.length && /\s/.test(source[i]!)) i++;
+    while (i < source.length && /\s/.test(source[i])) {
+      i++;
+    }
 
     const char = source[i];
 
@@ -202,7 +225,10 @@ function parseAttributes(source: string): Map<string, string> {
     } else {
       const start = i;
 
-      while (i < source.length && !/\s/.test(source[i]!)) i++;
+      while (i < source.length && !/\s/.test(source[i])) {
+        i++;
+      }
+
       attributes.set(name, source.slice(start, i));
     }
   }
@@ -219,18 +245,27 @@ function findBraceEnd(source: string, start: number): number {
     const char = source[i];
 
     if (inString) {
-      if (escaped) escaped = false;
-      else if (char === "\\") escaped = true;
-      else if (char === '"') inString = false;
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+
       continue;
     }
 
-    if (char === '"') inString = true;
-    else if (char === "{") depth++;
-    else if (char === "}") {
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      depth++;
+    } else if (char === "}") {
       depth--;
 
-      if (depth === 0) return i;
+      if (depth === 0) {
+        return i;
+      }
     }
   }
 

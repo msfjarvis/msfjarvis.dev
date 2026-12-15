@@ -15,7 +15,8 @@ import {
   getCollectionKindFromPath,
   getCollectionLabel,
 } from "../utils";
-import React, { type ReactNode } from "react";
+import React from "react";
+import type { ReactNode } from "react";
 
 const TITLE_LINE_HEIGHT = 1.04;
 const TITLE_FONT_SIZE = 58;

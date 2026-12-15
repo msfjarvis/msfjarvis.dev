@@ -30,7 +30,8 @@ const minFreq = Math.min(...freqs);
 const maxFreq = Math.max(...freqs);
 
 function tagSize(count: number): string {
-  if (maxFreq === minFreq) return `${(MIN_SIZE + MAX_SIZE) / 2}rem`;
+  if (maxFreq === minFreq) {return `${(MIN_SIZE + MAX_SIZE) / 2}rem`;}
+
   // Log scale so outliers don't dominate
   const scale = Math.log(count - minFreq + 1) / Math.log(maxFreq - minFreq + 1);
 

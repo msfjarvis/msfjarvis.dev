@@ -24,8 +24,8 @@ export const GET: APIRoute = async ({ url }) => {
         "Cache-Control": "no-cache, max-age=3600",
       },
     });
-  } catch (err) {
-    console.error("Webmention API error:", err);
+  } catch (error) {
+    globalThis.console.error("Webmention API error:", error);
 
     return new Response(JSON.stringify({ error: "Failed to fetch webmentions" }), {
       status: 500,

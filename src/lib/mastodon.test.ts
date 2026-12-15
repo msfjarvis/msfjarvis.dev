@@ -1,4 +1,5 @@
-import { type MastodonStatus, fetchMastodonStatus, getMastodonStatusSnapshot } from "./mastodon.ts";
+import { fetchMastodonStatus, getMastodonStatusSnapshot } from "./mastodon.ts";
+import type { MastodonStatus } from "./mastodon.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -16,7 +17,7 @@ type StatusPayload = {
   }>;
 };
 
-test("loads a snapshot using the normalized status URL", () => {
+void test("loads a snapshot using the normalized status URL", () => {
   const snapshot: MastodonStatus = {
     canonicalUrl: statusUrl,
     richParagraphs: [[{ text: "A saved post" }]],
@@ -35,14 +36,14 @@ test("loads a snapshot using the normalized status URL", () => {
   );
 });
 
-test("fails descriptively when a Mastodon snapshot is missing", () => {
+void test("fails descriptively when a Mastodon snapshot is missing", () => {
   assert.throws(
     () => getMastodonStatusSnapshot({ url: statusUrl, snapshots: {} }),
     /Missing Mastodon status snapshot.*pnpm mastodon:refresh/s,
   );
 });
 
-test("normalizes HTTP status URLs before fetching", async () => {
+void test("normalizes HTTP status URLs before fetching", async () => {
   let requestedUrl = "";
 
   const status = await fetchMastodonStatus({
@@ -58,7 +59,7 @@ test("normalizes HTTP status URLs before fetching", async () => {
   assert.equal(requestedUrl, "https://infosec.exchange/api/v1/statuses/116900098449254586");
 });
 
-test("ignores query strings and fragments on status URLs", async () => {
+void test("ignores query strings and fragments on status URLs", async () => {
   let requestedUrl = "";
 
   const status = await fetchMastodonStatus({
@@ -74,7 +75,7 @@ test("ignores query strings and fragments on status URLs", async () => {
   assert.equal(requestedUrl, "https://infosec.exchange/api/v1/statuses/116900098449254586");
 });
 
-test("blocks redirects with a Cloudflare-compatible fetch policy", async () => {
+void test("blocks redirects with a Cloudflare-compatible fetch policy", async () => {
   let requestedInit: RequestInit | undefined;
   await fetchMastodonStatus({
     url: statusUrl,
@@ -95,7 +96,7 @@ test("blocks redirects with a Cloudflare-compatible fetch policy", async () => {
   );
 });
 
-test("rejects unsupported status URLs", async () => {
+void test("rejects unsupported status URLs", async () => {
   await assert.rejects(
     fetchMastodonStatus({
       url: "https://infosec.exchange/@0xabad1dea/not-a-status-id",
@@ -105,7 +106,7 @@ test("rejects unsupported status URLs", async () => {
   );
 });
 
-test("keeps local account attribution fully qualified", async () => {
+void test("keeps local account attribution fully qualified", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () => validStatus({ account: { display_name: "Ada", acct: "ada" } }),
@@ -114,7 +115,7 @@ test("keeps local account attribution fully qualified", async () => {
   assert.equal(status.author.account, "@ada@infosec.exchange");
 });
 
-test("normalizes status content and usable attachments", async () => {
+void test("normalizes status content and usable attachments", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () =>
@@ -145,7 +146,7 @@ test("normalizes status content and usable attachments", async () => {
   ]);
 });
 
-test("preserves safe link targets and text in refreshed snapshots", async () => {
+void test("preserves safe link targets and text in refreshed snapshots", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () =>
@@ -171,7 +172,7 @@ test("preserves safe link targets and text in refreshed snapshots", async () => 
   );
 });
 
-test("rejects snapshots without rich content", () => {
+void test("rejects snapshots without rich content", () => {
   assert.throws(
     () =>
       getMastodonStatusSnapshot({
@@ -184,7 +185,7 @@ test("rejects snapshots without rich content", () => {
   );
 });
 
-test("uses the requested URL instead of validating the API URL", async () => {
+void test("uses the requested URL instead of validating the API URL", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () => validStatus({ url: "not a URL" }),
@@ -193,7 +194,7 @@ test("uses the requested URL instead of validating the API URL", async () => {
   assert.equal(status.canonicalUrl, statusUrl);
 });
 
-test("omits invalid media and uses safe fallbacks for usable attachments", async () => {
+void test("omits invalid media and uses safe fallbacks for usable attachments", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () =>
@@ -229,7 +230,7 @@ test("omits invalid media and uses safe fallbacks for usable attachments", async
   ]);
 });
 
-test("accepts any parseable timestamp", async () => {
+void test("accepts any parseable timestamp", async () => {
   const status = await fetchMastodonStatus({
     url: statusUrl,
     fetchImpl: async () => validStatus({ created_at: "2026-07-11 12:00:00Z" }),
@@ -238,7 +239,7 @@ test("accepts any parseable timestamp", async () => {
   assert.equal(status.createdAt, "2026-07-11T12:00:00.000Z");
 });
 
-test("rejects an unusable timestamp", async () => {
+void test("rejects an unusable timestamp", async () => {
   await assert.rejects(
     fetchMastodonStatus({
       url: statusUrl,
@@ -248,7 +249,7 @@ test("rejects an unusable timestamp", async () => {
   );
 });
 
-test("wraps fetch rejection with the request context and original cause", async () => {
+void test("wraps fetch rejection with the request context and original cause", async () => {
   const cause = new Error("offline");
   await assert.rejects(
     fetchMastodonStatus({
@@ -261,7 +262,7 @@ test("wraps fetch rejection with the request context and original cause", async 
   );
 });
 
-test("throws on HTTP, invalid JSON, and malformed status payloads", async () => {
+void test("throws on HTTP, invalid JSON, and malformed status payloads", async () => {
   await assert.rejects(
     fetchMastodonStatus({
       url: statusUrl,

@@ -11,10 +11,10 @@ export function slugify(str: string): string {
   // and web servers take care of ignoring capitalization when serving the site.
   // .toLowerCase()
   return str
-    .replace(/\s+/g, "-") // spaces → hyphens
-    .replace(/[^A-Za-z0-9-]/g, "-") // non-alphanumeric (except hyphens) → hyphens
-    .replace(/-{2,}/g, "-") // collapse consecutive hyphens
-    .replace(/^-|-$/g, ""); // trim leading/trailing hyphens
+    .replaceAll(/\s+/g, "-") // spaces → hyphens
+    .replaceAll(/[^A-Za-z0-9-]/g, "-") // non-alphanumeric (except hyphens) → hyphens
+    .replaceAll(/-{2,}/g, "-") // collapse consecutive hyphens
+    .replaceAll(/^-|-$/g, ""); // trim leading/trailing hyphens
 }
 
 type ContentEntry = {
@@ -25,9 +25,9 @@ type ContentEntry = {
 };
 
 /** Return a stable key for the content entries that contribute to a page. */
-export function getContentCacheKey(entries: ContentEntry[]): string {
+export function getContentCacheKey(entries: Array<ContentEntry>): string {
   // A loader without a digest cannot safely reuse its previous output.
-  if (entries.some((entry) => entry.digest == null)) {
+  if (entries.some((entry) => entry.digest === undefined || entry.digest === null)) {
     return crypto.randomUUID();
   }
 

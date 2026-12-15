@@ -45,20 +45,25 @@ export async function getStaticPaths() {
   });
 }
 
-export async function GET(context: APIContext) {
+export async function GET(context: APIContext<TagFeedProps>) {
   const { tag, format } = context.params;
 
-  if (!tag || !format) return new Response("Bad Request", { status: 400 });
+  if (!tag || !format) {
+    return new Response("Bad Request", { status: 400 });
+  }
 
   // SAFETY: Astro attaches these props from the matching getStaticPaths entry for this prerendered route.
-  const { tagName, filteredPosts, filteredNotes, filteredWeeknotes } =
-    context.props as TagFeedProps;
+  const { tagName, filteredPosts, filteredNotes, filteredWeeknotes } = context.props;
 
-  if (!tagName) return new Response("Internal Error", { status: 500 });
+  if (!tagName) {
+    return new Response("Internal Error", { status: 500 });
+  }
 
   const feedFormat = FEED_FORMATS.find((candidate) => candidate === format);
 
-  if (!feedFormat) return new Response("Not Found", { status: 404 });
+  if (!feedFormat) {
+    return new Response("Not Found", { status: 404 });
+  }
 
   const serializer = FEED_SERIALIZERS[feedFormat];
 

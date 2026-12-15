@@ -4,14 +4,14 @@ export type MastodonContentPart = { text: string; href?: string };
 
 export interface MastodonStatus {
   canonicalUrl: string;
-  richParagraphs: MastodonContentPart[][];
+  richParagraphs: Array<Array<MastodonContentPart>>;
   createdAt: string;
   author: { displayName: string; account: string };
   images: Array<{ url: string; alt: string }>;
   attachments: Array<{ url: string; label: string }>;
 }
 
-type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject | MastodonStatus;
+type JsonValue = string | number | boolean | null | Array<JsonValue> | JsonObject | MastodonStatus;
 
 interface JsonObject {
   [key: string]: JsonValue;
@@ -37,7 +37,9 @@ function isJsonObject(value: JsonValue | undefined): value is JsonObject {
 }
 
 function httpUrl(value: JsonValue | undefined): string | undefined {
-  if (!isString(value)) return undefined;
+  if (!isString(value)) {
+    return undefined;
+  }
 
   try {
     const url = new URL(value);
@@ -63,7 +65,9 @@ function parseStatusUrl(value: string): ParsedStatusUrl {
 
   const statusId = url.pathname.match(/^\/@[^/]+\/(\d+)$/)?.[1];
 
-  if (!statusId) throw new Error("Invalid Mastodon status URL");
+  if (!statusId) {
+    throw new Error("Invalid Mastodon status URL");
+  }
 
   url.search = "";
   url.hash = "";
@@ -81,18 +85,22 @@ interface ContentNode {
   data?: string;
   name?: string;
   attribs?: Record<string, string>;
-  children?: ContentNode[];
+  children?: Array<ContentNode>;
 }
 
-function normalizeRichContent(value: string): MastodonContentPart[][] {
+function normalizeRichContent(value: string): Array<Array<MastodonContentPart>> {
   const $ = load(value, undefined, false);
   $("script, style").remove();
 
-  const parts = (nodes: ContentNode[], href?: string): MastodonContentPart[] =>
-    nodes.flatMap((node): MastodonContentPart[] => {
-      if (node.type === "text") return [{ text: node.data ?? "", ...(href && { href }) }];
+  const parts = (nodes: Array<ContentNode>, href?: string): Array<MastodonContentPart> =>
+    nodes.flatMap((node): Array<MastodonContentPart> => {
+      if (node.type === "text") {
+        return [{ text: node.data ?? "", ...(href && { href }) }];
+      }
 
-      if (node.name === "br") return [{ text: "\n" }];
+      if (node.name === "br") {
+        return [{ text: "\n" }];
+      }
 
       const link = node.name === "a" ? httpUrl(node.attribs?.href) : href;
 
@@ -108,13 +116,18 @@ function normalizeRichContent(value: string): MastodonContentPart[][] {
 }
 
 function requiredRecord(value: JsonValue | undefined, label: string): JsonObject {
-  if (!isJsonObject(value)) throw new Error(`Invalid Mastodon status: ${label}`);
+  if (!isJsonObject(value)) {
+    throw new Error(`Invalid Mastodon status: ${label}`);
+  }
 
   return value;
 }
 
 function parseTimestamp(value: JsonValue | undefined): string {
-  if (!isString(value)) throw new Error("Invalid Mastodon status: created_at");
+  if (!isString(value)) {
+    throw new Error("Invalid Mastodon status: created_at");
+  }
+
   const timestamp = new Date(value);
 
   if (Number.isNaN(timestamp.getTime())) {
@@ -150,15 +163,23 @@ function normalizeStatus(value: JsonValue, requested: ParsedStatusUrl): Mastodon
   const media = Array.isArray(data.media_attachments) ? data.media_attachments : [];
 
   for (const item of media) {
-    if (!isJsonObject(item)) continue;
+    if (!isJsonObject(item)) {
+      continue;
+    }
+
     const url = httpUrl(item.url);
 
-    if (!url) continue;
+    if (!url) {
+      continue;
+    }
 
     const label = isString(item.description) ? item.description : url;
 
-    if (item.type === "image") images.push({ url, alt: label });
-    else attachments.push({ url, label });
+    if (item.type === "image") {
+      images.push({ url, alt: label });
+    } else {
+      attachments.push({ url, label });
+    }
   }
 
   return {
@@ -185,7 +206,7 @@ function snapshotString(value: JsonValue | undefined, label: string): string {
 function snapshotList(
   value: JsonValue | undefined,
   label: string,
-  fields: readonly string[],
+  fields: ReadonlyArray<string>,
 ): Array<Record<string, string>> {
   if (!Array.isArray(value)) {
     throw new Error(`Invalid Mastodon status snapshot: ${label}`);
@@ -227,8 +248,9 @@ function normalizeSnapshot(value: JsonValue, canonicalUrl: string): MastodonStat
   return {
     canonicalUrl,
     richParagraphs: richParagraphs.map((paragraph) => {
-      if (!Array.isArray(paragraph))
+      if (!Array.isArray(paragraph)) {
         throw new Error("Invalid Mastodon status snapshot: richParagraphs");
+      }
 
       return paragraph.map((part) => {
         const record = requiredRecord(part, "richParagraphs part");
@@ -280,7 +302,9 @@ export async function fetchMastodonStatus(input: {
     throw new Error(`Mastodon status request failed for ${requested.endpoint}`, { cause: error });
   }
 
-  if (!response.ok) throw new Error(`Mastodon status request failed with HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Mastodon status request failed with HTTP ${response.status}`);
+  }
 
   let payload: JsonValue;
 

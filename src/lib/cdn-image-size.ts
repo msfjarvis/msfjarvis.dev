@@ -1,5 +1,6 @@
 import { MEDIA_BASE_URL } from "./media.ts";
 import { imageMetadata } from "astro/assets/utils";
+import { z } from "astro/zod";
 
 export interface ImageSize {
   width: number;
@@ -7,7 +8,7 @@ export interface ImageSize {
 }
 
 const probeBytes = 64 * 1024;
-const timeoutMs = 5_000;
+const timeoutMs = 5000;
 const maxConcurrentProbes = 8;
 
 export function createCdnImageSizeLookup(fetchImage: typeof fetch = fetch) {
@@ -16,17 +17,23 @@ export function createCdnImageSizeLookup(fetchImage: typeof fetch = fetch) {
   let active = 0;
 
   return (src: string): Promise<ImageSize | undefined> | undefined => {
-    if (!URL.canParse(src)) return;
+    if (!URL.canParse(src)) {
+      return;
+    }
 
     const url = new URL(src);
 
-    if (url.origin !== MEDIA_BASE_URL || url.username || url.password) return;
+    if (url.origin !== MEDIA_BASE_URL || url.username || url.password) {
+      return;
+    }
 
     url.hash = "";
     const key = url.href;
     const cached = probes.get(key);
 
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
 
     const probe = new Promise<ImageSize | undefined>((resolve) => {
       const start = () => {
@@ -38,8 +45,11 @@ export function createCdnImageSizeLookup(fetchImage: typeof fetch = fetch) {
         });
       };
 
-      if (active < maxConcurrentProbes) start();
-      else queue.push(start);
+      if (active < maxConcurrentProbes) {
+        start();
+      } else {
+        queue.push(start);
+      }
     });
 
     probes.set(key, probe);
@@ -61,7 +71,9 @@ async function readCdnImageSize(
 
     const body = response.body;
 
-    if (!body) return;
+    if (!body) {
+      return;
+    }
 
     if (!response.ok) {
       await body.cancel();
@@ -75,18 +87,32 @@ async function readCdnImageSize(
 
     try {
       while (length < prefix.length) {
-        const { value, done } = await reader.read();
+        const result: unknown = await reader.read();
 
-        if (done) break;
+        const parsedResult = z
+          .object({
+            done: z.boolean(),
+            value: z.custom<Uint8Array>(
+              (value) => Object.prototype.toString.call(value) === "[object Uint8Array]",
+            ),
+          })
+          .safeParse(result);
 
-        const chunk = value.subarray(0, prefix.length - length);
+        if (!parsedResult.success || parsedResult.data.done) {
+          break;
+        }
+
+        const chunk = parsedResult.data.value.subarray(0, prefix.length - length);
         prefix.set(chunk, length);
         length += chunk.length;
       }
 
-      const { width, height } = await imageMetadata(prefix.subarray(0, length), url);
+      const metadata: unknown = await imageMetadata(prefix.subarray(0, length), url);
+      const parsed = z.object({ width: z.number(), height: z.number() }).safeParse(metadata);
 
-      if (width > 0 && height > 0) return { width, height };
+      if (parsed.success && parsed.data.width > 0 && parsed.data.height > 0) {
+        return { width: parsed.data.width, height: parsed.data.height };
+      }
     } finally {
       await reader.cancel();
     }

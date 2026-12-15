@@ -1,5 +1,6 @@
 import { cloneAstNode } from "../lib/nodejs.ts";
 import type { Blockquote, Emphasis, Paragraph } from "mdast";
+import type { ElementContent } from "hast";
 import { defineHastPlugin, defineMdastPlugin } from "satteri";
 import type { HastNode, MdastNode } from "satteri";
 
@@ -14,6 +15,16 @@ function isString(value: unknown): value is string {
 }
 
 type AlertType = "note" | "tip" | "important" | "warning" | "caution";
+
+function isAlertType(value: string | undefined): value is AlertType {
+  return (
+    value === "note" ||
+    value === "tip" ||
+    value === "important" ||
+    value === "warning" ||
+    value === "caution"
+  );
+}
 
 const alertIconPaths: Record<AlertType, string> = {
   note: "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
@@ -62,17 +73,25 @@ export const githubAlerts = defineMdastPlugin({
     let seekingMarker = true;
 
     for (const child of replacement.children) {
-      if (!seekingMarker || child.type !== "paragraph") continue;
+      if (!seekingMarker || child.type !== "paragraph") {
+        continue;
+      }
 
       const first = child.children[0];
       const text = first?.type === "text" ? first.value : "";
       const match = text.match(alertPattern);
 
-      if (!match) continue;
+      if (!match) {
+        continue;
+      }
 
       seekingMarker = false;
-      // SAFETY: alertPattern's capture group only matches the AlertType variants.
-      alertType = match[1]?.toLocaleLowerCase() as AlertType;
+
+      const normalizedAlertType = match[1]?.toLocaleLowerCase();
+
+      if (isAlertType(normalizedAlertType)) {
+        alertType = normalizedAlertType;
+      }
 
       if (text.includes("\n")) {
         child.children[0] = {
@@ -86,7 +105,9 @@ export const githubAlerts = defineMdastPlugin({
       }
     }
 
-    if (!alertType) return;
+    if (!alertType) {
+      return;
+    }
 
     replacement.data = {
       hName: "div",
@@ -104,7 +125,7 @@ export const githubAlerts = defineMdastPlugin({
           dir: "auto",
         },
       } as NonNullable<Paragraph["data"]> & {
-        hProperties: { className: string[]; dir: string };
+        hProperties: { className: Array<string>; dir: string };
       },
       children: [alertIcon(alertType), { type: "text", value: alertType.toLocaleUpperCase() }],
     } satisfies Paragraph);
@@ -119,10 +140,10 @@ export const remarkSmartypantsCompatibility = defineMdastPlugin({
 
   text(node, context) {
     const value = node.value
-      .replace(/(?<!-)--(?!-)/g, "—")
-      .replace(/(?:\.\s+){2}\./g, "…")
-      .replace(/``/g, "“")
-      .replace(/’’/g, "”");
+      .replaceAll(/(?<!-)--(?!-)/g, "—")
+      .replaceAll(/(?:\.\s+){2}\./g, "…")
+      .replaceAll("``", "“")
+      .replaceAll("’’", "”");
 
     if (value !== node.value) {
       context.setProperty(node, "value", value);
@@ -134,8 +155,14 @@ function isElement(node: HastNode): node is Extract<HastNode, { type: "element" 
   return node.type === "element";
 }
 
+function isElementContent(node: HastNode): node is ElementContent {
+  return node.type !== "doctype";
+}
+
 function removeFootnoteBacklinks(node: HastNode): void {
-  if (!isElement(node)) return;
+  if (!isElement(node)) {
+    return;
+  }
 
   for (let index = node.children.length - 1; index >= 0; index--) {
     // SAFETY: children of this HAST element are all HAST nodes.
@@ -159,7 +186,7 @@ function removeFootnoteBacklinks(node: HastNode): void {
 }
 
 export const footnoteSidenotes = () => {
-  const references: { node: HastNode; block: HastNode; targetId: string }[] = [];
+  const references: Array<{ node: HastNode; block: HastNode; targetId: string }> = [];
   let referenceCount = 0;
 
   return defineHastPlugin({
@@ -172,9 +199,13 @@ export const footnoteSidenotes = () => {
           const block = node as HastNode;
 
           const collect = (current: HastNode): void => {
-            if (!isElement(current)) return;
+            if (!isElement(current)) {
+              return;
+            }
 
-            if (current !== block && ["p", "li", "ul", "ol"].includes(current.tagName)) return;
+            if (current !== block && ["p", "li", "ul", "ol"].includes(current.tagName)) {
+              return;
+            }
 
             if (current.tagName === "a" && "dataFootnoteRef" in (current.properties ?? {})) {
               const href = current.properties?.href;
@@ -188,7 +219,7 @@ export const footnoteSidenotes = () => {
 
             for (const child of current.children) {
               // SAFETY: HAST element children are HAST nodes.
-              collect(child as HastNode);
+              collect(child);
             }
           };
 
@@ -198,7 +229,9 @@ export const footnoteSidenotes = () => {
       {
         filter: ["a"],
         visit(node) {
-          if ("dataFootnoteRef" in (node.properties ?? {})) referenceCount++;
+          if ("dataFootnoteRef" in (node.properties ?? {})) {
+            referenceCount++;
+          }
         },
       },
       {
@@ -207,22 +240,28 @@ export const footnoteSidenotes = () => {
           if (
             !("dataFootnotes" in (node.properties ?? {})) &&
             !("data-footnotes" in (node.properties ?? {}))
-          )
+          ) {
             return;
+          }
 
-          const definitions = new Map<string, HastNode[]>();
+          const definitions = new Map<string, Array<ElementContent>>();
 
           const collect = (current: HastNode): void => {
-            if (!isElement(current)) return;
+            if (!isElement(current)) {
+              return;
+            }
+
             const id = current.properties?.id;
 
             if (current.tagName === "li" && isString(id))
-              // SAFETY: HAST element children are HAST nodes.
-              definitions.set(id, current.children as HastNode[]);
+            // SAFETY: HAST element children are HAST nodes.
+            {
+              definitions.set(id, current.children.filter(isElementContent));
+            }
 
             for (const child of current.children) {
               // SAFETY: HAST element children are HAST nodes.
-              collect(child as HastNode);
+              collect(child);
             }
           };
 
@@ -231,25 +270,32 @@ export const footnoteSidenotes = () => {
             collect(child as HastNode);
           }
 
-          const notesByBlock = new Map<HastNode, HastNode[]>();
+          const notesByBlock = new Map<HastNode, Array<HastNode>>();
           let index = 0;
 
           for (const { node: reference, block, targetId } of references) {
             const definition = definitions.get(targetId);
 
-            if (!definition || !isElement(reference)) continue;
+            if (!definition || !isElement(reference)) {
+              continue;
+            }
+
             const id = `sidenote-${++index}`;
             const anchor = `--sidenote-${index}`;
             const children = cloneAstNode(definition);
 
-            for (const child of children) removeFootnoteBacklinks(child);
+            for (const child of children) {
+              removeFootnoteBacklinks(child);
+            }
+
             context.setProperty(reference, "href", `#${id}`);
             context.setProperty(reference, "dataFootnoteTarget", targetId);
             context.setProperty(reference, "dataAnchor", anchor);
             context.setProperty(reference, "ariaDescribedBy", null);
+
             const notes = notesByBlock.get(block) ?? [];
-            // SAFETY: this object has the HAST element shape.
-            notes.push({
+
+            const sidenote: HastNode = {
               type: "element",
               tagName: "aside",
               properties: { className: ["sidenote"], role: "note", id, dataAnchor: anchor },
@@ -258,33 +304,41 @@ export const footnoteSidenotes = () => {
                   type: "element",
                   tagName: "sup",
                   properties: { className: ["sidenote-number"] },
-                  children: cloneAstNode(reference.children),
+                  children: cloneAstNode(reference.children.filter(isElementContent)),
                 },
                 ...children,
               ],
-            } as HastNode);
+            };
+
+            notes.push(sidenote);
             notesByBlock.set(block, notes);
           }
 
           for (const [block, notes] of notesByBlock) {
-            if (isElement(block) && block.tagName === "li") context.appendChild(block, notes);
-            else context.insertAfter(block, notes);
+            if (isElement(block) && block.tagName === "li") {
+              context.appendChild(block, notes);
+            } else {
+              context.insertAfter(block, notes);
+            }
           }
 
           // Preserve unhandled references and definitions rather than breaking their links.
-          if (index !== referenceCount) return;
-          // SAFETY: the visitor supplies a HAST section and the replacement is a HAST element.
-          context.replaceNode(
-            node as HastNode,
-            {
-              type: "element",
-              tagName: "template",
-              properties: { dataFootnotesFallback: true },
-              // SAFETY: cloning preserves the HAST element.
-              children: [cloneAstNode(node)] as HastNode[],
-              // SAFETY: the replacement has the HAST element shape.
-            } as HastNode,
-          );
+          if (index !== referenceCount) {
+            return;
+          }
+
+          if (!isElement(node)) {
+            return;
+          }
+
+          const fallback: HastNode = {
+            type: "element",
+            tagName: "template",
+            properties: { dataFootnotesFallback: true },
+            children: [cloneAstNode(node)],
+          };
+
+          context.replaceNode(node, fallback);
         },
       },
     ],
@@ -299,11 +353,15 @@ export const legacyTableAlignment = defineHastPlugin({
     visit(node, context) {
       const style = node.properties?.style;
 
-      if (!isString(style)) return;
+      if (!isString(style)) {
+        return;
+      }
 
       const match = /^text-align:\s*(left|right|center)\s*;?$/.exec(style);
 
-      if (!match) return;
+      if (!match) {
+        return;
+      }
 
       context.setProperty(node, "align", match[1]);
       context.setProperty(node, "style", null);

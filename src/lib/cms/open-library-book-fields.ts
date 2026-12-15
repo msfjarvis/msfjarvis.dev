@@ -13,7 +13,7 @@ export const openLibraryBookMetadataFieldNames = [
   "bookSeries",
   "bookSeriesNumber",
   "bookPublishedYear",
-] as const satisfies readonly (keyof OpenLibraryBook)[];
+] as const satisfies ReadonlyArray<keyof OpenLibraryBook>;
 
 export const openLibraryBookMetadataFields = [
   {
@@ -27,7 +27,7 @@ export const openLibraryBookMetadataFields = [
     name: "bookCover",
     widget: "image",
     choose_url: true,
-    pattern: ["^(?:$|https://[^\\s]+)$", "Use an https URL"],
+    pattern: [String.raw`^(?:$|https://[^\s]+)$`, "Use an https URL"],
     required: false,
   },
   {

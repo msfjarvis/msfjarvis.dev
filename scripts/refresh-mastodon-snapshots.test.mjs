@@ -11,7 +11,7 @@ import test from "node:test";
 
 const statusUrl = "https://infosec.exchange/@0xabad1dea/116900098449254586";
 
-test("extracts live direct and expression-wrapped MastodonPost URLs", () => {
+void test("extracts live direct and expression-wrapped MastodonPost URLs", () => {
   assert.deepEqual(
     extractMastodonUrls(`
       <MastodonPost url="${statusUrl}" />
@@ -30,14 +30,14 @@ test("extracts live direct and expression-wrapped MastodonPost URLs", () => {
   );
 });
 
-test("rejects MastodonPost URLs that the refresh command cannot snapshot", () => {
+void test("rejects MastodonPost URLs that the refresh command cannot snapshot", () => {
   assert.throws(
     () => extractMastodonUrls("<MastodonPost url={postUrl} />"),
     /must provide url as a string literal/,
   );
 });
 
-test("writes deterministic snapshots for every MDX and Astro embed", async (t) => {
+void test("writes deterministic snapshots for every MDX and Astro embed", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "mastodon-snapshots-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const sourceDirectory = join(directory, "src");

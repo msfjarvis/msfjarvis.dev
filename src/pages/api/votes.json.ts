@@ -1,8 +1,5 @@
 import {
   VoteCapacityError,
-  type JsonValue,
-  type VoteSummary,
-  type VoteTarget,
   VoteValidationError,
   applyRetractionToSummary,
   applyVoteToSummary,
@@ -16,7 +13,9 @@ import {
   voteTargetForSubmission,
   voteTargetFromQuery,
 } from "../../lib/votes.ts";
+import type { JsonValue, VoteSummary, VoteTarget } from "../../lib/votes.ts";
 import type { APIRoute, AstroCookies } from "astro";
+import { z } from "astro/zod";
 import { env } from "cloudflare:workers";
 
 const VOTER_COOKIE = "__Host-msfjarvis-voter";
@@ -105,8 +104,28 @@ async function enforceMutationRateLimit(target: VoteTarget, voterHash: string): 
     env.VOTE_TARGET_RATE_LIMITER.limit({ key: targetKey }),
   ]);
 
-  if (!visitor.success || !vote.success) throw new VoteRateLimitError();
+  if (!visitor.success || !vote.success) {
+    throw new VoteRateLimitError();
+  }
 }
+
+const streamReadResultSchema = z.object({
+  done: z.boolean(),
+  value: z.instanceof(Uint8Array).optional(),
+});
+
+const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
+  z.union([
+    z.null(),
+    z.boolean(),
+    z.number(),
+    z.literal(Infinity),
+    z.literal(-Infinity),
+    z.string(),
+    z.array(jsonValueSchema),
+    z.record(z.string(), jsonValueSchema),
+  ]),
+);
 
 async function readJson(request: Request): Promise<JsonValue> {
   const contentType = request.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
@@ -125,15 +144,29 @@ async function readJson(request: Request): Promise<JsonValue> {
     throw new VoteValidationError("request body must contain JSON");
   }
 
-  const reader = request.body.getReader();
+  const reader = new Response(request.body).body?.getReader();
+
+  if (!reader) {
+    throw new VoteValidationError("request body must contain JSON");
+  }
+
   const decoder = new TextDecoder();
   let bytesRead = 0;
   let body = "";
 
   while (true) {
-    const { done, value } = await reader.read();
+    const result = streamReadResultSchema.parse(await reader.read());
 
-    if (done) break;
+    if (result.done) {
+      break;
+    }
+
+    const value = result.value;
+
+    if (!value) {
+      throw new VoteValidationError("request body must contain valid JSON");
+    }
+
     bytesRead += value.byteLength;
 
     if (bytesRead > MAX_BODY_BYTES) {
@@ -147,7 +180,7 @@ async function readJson(request: Request): Promise<JsonValue> {
   body += decoder.decode();
 
   try {
-    return JSON.parse(body);
+    return jsonValueSchema.parse(JSON.parse(body));
   } catch {
     throw new VoteValidationError("request body must contain valid JSON");
   }
@@ -171,7 +204,7 @@ function errorResponse(error: Error): Response {
   }
 
   const message = error instanceof Error ? error.message : String(error);
-  console.error(JSON.stringify({ message: "Votes API request failed", error: message }));
+  globalThis.console.error(JSON.stringify({ message: "Votes API request failed", error: message }));
 
   if (/KV PUT failed: 429/.test(message)) {
     return json(

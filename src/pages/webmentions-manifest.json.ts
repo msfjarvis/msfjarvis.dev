@@ -30,7 +30,7 @@ export async function GET(_context: APIContext) {
       });
 
       if (entry === null && workersCi) {
-        console.warn(
+        globalThis.console.warn(
           `Skipping ${collection}/${item.id} in webmentions manifest due to missing or invalid lastmod`,
         );
 

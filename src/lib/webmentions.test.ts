@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("buildManifestEntry throws when lastmod is missing outside WORKERS_CI", () => {
+void test("buildManifestEntry throws when lastmod is missing outside WORKERS_CI", () => {
   assert.throws(
     () =>
       buildManifestEntry({
@@ -24,7 +24,7 @@ test("buildManifestEntry throws when lastmod is missing outside WORKERS_CI", () 
   );
 });
 
-test("buildManifest sorts entries and emits schemaVersion 2", () => {
+void test("buildManifest sorts entries and emits schemaVersion 2", () => {
   const manifest = buildManifest({
     siteUrl: "https://example.com",
     generatedAt: new Date("2026-05-15T00:00:00.000Z"),
@@ -47,7 +47,7 @@ test("buildManifest sorts entries and emits schemaVersion 2", () => {
   );
 });
 
-test("isWebmentionsManifest validates the external manifest shape", () => {
+void test("isWebmentionsManifest validates the external manifest shape", () => {
   const manifest = {
     schemaVersion: 2,
     siteOrigin: "https://example.com",
@@ -64,7 +64,7 @@ test("isWebmentionsManifest validates the external manifest shape", () => {
   assert.equal(isWebmentionsManifest(null), false);
 });
 
-test("diffManifests classifies publish update and delete", () => {
+void test("diffManifests classifies publish update and delete", () => {
   const previous = {
     schemaVersion: 2 as const,
     siteOrigin: "https://example.com",
@@ -112,7 +112,7 @@ test("diffManifests classifies publish update and delete", () => {
   ]);
 });
 
-test("formatSendSummary renders success and failure rows", () => {
+void test("formatSendSummary renders success and failure rows", () => {
   const output = formatSendSummary([
     {
       pageUrl: "https://example.com/posts/new/",
@@ -135,8 +135,8 @@ test("formatSendSummary renders success and failure rows", () => {
   assert.match(output, /Internal Server Error/);
 });
 
-test("sendEvents attempts all sends and records failures", async () => {
-  const calls: Array<{ pageUrl: string; reason: string }> = [];
+void test("sendEvents attempts all sends and records failures", async () => {
+  const calls: Array<string> = [];
 
   const results = await sendEvents({
     events: [
@@ -146,10 +146,10 @@ test("sendEvents attempts all sends and records failures", async () => {
     workerOrigin: "https://worker.example.com",
     authToken: "secret",
     fetchImpl: async (_url, init) => {
-      const body = JSON.parse(String(init?.body));
+      const body = String(init?.body);
       calls.push(body);
 
-      if (body.pageUrl.endsWith("/b/")) {
+      if (body.includes("/b/")) {
         return new Response("boom", {
           status: 500,
           statusText: "Internal Server Error",
@@ -165,7 +165,7 @@ test("sendEvents attempts all sends and records failures", async () => {
   assert.equal(results[1]?.ok, false);
 });
 
-test("buildManifestEntry returns null for invalid lastmod in WORKERS_CI", () => {
+void test("buildManifestEntry returns null for invalid lastmod in WORKERS_CI", () => {
   assert.equal(
     buildManifestEntry({
       collection: "notes",
@@ -178,7 +178,7 @@ test("buildManifestEntry returns null for invalid lastmod in WORKERS_CI", () => 
   );
 });
 
-test("assorted posts use timezone-explicit lastmod values", async () => {
+void test("assorted posts use timezone-explicit lastmod values", async () => {
   const files = [
     "src/content/posts/assorted-git-things/index.mdx",
     "src/content/posts/assorted-nixos-things/index.mdx",

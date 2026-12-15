@@ -12,20 +12,43 @@
  *   - Hugo shortcodes             → MDX components / plain HTML
  */
 
-import { readFileSync, writeFileSync, copyFileSync, existsSync } from "fs";
-import { readdirSync, statSync } from "fs";
-import { join, extname, basename, dirname } from "path";
-import { fileURLToPath } from "url";
+import { readFileSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
+import { join, extname, basename } from "node:path";
 import toml from "@iarna/toml";
-import * as yaml from "js-yaml";
+import yaml from "js-yaml";
 import fse from "fs-extra";
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 const PROJECT_ROOT = join(__dirname, "..");
+
+function log(...values) {
+  process.stdout.write(`${values.join(" ")}\n`);
+}
+
+function warn(...values) {
+  process.stderr.write(`${values.join(" ")}\n`);
+}
+
+function reportError(...values) {
+  process.stderr.write(`${values.join(" ")}\n`);
+}
+
+function isDate(value) {
+  return (
+    value !== null &&
+    value !== undefined &&
+    Object.getPrototypeOf(value) === Date.prototype
+  );
+}
+
+function escapeAttribute(value) {
+  return value.replaceAll('"', "&quot;");
+}
 
 /** Directory name pattern for weeknotes in the Hugo posts folder. */
 const WEEKNOTE_DIR_RE = /^weeknotes-week-(\d+)-(\d{4})$/;
@@ -81,28 +104,28 @@ function buildFrontmatter(data, schemaType) {
   const out = {};
 
   // title — required
-  if (data.title) out.title = String(data.title);
+  if (data.title) {out.title = String(data.title);}
 
   // date — required; TOML gives us a Date object
   if (data.date) {
     out.date =
-      data.date instanceof Date ? data.date.toISOString() : String(data.date);
+      isDate(data.date) ? data.date.toISOString() : String(data.date);
   }
 
   // lastmod — optional; skip if identical to date
   if (data.lastmod) {
     const lm =
-      data.lastmod instanceof Date
+      isDate(data.lastmod)
         ? data.lastmod.toISOString()
         : String(data.lastmod);
 
-    if (lm !== out.date) out.lastmod = lm;
+    if (lm !== out.date) {out.lastmod = lm;}
   }
 
   // summary — from Hugo's summary or description field
   const summary = data.summary || data.description;
 
-  if (summary) out.summary = String(summary);
+  if (summary) {out.summary = String(summary);}
 
   // tags — skip empty arrays
   if (Array.isArray(data.tags) && data.tags.length > 0) {
@@ -125,10 +148,10 @@ function buildFrontmatter(data, schemaType) {
 
   // draft / deleted — only write when true to keep frontmatter clean
   if (schemaType !== "note") {
-    if (data.draft === true) out.draft = true;
+    if (data.draft === true) {out.draft = true;}
   }
 
-  if (data.deleted === true) out.deleted = true;
+  if (data.deleted === true) {out.deleted = true;}
 
   return `---\n${yaml.dump(out, { lineWidth: -1 }).trimEnd()}\n---`;
 }
@@ -149,9 +172,9 @@ function parseShortcodeAttrs(attrStr) {
 
   while ((m = re.exec(attrStr)) !== null) {
     const value = (m[2] ?? m[3])
-      .replace(/\\"/g, '"')
-      .replace(/\\'/g, "'")
-      .replace(/\\\\/g, "\\");
+      .replaceAll(String.raw`\"`, '"')
+      .replaceAll(String.raw`\'`, "'")
+      .replaceAll(String.raw`\\`, "\\");
 
     attrs[m[1]] = value;
   }
@@ -173,26 +196,26 @@ function transformContent(body, slug, collection) {
   // ---- details shortcode → native HTML <details> ----
   // Opening: {{< details summary="text" >}} or {{<details summary="text">}}
   // Closing:  {{< /details >}} or {{</details>}} (Hugo accepts both forms)
-  body = body.replace(
+  body = body.replaceAll(
     /\{\{<\s*details\s+summary="([^"]+)"\s*>\}\}/g,
     (_, summary) => {
       return `<details>\n<summary>${summary}</summary>`;
     },
   );
-  body = body.replace(/\{\{<\s*\/details\s*>\}\}/g, "</details>");
+  body = body.replaceAll(/\{\{<\s*\/details\s*>\}\}/g, "</details>");
 
   // ---- gfycat: defunct service, remove ----
-  body = body.replace(/\{\{<\s*gfycat\s+\S+\s*>\}\}/g, "");
+  body = body.replaceAll(/\{\{<\s*gfycat\s+\S+\s*>\}\}/g, "");
 
   // ---- horizontal_line → <hr /> ----
-  body = body.replace(/\{\{<\s*horizontal_line\s*>\}\}/g, "<hr />");
+  body = body.replaceAll(/\{\{<\s*horizontal_line\s*>\}\}/g, "<hr />");
 
   // ---- sub "text" → <sub>text</sub> ----
   // {{< sub "..." >}} or {{<sub "..." >}}
-  body = body.replace(/\{\{<\s*sub\s+"([^"]+)"\s*>\}\}/g, "<sub>$1</sub>");
+  body = body.replaceAll(/\{\{<\s*sub\s+"([^"]+)"\s*>\}\}/g, "<sub>$1</sub>");
 
   // ---- asciinema ID → <Asciinema id="ID" /> ----
-  body = body.replace(/\{\{<\s*asciinema\s+(\S+)\s*>\}\}/g, (_, id) => {
+  body = body.replaceAll(/\{\{<\s*asciinema\s+(\S+)\s*>\}\}/g, (_, id) => {
     usedComponents.add("Asciinema");
 
     return `<Asciinema id="${id}" />`;
@@ -203,7 +226,7 @@ function transformContent(body, slug, collection) {
   //   {{< figure src="..." title="..." >}}
   //   {{<figure src="..." >}}          (no space after {{<)
   //   {{< figure src="..." loading="lazy" >}}  (extra attrs to ignore)
-  body = body.replace(/\{\{<\s*figure\s+([^>]+?)\s*>\}\}/g, (_, attrStr) => {
+  body = body.replaceAll(/\{\{<\s*figure\s+([^>]+?)\s*>\}\}/g, (_, attrStr) => {
     const attrs = parseShortcodeAttrs(attrStr);
     const src = attrs.src || "";
     const alt = attrs.alt || "";
@@ -216,13 +239,12 @@ function transformContent(body, slug, collection) {
 
     // Escape double quotes in attribute values for JSX — without this,
     // alt text containing `"quoted words"` breaks the MDX parser.
-    const esc = (s) => s.replace(/"/g, "&quot;");
 
-    const parts = [`src="${esc(publicSrc)}"`];
+    const parts = [`src="${escapeAttribute(publicSrc)}"`];
 
-    if (alt) parts.push(`alt="${esc(alt)}"`);
+    if (alt) {parts.push(`alt="${escapeAttribute(alt)}"`);}
 
-    if (title) parts.push(`title="${esc(title)}"`);
+    if (title) {parts.push(`title="${escapeAttribute(title)}"`);}
 
     usedComponents.add("Figure");
 
@@ -237,7 +259,7 @@ function transformContent(body, slug, collection) {
   const imageExtRe = /\.(?:webp|jpe?g|png|gif|svg|avif)$/i;
 
   // Inline images: ![alt](relative.ext) or ![alt](relative.ext "title")
-  body = body.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
+  body = body.replaceAll(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
     const [rawSrc, ...titleParts] = target.split(/\s+(?=")/);
     const title = titleParts.join(" ");
 
@@ -249,14 +271,15 @@ function transformContent(body, slug, collection) {
       return match; // already absolute or anchor
     }
 
-    if (!imageExtRe.test(rawSrc)) return match; // not an image
+    if (!imageExtRe.test(rawSrc)) {return match;} // not an image
+
     const absSrc = `/${collection}/${slug}/${rawSrc}`;
 
     return title ? `![${alt}](${absSrc} ${title})` : `![${alt}](${absSrc})`;
   });
 
   // Reference-style image definitions: [ref]: relative.ext
-  body = body.replace(
+  body = body.replaceAll(
     /^(\[[^\]]+\]):\s*([^\s]+)(.*)/gm,
     (match, ref, target, rest) => {
       if (
@@ -267,7 +290,7 @@ function transformContent(body, slug, collection) {
         return match;
       }
 
-      if (!imageExtRe.test(target)) return match;
+      if (!imageExtRe.test(target)) {return match;}
 
       return `${ref}: /${collection}/${slug}/${target}${rest}`;
     },
@@ -284,15 +307,15 @@ function transformContent(body, slug, collection) {
  */
 function escapeMdxProse(body) {
   // Convert HTML comments to JSX comments — <!-- --> is invalid in MDX
-  body = body.replace(
+  body = body.replaceAll(
     /<!--([/\s\S]*?)-->/g,
     (_, content) => `{/*${content}*/}`,
   );
   // Replace bare <> with HTML entities
-  body = body.replace(/<>/g, "&lt;&gt;");
+  body = body.replaceAll('<>', "&lt;&gt;");
   // Replace < that isn't the start of a real tag (letter, /, !, ?) with &lt;
   // This catches things like "x < y", "n < 5", etc.
-  body = body.replace(/<(?![a-zA-Z/!?])/g, "&lt;");
+  body = body.replaceAll(/<(?![a-zA-Z/!?])/g, "&lt;");
 
   return body;
 }
@@ -302,7 +325,7 @@ function escapeMdxProse(body) {
  */
 function buildImports(usedComponents) {
   return [...usedComponents]
-    .sort()
+    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
     .map((name) => MDX_IMPORTS[name])
     .filter(Boolean)
     .join("\n");
@@ -331,7 +354,7 @@ function migratePageBundle(
   const indexPath = join(srcDir, "index.md");
 
   if (!existsSync(indexPath)) {
-    console.warn(`  ⚠ No index.md in ${srcDir} — skipping`);
+    warn(`  ⚠ No index.md in ${srcDir} — skipping`);
 
     return;
   }
@@ -341,8 +364,8 @@ function migratePageBundle(
 
   try {
     ({ data, body } = parseHugoFile(raw));
-  } catch (err) {
-    console.warn(`  ⚠ ${srcDir}: ${err.message} — skipping`);
+  } catch (error) {
+    warn(`  ⚠ ${srcDir}: ${error.message} — skipping`);
 
     return;
   }
@@ -376,7 +399,7 @@ function migratePageBundle(
 
   const destFile = join(astroDestDir, outputSlug + ext);
   writeFileSync(destFile, output, "utf8");
-  console.log(`  ✓ ${collection}/${outputSlug}${ext}`);
+  log(`  ✓ ${collection}/${outputSlug}${ext}`);
 
   // Copy image assets to public/<collection>/<outputSlug>/
   const entries = readdirSync(srcDir);
@@ -397,7 +420,7 @@ function migratePageBundle(
       copyFileSync(join(srcDir, img), join(publicSlugDir, img));
     }
 
-    console.log(
+    log(
       `    + ${images.length} image(s) → public/${collection}/${outputSlug}/`,
     );
   }
@@ -412,8 +435,8 @@ function migrateNote(srcFile, slug, astroDestDir) {
 
   try {
     ({ data, body } = parseHugoFile(raw));
-  } catch (err) {
-    console.warn(`  ⚠ ${srcFile}: ${err.message} — skipping`);
+  } catch (error) {
+    warn(`  ⚠ ${srcFile}: ${error.message} — skipping`);
 
     return;
   }
@@ -423,7 +446,7 @@ function migrateNote(srcFile, slug, astroDestDir) {
 
   const destFile = join(astroDestDir, slug + ".md");
   writeFileSync(destFile, output, "utf8");
-  console.log(`  ✓ notes/${slug}.md`);
+  log(`  ✓ notes/${slug}.md`);
 }
 
 // ---------------------------------------------------------------------------
@@ -434,7 +457,7 @@ async function main() {
   const hugoRoot = process.argv[2];
 
   if (!hugoRoot) {
-    console.error("Usage: node scripts/migrate-hugo.mjs <path-to-hugo-root>");
+    reportError("Usage: node scripts/migrate-hugo.mjs <path-to-hugo-root>");
     process.exit(1);
   }
 
@@ -463,7 +486,7 @@ async function main() {
   //    Weeknotes are identified by slug pattern: weeknotes-week-N-YYYY
   //    They must be processed to the weeknotes collection with slug week-N-YYYY.
   // -------------------------------------------------------------------------
-  console.log(
+  log(
     "\n── Posts & Weeknotes ──────────────────────────────────────────",
   );
 
@@ -504,7 +527,7 @@ async function main() {
   // -------------------------------------------------------------------------
   // 2. Notes (flat .md files in content/notes/, skip _index.md)
   // -------------------------------------------------------------------------
-  console.log(
+  log(
     "\n── Notes ──────────────────────────────────────────────────────",
   );
 
@@ -531,7 +554,7 @@ async function main() {
   // -------------------------------------------------------------------------
   // Summary
   // -------------------------------------------------------------------------
-  console.log(`
+  log(`
 ── Done ───────────────────────────────────────────────────────
   Posts:      ${postCount}
   Weeknotes:  ${weeknoteCount}
@@ -540,8 +563,12 @@ async function main() {
 `);
 }
 
-main().catch((err) => {
-  console.error("\n✗ Migration failed:", err.message);
-  console.error(err.stack);
+main().catch((/** @type {unknown} */ error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const stack = error instanceof Error ? error.stack : undefined;
+  reportError("\n✗ Migration failed:", message);
+
+  if (stack) {reportError(stack);}
+
   process.exit(1);
 });

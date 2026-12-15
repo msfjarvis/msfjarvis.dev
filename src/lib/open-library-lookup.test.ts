@@ -8,28 +8,55 @@ import test from "node:test";
 
 type OpenLibraryRecord = {
   title?: string;
-  covers?: number[];
+  covers?: Array<number>;
   authors?: Array<{ author: { key: string } }>;
   name?: string;
   works?: Array<{ key: string }>;
   publish_date?: string;
   first_publish_year?: number;
-  series?: string[];
+  series?: Array<string>;
 };
 
-function mockFetch(records: Record<string, OpenLibraryRecord>, calls: string[] = []) {
+async function fetchWithAuthorDeadline(input: RequestInfo | URL, init?: RequestInit) {
+  const url = String(input);
+
+  const body = url.endsWith("/works/OL2W.json")
+    ? { title: "Slow", authors: [{ author: { key: "/authors/OL1A" } }] }
+    : { name: "Author" };
+
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, 20);
+    init?.signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
+
+  return new Response(JSON.stringify(body));
+}
+
+const slowFetch = (_input: RequestInfo | URL, init?: RequestInit) =>
+  new Promise<Response>((_, reject) => {
+    init?.signal?.addEventListener("abort", () =>
+      reject(new DOMException("Aborted", "AbortError")),
+    );
+  });
+
+function mockFetch(records: Record<string, OpenLibraryRecord>, calls: Array<string> = []) {
   return async (input: RequestInfo | URL) => {
     const url = String(input);
     calls.push(url);
     const body = records[url];
 
-    if (!body) return new Response("missing", { status: 404 });
+    if (!body) {
+      return new Response("missing", { status: 404 });
+    }
 
     return new Response(JSON.stringify(body), { status: 200 });
   };
 }
 
-test("parses exact work and edition identities", () => {
+void test("parses exact work and edition identities", () => {
   assert.deepEqual(
     parseOpenLibraryUrl("https://openlibrary.org/works/ol123w/an/ordinary/title?view=1#details"),
     { kind: "work", key: "OL123W" },
@@ -44,9 +71,9 @@ test("parses exact work and edition identities", () => {
   assert.equal(parseOpenLibraryUrl("https://openlibrary.org/search?q=OL123W"), undefined);
 });
 
-test("looks up a work with bounded authors and normalizes metadata", async () => {
+void test("looks up a work with bounded authors and normalizes metadata", async () => {
   clearOpenLibraryCache();
-  const calls: string[] = [];
+  const calls: Array<string> = [];
 
   const fetch = mockFetch(
     {
@@ -74,7 +101,7 @@ test("looks up a work with bounded authors and normalizes metadata", async () =>
   assert.equal(calls.length, 3);
 });
 
-test("resolves editions and falls back to work cover/year", async () => {
+void test("resolves editions and falls back to work cover/year", async () => {
   clearOpenLibraryCache();
 
   const fetch = mockFetch({
@@ -98,45 +125,29 @@ test("resolves editions and falls back to work cover/year", async () => {
   assert.equal(result.bookSeries, "Saga");
 });
 
-test("uses one deadline for sequential author requests", async () => {
+void test("uses one deadline for sequential author requests", async () => {
   clearOpenLibraryCache();
-
-  const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input);
-
-    const body = url.endsWith("/works/OL2W.json")
-      ? { title: "Slow", authors: [{ author: { key: "/authors/OL1A" } }] }
-      : { name: "Author" };
-
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(resolve, 20);
-      init?.signal?.addEventListener("abort", () => {
-        clearTimeout(timer);
-        reject(new DOMException("Aborted", "AbortError"));
-      });
-    });
-
-    return new Response(JSON.stringify(body));
-  };
 
   await assert.rejects(
     () =>
       lookupOpenLibraryBook("https://openlibrary.org/works/OL2W", {
-        fetch,
+        fetch: fetchWithAuthorDeadline,
         timeoutMs: 5,
       }),
     /timed out/,
   );
 });
 
-test("custom fetches are not cached and failures can be retried", async () => {
+void test("custom fetches are not cached and failures can be retried", async () => {
   clearOpenLibraryCache();
   let calls = 0;
 
   const fetch = async () => {
     calls++;
 
-    if (calls === 1) return new Response("nope", { status: 500 });
+    if (calls === 1) {
+      return new Response("nope", { status: 500 });
+    }
 
     return new Response(JSON.stringify({ title: "Retry" }));
   };
@@ -148,24 +159,17 @@ test("custom fetches are not cached and failures can be retried", async () => {
   assert.equal(result.bookTitle, "Retry");
 });
 
-test("reports HTTP and timeout failures and permits retry", async () => {
+void test("reports HTTP and timeout failures and permits retry", async () => {
   clearOpenLibraryCache();
   await assert.rejects(
     () => lookupOpenLibraryBook("https://openlibrary.org/works/nope"),
     /exact HTTPS/,
   );
 
-  const slow = async (_input: RequestInfo | URL, init?: RequestInit) =>
-    new Promise<Response>((_, reject) => {
-      init?.signal?.addEventListener("abort", () =>
-        reject(new DOMException("Aborted", "AbortError")),
-      );
-    });
-
   await assert.rejects(
     () =>
       lookupOpenLibraryBook("https://openlibrary.org/works/OL1W", {
-        fetch: slow,
+        fetch: slowFetch,
         timeoutMs: 1,
       }),
     /timed out/,

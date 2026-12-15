@@ -16,18 +16,18 @@ const fetched = {
   bookPublishedYear: 2020,
 };
 
-test("every imported field is declared in the CMS metadata fields", () => {
+void test("every imported field is declared in the CMS metadata fields", () => {
   assert.deepEqual(openLibraryBookMetadataFieldNames, [
     "bookTitle",
     ...openLibraryBookMetadataFields.map((field) => field.name),
   ]);
 });
 
-test("imported metadata is optional before the pre-save merge", () => {
+void test("imported metadata is optional before the pre-save merge", () => {
   assert.ok(openLibraryBookMetadataFields.every((field) => field.required === false));
 });
 
-test("optional metadata patterns accept empty fields before pre-save", () => {
+void test("optional metadata patterns accept empty fields before pre-save", () => {
   for (const fieldName of ["bookCover"]) {
     const field = openLibraryBookMetadataFields.find((candidate) => candidate.name === fieldName);
 
@@ -39,7 +39,7 @@ test("optional metadata patterns accept empty fields before pre-save", () => {
   }
 });
 
-test("a lookup replaces persisted metadata and removes its draft value", () => {
+void test("a lookup replaces persisted metadata and removes its draft value", () => {
   assert.deepEqual(
     applyImportedBook(
       {
@@ -55,7 +55,7 @@ test("a lookup replaces persisted metadata and removes its draft value", () => {
   );
 });
 
-test("only complete Open Library lookups are imported", () => {
+void test("only complete Open Library lookups are imported", () => {
   assert.equal(isImportedBook(fetched), true);
   assert.equal(isImportedBook({ bookTitle: "Incomplete" }), false);
   assert.equal(isImportedBook(null), false);

@@ -11,7 +11,7 @@ function render(markdown: string) {
   return load(renderLightDark(html));
 }
 
-test("combines two images into one theme-aware figure and lightbox item", () => {
+void test("combines two images into one theme-aware figure and lightbox item", () => {
   const $ = render(
     [
       '![A dashboard](https://example.com/light.webp "[small] Traffic over time")',
@@ -34,7 +34,7 @@ test("combines two images into one theme-aware figure and lightbox item", () => 
   assert.equal(lightbox.find("picture source").attr("media"), "(prefers-color-scheme: dark)");
 });
 
-test("keeps each variant's own dimensions for browsers to reserve the right aspect ratio", () => {
+void test("keeps each variant's own dimensions for browsers to reserve the right aspect ratio", () => {
   const { html } = markdownToHtml("![Light](light.webp)\n\n![Dark](dark.webp)", {
     hastPlugins: [markdownImages],
   });
@@ -52,7 +52,7 @@ test("keeps each variant's own dimensions for browsers to reserve the right aspe
   assert.equal($("picture source").attr("height"), "700");
 });
 
-test("requires exactly two standalone images", () => {
+void test("requires exactly two standalone images", () => {
   const light = "![Light](light.webp)";
   const dark = "![Dark](dark.webp)";
   const extra = "![Extra](extra.webp)";

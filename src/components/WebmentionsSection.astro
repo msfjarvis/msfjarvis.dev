@@ -16,15 +16,24 @@ import { SITE_URL } from "../consts";
     import { z } from "astro/zod";
     import { sanitizeWebmentionContent } from "../lib/webmention-content";
 
+    const escapeHtml = (value: string) =>
+      value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
     (async function loadWebmentions() {
       const aside = document.querySelector(".webmentions");
       const heading = aside?.querySelector("h3");
       const container = document.getElementById("webmentions-container");
 
-      if (!aside || !heading || !container) return;
+      if (!aside || !heading || !container) {return;}
+
       const siteUrl = aside.getAttribute("data-site-url");
 
-      if (!siteUrl) return;
+      if (!siteUrl) {return;}
 
       const httpUrl = z.url().refine((value) => {
 
@@ -57,14 +66,6 @@ import { SITE_URL } from "../consts";
 
       type Mention = z.infer<typeof mentionSchema>;
 
-      const escapeHtml = (value: string) =>
-        value
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;")
-          .replaceAll("'", "&#39;");
-
       const getAuthor = (mention: Mention) => {
         const author = mention.author || {};
 
@@ -75,8 +76,8 @@ import { SITE_URL } from "../consts";
         };
       };
 
-      const renderSummaryRow = (label: string, mentions: Mention[]) => {
-        if (mentions.length === 0) return "";
+      const renderSummaryRow = (label: string, mentions: Array<Mention>) => {
+        if (mentions.length === 0) {return "";}
 
         const avatars = mentions
           .map((mention) => {
@@ -186,9 +187,9 @@ import { SITE_URL } from "../consts";
           .join("");
 
         container.innerHTML = `${summaryHtml}${detailedHtml}`;
-      } catch (err) {
-        console.error("Webmention error:", err);
+      } catch (error) {
         container.innerHTML = "<p>Could not load webmentions.</p>";
+        globalThis.reportError?.(error);
       }
     })();
   </script>

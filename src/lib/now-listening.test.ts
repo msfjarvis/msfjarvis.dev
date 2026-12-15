@@ -13,7 +13,7 @@ const player = {
   },
 };
 
-test("selects only a playing source and returns minimal track metadata", () => {
+void test("selects only a playing source and returns minimal track metadata", () => {
   deepStrictEqual(
     nowListeningFromComponents([
       { mode: "client", players: { a: player } },
@@ -23,7 +23,7 @@ test("selects only a playing source and returns minimal track metadata", () => {
   );
 });
 
-test("ignores paused, stale, orphaned and incomplete players", () => {
+void test("ignores paused, stale, orphaned and incomplete players", () => {
   for (const status of [
     { ...player.status, calculated: "paused" },
     { ...player.status, stale: true },
@@ -42,7 +42,7 @@ test("ignores paused, stale, orphaned and incomplete players", () => {
   );
 });
 
-test("accepts a missing album and rejects a malformed upstream response", () => {
+void test("accepts a missing album and rejects a malformed upstream response", () => {
   deepStrictEqual(
     nowListeningFromComponents([
       {

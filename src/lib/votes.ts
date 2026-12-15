@@ -11,7 +11,7 @@ export type JsonValue =
   | boolean
   | number
   | string
-  | JsonValue[]
+  | Array<JsonValue>
   | { [key: string]: JsonValue };
 
 export type JsonObject = { [key: string]: JsonValue };
@@ -25,12 +25,12 @@ export type VoteTarget =
 export type VoteSubmission =
   | { type: "upvote"; postId: string; choices: [] }
   | { type: "single"; postId: string; pollId: string; choices: [string] }
-  | { type: "multiple"; postId: string; pollId: string; choices: string[] };
+  | { type: "multiple"; postId: string; pollId: string; choices: Array<string> };
 
 export type BallotMetadata = {
   version: 1;
   type: VoteSubmission["type"];
-  choices: string[];
+  choices: Array<string>;
 };
 
 export type VoteSummary =
@@ -47,7 +47,7 @@ export type VoteSummary =
       mode: PollMode;
       total: number;
       results: Array<{ choice: string; votes: number }>;
-      selection: string[];
+      selection: Array<string>;
     };
 
 export interface VoteStore {
@@ -84,7 +84,7 @@ export function createKvVoteStore(namespace: KVNamespace): VoteStore {
       const result = await namespace.list<JsonValue>({
         prefix,
         cursor,
-        limit: 1_000,
+        limit: 1000,
       });
 
       return {
@@ -153,7 +153,9 @@ export function parseVoteTarget(input: JsonValue): VoteTarget {
   const type = body.type;
   const postId = requireId(body.postId, "postId");
 
-  if (type === "upvote") return { type, postId };
+  if (type === "upvote") {
+    return { type, postId };
+  }
 
   if (type === "poll") {
     return {
@@ -173,7 +175,9 @@ export function voteTargetFromQuery(searchParams: URLSearchParams): VoteTarget {
   const mode = searchParams.get("mode");
 
   if (pollId === null) {
-    if (mode !== null) throw new VoteValidationError("mode requires pollId");
+    if (mode !== null) {
+      throw new VoteValidationError("mode requires pollId");
+    }
 
     return { type: "upvote", postId };
   }
@@ -235,7 +239,7 @@ export async function getVoteSummary(
   const counts = new Map<string, number>();
   let total = 0;
   let viewerVoted = false;
-  let selection: string[] = [];
+  let selection: Array<string> = [];
   let cursor: string | undefined;
 
   do {
@@ -244,7 +248,9 @@ export async function getVoteSummary(
     for (const entry of page.entries) {
       const metadata = entry.metadata;
 
-      if (!isBallotForTarget(metadata, target)) continue;
+      if (!isBallotForTarget(metadata, target)) {
+        continue;
+      }
 
       total += 1;
 
@@ -289,7 +295,10 @@ export function applyVoteToSummary(summary: VoteSummary, submission: VoteSubmiss
   assertSummaryTarget(summary, target);
 
   if (summary.type === "upvote" && submission.type === "upvote") {
-    if (summary.voted) return summary;
+    if (summary.voted) {
+      return summary;
+    }
+
     assertBallotCapacity(summary.total);
 
     return { ...summary, total: summary.total + 1, voted: true };
@@ -299,14 +308,20 @@ export function applyVoteToSummary(summary: VoteSummary, submission: VoteSubmiss
     throw new VoteValidationError("vote does not match its summary target");
   }
 
-  if (summary.selection.length === 0) assertBallotCapacity(summary.total);
+  if (summary.selection.length === 0) {
+    assertBallotCapacity(summary.total);
+  }
+
   const counts = new Map(summary.results.map(({ choice, votes }) => [choice, votes]));
 
   for (const choice of summary.selection) {
     const votes = (counts.get(choice) ?? 0) - 1;
 
-    if (votes <= 0) counts.delete(choice);
-    else counts.set(choice, votes);
+    if (votes <= 0) {
+      counts.delete(choice);
+    } else {
+      counts.set(choice, votes);
+    }
   }
 
   for (const choice of submission.choices) {
@@ -332,15 +347,20 @@ export function applyRetractionToSummary(summary: VoteSummary): VoteSummary {
       : summary;
   }
 
-  if (summary.selection.length === 0) return summary;
+  if (summary.selection.length === 0) {
+    return summary;
+  }
 
   const counts = new Map(summary.results.map(({ choice, votes }) => [choice, votes]));
 
   for (const choice of summary.selection) {
     const votes = (counts.get(choice) ?? 0) - 1;
 
-    if (votes <= 0) counts.delete(choice);
-    else counts.set(choice, votes);
+    if (votes <= 0) {
+      counts.delete(choice);
+    } else {
+      counts.set(choice, votes);
+    }
   }
 
   return {
@@ -378,21 +398,32 @@ function isBallotForTarget(
   metadata: BallotMetadata | null,
   target: VoteTarget,
 ): metadata is BallotMetadata {
-  if (metadata === null) return false;
+  if (metadata === null) {
+    return false;
+  }
 
   return target.type === "upvote" ? metadata.type === "upvote" : metadata.type === target.mode;
 }
 
 function parseBallotMetadata(value: JsonValue | undefined): BallotMetadata | null {
-  if (!isJsonObject(value)) return null;
+  if (!isJsonObject(value)) {
+    return null;
+  }
+
   const metadata = value;
   const rawChoices = metadata.choices;
 
-  if (metadata.version !== 1 || !Array.isArray(rawChoices)) return null;
-  const choices: string[] = [];
+  if (metadata.version !== 1 || !Array.isArray(rawChoices)) {
+    return null;
+  }
+
+  const choices: Array<string> = [];
 
   for (const choice of rawChoices) {
-    if (!isString(choice) || !CHOICE_ID_PATTERN.test(choice)) return null;
+    if (!isString(choice) || !CHOICE_ID_PATTERN.test(choice)) {
+      return null;
+    }
+
     choices.push(choice);
   }
 
@@ -418,7 +449,7 @@ function parseBallotMetadata(value: JsonValue | undefined): BallotMetadata | nul
 }
 
 function isJsonObject(value: JsonValue | undefined): value is JsonObject {
-  return value instanceof Object && !Array.isArray(value);
+  return Object.prototype.toString.call(value) === "[object Object]";
 }
 
 function isString(value: JsonValue | undefined): value is string {
@@ -440,7 +471,9 @@ function assertSummaryTarget(summary: VoteSummary, target: VoteTarget): void {
     (summary.type === "upvote" ||
       (target.type === "poll" && summary.pollId === target.pollId && summary.mode === target.mode));
 
-  if (!matches) throw new VoteValidationError("vote does not match its summary target");
+  if (!matches) {
+    throw new VoteValidationError("vote does not match its summary target");
+  }
 }
 
 function assertBallotCapacity(total: number): void {

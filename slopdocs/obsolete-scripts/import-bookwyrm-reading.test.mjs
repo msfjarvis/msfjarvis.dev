@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import registerTest from "node:test";
 
 import {
   importReadingCatalog,
@@ -12,6 +12,10 @@ import {
   renderMdx,
   selectReadthrough,
 } from "./import-bookwyrm-reading.mjs";
+
+const test = (...args) => {
+  void registerTest(...args);
+};
 
 function readthrough({
   start_date = "2026-01-01T00:00:00Z",

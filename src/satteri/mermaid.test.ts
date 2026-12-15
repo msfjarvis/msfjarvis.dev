@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { markdownToHtml } from "satteri";
 
-test("renders Mermaid fences to responsive Pele SVG", () => {
+void test("renders Mermaid fences to responsive Pele SVG", () => {
   const { html } = markdownToHtml(
     [
       "```mermaid",
@@ -40,14 +40,14 @@ test("renders Mermaid fences to responsive Pele SVG", () => {
   );
 });
 
-test("loads Mermaid zoom in the post layout", async () => {
+void test("loads Mermaid zoom in the post layout", async () => {
   const { readFile } = await import("node:fs/promises");
   const layout = await readFile(new URL("../layouts/PostLayout.astro", import.meta.url), "utf8");
 
   assert.match(layout, /import ["']\.\.\/scripts\/mermaid-zoom\.ts["']/);
 });
 
-test("generates light and dark site tokens with the existing system-theme query", () => {
+void test("generates light and dark site tokens with the existing system-theme query", () => {
   const css = generateSitePaletteCss();
 
   for (const [token, value] of Object.entries(sitePalette.light)) {
@@ -63,7 +63,7 @@ test("generates light and dark site tokens with the existing system-theme query"
   assert.equal((css.match(/@media/g) ?? []).length, 1);
 });
 
-test("uses the site palette for browser and standalone Mermaid colors", () => {
+void test("uses the site palette for browser and standalone Mermaid colors", () => {
   assert.deepEqual(feedSitePalette, {
     bg: sitePalette.light.bg,
     fg: sitePalette.light.text,
@@ -85,7 +85,7 @@ test("uses the site palette for browser and standalone Mermaid colors", () => {
   );
 });
 
-test("resolves nested CSS variable fallbacks", () => {
+void test("resolves nested CSS variable fallbacks", () => {
   const svg = concretizeMermaidSvgForFeeds(
     '<svg><rect fill="var(--unknown, var(--pele-accent, red))"/></svg>',
   );
@@ -94,7 +94,7 @@ test("resolves nested CSS variable fallbacks", () => {
   assert.doesNotMatch(svg, /var\(/);
 });
 
-test("keeps Pele-specific fallbacks in Mermaid integration", async () => {
+void test("keeps Pele-specific fallbacks in Mermaid integration", async () => {
   const { readFile } = await import("node:fs/promises");
   const stylesheet = await readFile(new URL("../styles/global.css", import.meta.url), "utf8");
 
@@ -106,7 +106,7 @@ test("keeps Pele-specific fallbacks in Mermaid integration", async () => {
   assert.doesNotMatch(stylesheet, /--pele-fg-on-(?:light|dark)\s*:/);
 });
 
-test("leaves non-Mermaid code fences as code blocks", () => {
+void test("leaves non-Mermaid code fences as code blocks", () => {
   const { html } = markdownToHtml("```ts\nconst answer = 42;\n```", {
     mdastPlugins: [mermaidDiagrams],
   });

@@ -10,7 +10,7 @@ interface Props {
   postId: string;
   pollId: string;
   question: string;
-  options: PollOption[];
+  options: Array<PollOption>;
   mode?: PollMode;
 }
 
@@ -53,7 +53,7 @@ for (const option of options) {
   }
 
   if (optionIds.has(option.id))
-    throw new Error(`Poll option ID must be unique: ${option.id}`);
+    {throw new Error(`Poll option ID must be unique: ${option.id}`);}
 
   if (option.label.trim().length === 0) {
     throw new Error(`Poll option label must not be empty: ${option.id}`);
@@ -325,13 +325,23 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
 
 <script>
   import type { PollMode, VoteSummary } from "../lib/votes.ts";
-  import {
-    clearVote,
-    fetchVoteSummary,
-    submitVote,
-    VoteApiError,
-    type BrowserVoteTarget,
-  } from "../lib/votes-client.ts";
+  import { clearVote, fetchVoteSummary, submitVote, VoteApiError } from '../lib/votes-client.ts';
+import type { BrowserVoteTarget } from '../lib/votes-client.ts';
+
+  const isHtmlElement = (element: Element | null): element is HTMLElement =>
+    element?.namespaceURI === "http://www.w3.org/1999/xhtml";
+
+  const isForm = (element: Element | null): element is HTMLFormElement =>
+    isHtmlElement(element) && element.localName === "form";
+
+  const isInput = (element: Element | null): element is HTMLInputElement =>
+    isHtmlElement(element) && element.localName === "input";
+
+  const isFieldset = (element: Element | null): element is HTMLFieldSetElement =>
+    isHtmlElement(element) && element.localName === "fieldset";
+
+  const isButton = (element: Element | null): element is HTMLButtonElement =>
+    isHtmlElement(element) && element.localName === "button";
 
   let nextPollInstance = 0;
 
@@ -340,12 +350,13 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
     private busy = false;
 
     connectedCallback() {
-      if (this.dataset.initialized === "true") return;
+      if (this.dataset.initialized === "true") {return;}
+
       this.dataset.initialized = "true";
 
       const form = this.querySelector("[data-form]");
 
-      if (!(form instanceof HTMLFormElement)) return;
+      if (!isForm(form)) {return;}
 
       const inputName = `vote-poll-${nextPollInstance++}`;
       this.choiceInputs().forEach((input) => (input.name = inputName));
@@ -377,13 +388,13 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
       };
     }
 
-    private choiceInputs(): HTMLInputElement[] {
+    private choiceInputs(): Array<HTMLInputElement> {
       return Array.from(this.querySelectorAll("[data-choice]")).filter(
-        (input): input is HTMLInputElement => input instanceof HTMLInputElement,
+        (input): input is HTMLInputElement => isInput(input),
       );
     }
 
-    private selectedChoices(): string[] {
+    private selectedChoices(): Array<string> {
       return this.choiceInputs()
         .filter((input) => input.checked)
         .map((input) => input.value);
@@ -397,7 +408,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
         const summary = await fetchVoteSummary(this.target);
 
         if (summary.type !== "poll")
-          throw new VoteApiError("Invalid poll response");
+          {throw new VoteApiError("Invalid poll response");}
+
         this.summary = summary;
         this.renderSummary(true);
         this.setStatus("");
@@ -416,7 +428,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
     }
 
     private async submit() {
-      if (this.busy || this.summary === null) return;
+      if (this.busy || this.summary === null) {return;}
+
       const choices = this.selectedChoices();
 
       if (choices.length === 0) {
@@ -432,7 +445,7 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
       try {
         const target = this.target;
 
-        if (target.type !== "poll") return;
+        if (target.type !== "poll") {return;}
 
         const summary =
           target.mode === "single"
@@ -450,7 +463,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
               });
 
         if (summary.type !== "poll")
-          throw new VoteApiError("Invalid poll response");
+          {throw new VoteApiError("Invalid poll response");}
+
         const updated = this.summary.selection.length > 0;
         this.summary = summary;
         this.renderSummary(true);
@@ -475,7 +489,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
         this.summary === null ||
         this.summary.selection.length === 0
       )
-        return;
+        {return;}
+
       this.setBusy(true);
       this.setStatus("Clearing your vote…");
 
@@ -483,7 +498,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
         const summary = await clearVote(this.target);
 
         if (summary.type !== "poll")
-          throw new VoteApiError("Invalid poll response");
+          {throw new VoteApiError("Invalid poll response");}
+
         this.summary = summary;
         this.renderSummary(true);
         this.setStatus("Your vote was cleared.");
@@ -500,7 +516,7 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
     }
 
     private renderSummary(syncSelection: boolean) {
-      if (this.summary === null) return;
+      if (this.summary === null) {return;}
 
       if (syncSelection) {
         const selected = new Set(this.summary.selection);
@@ -514,11 +530,12 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
       );
 
       this.querySelectorAll("[data-result]").forEach((result) => {
-        if (!(result instanceof HTMLElement)) return;
+        if (!isHtmlElement(result)) {return;}
+
         const votes = counts.get(result.dataset.result ?? "") ?? 0;
         const count = result.querySelector("[data-result-count]");
 
-        if (count instanceof HTMLElement) {
+        if (isHtmlElement(count)) {
           count.textContent = `${votes} ${votes === 1 ? "vote" : "votes"}`;
         }
 
@@ -535,18 +552,20 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
 
       const total = this.querySelector("[data-total]");
 
-      if (total instanceof HTMLElement)
+      if (isHtmlElement(total)) {
         total.textContent = this.summary.total.toLocaleString();
+      }
+
       const ballotLabel = this.querySelector("[data-ballot-label]");
 
-      if (ballotLabel instanceof HTMLElement) {
+      if (isHtmlElement(ballotLabel)) {
         ballotLabel.textContent =
           this.summary.total === 1 ? "ballot" : "ballots";
       }
 
       const submit = this.querySelector("[data-submit]");
 
-      if (submit instanceof HTMLButtonElement) {
+      if (isButton(submit)) {
         submit.textContent =
           this.summary.selection.length > 0 ? "Update vote" : "Vote";
       }
@@ -559,34 +578,35 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
       this.setAttribute("aria-busy", String(busy));
       const fieldset = this.querySelector("fieldset");
 
-      if (fieldset instanceof HTMLFieldSetElement) {
+      if (isFieldset(fieldset)) {
         fieldset.disabled = busy || this.summary === null;
       }
 
       const retry = this.querySelector("[data-retry]");
 
-      if (retry instanceof HTMLButtonElement) retry.disabled = busy;
+      if (isButton(retry)) {retry.disabled = busy;}
+
       this.updateActions();
     }
 
     private setRetryVisible(visible: boolean) {
       const retry = this.querySelector("[data-retry]");
 
-      if (retry instanceof HTMLButtonElement) retry.hidden = !visible;
+      if (isButton(retry)) {retry.hidden = !visible;}
     }
 
     private updateActions() {
       const submit = this.querySelector("[data-submit]");
       const clear = this.querySelector("[data-clear]");
 
-      if (submit instanceof HTMLButtonElement) {
+      if (isButton(submit)) {
         submit.disabled =
           this.busy ||
           this.summary === null ||
           this.selectedChoices().length === 0;
       }
 
-      if (clear instanceof HTMLButtonElement) {
+      if (isButton(clear)) {
         clear.disabled =
           this.busy ||
           this.summary === null ||
@@ -597,7 +617,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
     private setStatus(message: string, isError = false) {
       const status = this.querySelector("[data-status]");
 
-      if (!(status instanceof HTMLElement)) return;
+      if (!isHtmlElement(status)) {return;}
+
       status.textContent = message;
       status.toggleAttribute("data-error", isError);
     }

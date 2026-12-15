@@ -7,6 +7,21 @@
 
   type PhotoSwipeUI = NonNullable<PhotoSwipeLightbox["pswp"]>["ui"];
 
+  const isHtmlElement = (
+    element: Element | null | undefined,
+  ): element is HTMLElement =>
+    element?.namespaceURI === "http://www.w3.org/1999/xhtml";
+
+  const isHtmlAnchor = (
+    element: Element | null,
+  ): element is HTMLAnchorElement =>
+    isHtmlElement(element) && element.localName === "a";
+
+  const isHtmlImage = (
+    element: Element | null,
+  ): element is HTMLImageElement =>
+    isHtmlElement(element) && element.localName === "img";
+
   const registerCaption = (ui: PhotoSwipeUI) => {
     ui?.registerElement({
       name: "caption",
@@ -17,7 +32,7 @@
           const slideElement = pswp.currSlide?.data.element;
 
           const caption =
-            slideElement instanceof HTMLElement
+            isHtmlElement(slideElement)
               ? slideElement.dataset.pswpCaption
               : undefined;
 
@@ -40,14 +55,13 @@
         title.className = "pswp__reel-title";
         const text = document.createElement("p");
         text.className = "pswp__reel-text";
-        element.appendChild(title);
-        element.appendChild(text);
+        element.append(title);
+        element.append(text);
 
         pswp.on("change", () => {
           const slideElement = pswp.currSlide?.data.element;
 
-          const data =
-            slideElement instanceof HTMLElement ? slideElement.dataset : null;
+          const data = isHtmlElement(slideElement) ? slideElement.dataset : null;
 
           title.textContent = data?.pswpTitle ?? "";
           text.textContent = data?.pswpCaption ?? "";
@@ -82,9 +96,9 @@
         next.setAttribute("aria-label", "Next frame");
         next.addEventListener("click", () => pswp.next());
 
-        element.appendChild(prev);
-        element.appendChild(count);
-        element.appendChild(next);
+        element.append(prev);
+        element.append(count);
+        element.append(next);
 
         pswp.on("change", () => {
           count.textContent = `${pswp.currIndex + 1} / ${total}`;
@@ -138,7 +152,7 @@
 
       if (!itemData.width) {
         const link = itemData.element;
-        const darkSrc = link instanceof HTMLAnchorElement ? link.dataset.pswpDarkSrc : undefined;
+        const darkSrc = isHtmlAnchor(link) ? link.dataset.pswpDarkSrc : undefined;
         const useDark = darkSrc && new URL(darkSrc, document.baseURI).href === itemData.src;
         const source = useDark ? link?.querySelector("picture > source") : image;
         const width = Number(source?.getAttribute("width"));
@@ -150,7 +164,7 @@
         }
       }
 
-      if (image?.currentSrc !== itemData.src) itemData.msrc = undefined;
+      if (image?.currentSrc !== itemData.src) {itemData.msrc = undefined;}
 
       return itemData;
     });
@@ -161,13 +175,13 @@
       const src = content.data.src;
       const image = content.element;
 
-      if (slide.width || !src || !(image instanceof HTMLImageElement) || !image.naturalWidth) return;
+      if (slide.width || !src || !isHtmlImage(image) || !image.naturalWidth) {return;}
 
       const size: [number, number] = [image.naturalWidth, image.naturalHeight];
 
       loadedSizes.set(src, size);
       queueMicrotask(() => {
-        if (!content.hasSlide || content.slide !== slide) return;
+        if (!content.hasSlide || content.slide !== slide) {return;}
 
         [content.width, content.height] = size;
         [slide.width, slide.height] = size;
@@ -178,7 +192,7 @@
     lightbox.on("uiRegister", () => {
       const ui = lightbox.pswp?.ui;
 
-      if (!ui) return;
+      if (!ui) {return;}
 
       if (reel) {
         registerReelCaption(ui);
@@ -199,7 +213,7 @@
           ? item.dataset.pswpDarkSrc
           : item.dataset.pswpLightSrc;
 
-        if (source) item.href = source;
+        if (source) {item.href = source;}
       });
   };
 
@@ -212,7 +226,7 @@
   );
 
   document.querySelectorAll("[data-pswp-gallery]").forEach((gallery) => {
-    if (gallery instanceof HTMLElement) {
+    if (isHtmlElement(gallery)) {
       createLightbox(gallery, defaultSelector);
     }
   });
@@ -220,7 +234,7 @@
   const standaloneSelector = `${defaultSelector}:not([data-pswp-gallery] ${defaultSelector})`;
 
   document.querySelectorAll("[data-pagefind-body]").forEach((article) => {
-    if (article instanceof HTMLElement) {
+    if (isHtmlElement(article)) {
       createLightbox(article, standaloneSelector);
     }
   });

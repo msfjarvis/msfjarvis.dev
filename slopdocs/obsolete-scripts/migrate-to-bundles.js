@@ -7,12 +7,18 @@
  * - Updates import paths in MDX files
  */
 
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import fs from "node:fs";
+import path from "node:path";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
+
+function log(...values) {
+  process.stdout.write(`${values.join(" ")}\n`);
+}
+
+function writeError(...values) {
+  process.stderr.write(`${values.join(" ")}\n`);
+}
 
 const CONTENT_DIR = path.join(__dirname, "../src/content");
 const IMAGES_DIR = path.join(CONTENT_DIR, "images");
@@ -27,10 +33,10 @@ function migrateContentType(contentType) {
   const contentTypeDir = path.join(CONTENT_DIR, contentType);
   const imagesTypeDir = path.join(IMAGES_DIR, contentType);
 
-  console.log(`\n🔄 Migrating ${contentType}...`);
+  log(`\n🔄 Migrating ${contentType}...`);
 
   const files = fs.readdirSync(contentTypeDir).filter((f) => f.endsWith(".mdx"));
-  console.log(`   Found ${files.length} files`);
+  log(`   Found ${files.length} files`);
 
   files.forEach((file) => {
     const slug = getSlugFromFilename(file);
@@ -44,7 +50,7 @@ function migrateContentType(contentType) {
     }
 
     // Read and update MDX content
-    let content = fs.readFileSync(sourcePath, "utf-8");
+    let content = fs.readFileSync(sourcePath, "utf8");
 
     // Extract generic type-level images (no slash in filename) BEFORE we replace them
     // This regex captures only filenames without directory separators
@@ -54,25 +60,25 @@ function migrateContentType(contentType) {
     // Order matters: do specific replacements first
 
     // 1. Handle ../images/<type>/<slug>/<image> pattern (from original non-bundled structure)
-    content = content.replace(
+    content = content.replaceAll(
       /from\s+['"]\.\.\/images\/\w+\/\w[\w-]*\/([^'"]+)['"]/g,
       "from './$1'",
     );
 
     // 2. Update image imports in slug folders: '../../content/images/<type>/<slug>/<image>' -> './<image>'
-    content = content.replace(
+    content = content.replaceAll(
       /from\s+['"]\.\.\/\.\.\/content\/images\/\w+\/\w[\w-]*\/([^'"]+)['"]/g,
       "from './$1'",
     );
 
     // 3. Handle generic type-level images (no slash): '../../content/images/<type>/<image>' -> './<image>'
-    content = content.replace(
+    content = content.replaceAll(
       /from\s+['"]\.\.\/\.\.\/content\/images\/\w+\/([^/'"]+\.webp)['"]/g,
       "from './$1'",
     );
 
     // 4. Update component imports: '../../components/*' -> '../../../components/*'
-    content = content.replace(
+    content = content.replaceAll(
       /from\s+['"]\.\.\/\.\.\/components\/([^'"]+)['"]/g,
       "from '../../../components/$1'",
     );
@@ -80,14 +86,14 @@ function migrateContentType(contentType) {
     // 5. Update other relative imports from src: '../../<path>' -> '../../../<path>'
     // Only match if still has ../../ (i.e. wasn't caught by previous patterns)
     // Exclude patterns that start with ../ (to avoid matching ../../../)
-    content = content.replace(
+    content = content.replaceAll(
       /from\s+['"]\.\.\/\.\.\/(?!\.\.\/|components\/|content\/)([^'"]+)['"]/g,
       "from '../../../$1'",
     );
 
     // Write updated content to bundle
     fs.writeFileSync(indexPath, content);
-    console.log(`   ✓ ${slug}/index.mdx`);
+    log(`   ✓ ${slug}/index.mdx`);
 
     // Move associated images from slug-specific folder
     const imageSourceDir = path.join(imagesTypeDir, slug);
@@ -99,7 +105,7 @@ function migrateContentType(contentType) {
         const dest = path.join(bundleDir, img);
         fs.copyFileSync(src, dest);
       });
-      console.log(`   ✓ Moved ${images.length} image(s) from slug folder`);
+      log(`   ✓ Moved ${images.length} image(s) from slug folder`);
     }
 
     // Move generic type-level images referenced in this content
@@ -110,7 +116,7 @@ function migrateContentType(contentType) {
       if (fs.existsSync(imagePath)) {
         const dest = path.join(bundleDir, imageName);
         fs.copyFileSync(imagePath, dest);
-        console.log(`   ✓ Moved generic image: ${imageName}`);
+        log(`   ✓ Moved generic image: ${imageName}`);
       }
     });
 
@@ -120,11 +126,11 @@ function migrateContentType(contentType) {
 }
 
 function removeOldImageDir() {
-  console.log(`\n🧹 Cleaning up old images directory...`);
+  log(`\n🧹 Cleaning up old images directory...`);
 
   // Only remove if empty or only contains empty dirs
   const removeEmptyDirs = (dir) => {
-    if (!fs.existsSync(dir)) return;
+    if (!fs.existsSync(dir)) {return;}
 
     const items = fs.readdirSync(dir);
     items.forEach((item) => {
@@ -138,7 +144,7 @@ function removeOldImageDir() {
     try {
       if (fs.readdirSync(dir).length === 0) {
         fs.rmdirSync(dir);
-        console.log(`   ✓ Removed ${dir}`);
+        log(`   ✓ Removed ${dir}`);
       }
     } catch {
       // Skip if not empty
@@ -149,15 +155,15 @@ function removeOldImageDir() {
 }
 
 function main() {
-  console.log("📦 Starting page bundles migration...");
+  log("📦 Starting page bundles migration...");
 
   try {
     CONTENT_TYPES.forEach(migrateContentType);
     removeOldImageDir();
 
-    console.log("\n✅ Migration complete!");
+    log("\n✅ Migration complete!");
   } catch (error) {
-    console.error("\n❌ Migration failed:", error.message);
+    writeError("\n❌ Migration failed:", error.message);
     process.exit(1);
   }
 }

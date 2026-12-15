@@ -50,7 +50,7 @@ export type Book = z.infer<typeof bookSchema>;
 export type BookEntry = { data: Book; id: string };
 
 /** Sorts the catalog once, newest reading activity first; undated books sort last. */
-export function orderBooks<T extends BookEntry>(books: readonly T[]): T[] {
+export function orderBooks<T extends BookEntry>(books: ReadonlyArray<T>): Array<T> {
   return [...books].sort((left, right) => {
     const leftLastReadAt = left.data.readingLastReadAt;
     const rightLastReadAt = right.data.readingLastReadAt;
@@ -58,7 +58,9 @@ export function orderBooks<T extends BookEntry>(books: readonly T[]): T[] {
     if (leftLastReadAt && rightLastReadAt) {
       const order = Date.parse(rightLastReadAt) - Date.parse(leftLastReadAt);
 
-      if (order) return order;
+      if (order) {
+        return order;
+      }
     } else if (leftLastReadAt) {
       return -1;
     } else if (rightLastReadAt) {
@@ -69,7 +71,7 @@ export function orderBooks<T extends BookEntry>(books: readonly T[]): T[] {
   });
 }
 
-export function partitionBooks<T extends BookEntry>(books: readonly T[]) {
+export function partitionBooks<T extends BookEntry>(books: ReadonlyArray<T>) {
   const ordered = orderBooks(books);
 
   return {

@@ -24,7 +24,7 @@ const entry: ReelEntry = {
   ],
 };
 
-test("reel entries round-trip through the custom format", () => {
+void test("reel entries round-trip through the custom format", () => {
   const mdx = formatReelMdx(entry);
 
   assert.match(mdx, /^---\ntitle: "HoloTrials: Case Covered"\n/);
@@ -35,7 +35,7 @@ test("reel entries round-trip through the custom format", () => {
   assert.deepEqual(parseReelMdx(mdx), entry);
 });
 
-test("an omitted subtitle is not written or parsed", () => {
+void test("an omitted subtitle is not written or parsed", () => {
   const { subtitle: _subtitle, ...withoutSubtitle } = entry;
   const mdx = formatReelMdx(withoutSubtitle);
 
@@ -43,7 +43,7 @@ test("an omitted subtitle is not written or parsed", () => {
   assert.deepEqual(parseReelMdx(mdx), withoutSubtitle);
 });
 
-test("plain string image attributes are accepted", () => {
+void test("plain string image attributes are accepted", () => {
   const mdx = [
     "---",
     'title: "Plain"',

@@ -21,9 +21,9 @@ import sitemap from "@astrojs/sitemap";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-iconset";
 import { defineConfig } from "astro/config";
-import * as fs from "node:fs";
+import fs from "node:fs";
 import { createRequire } from "node:module";
-import * as path from "node:path";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const isDrafts = process.env.INCLUDE_DRAFTS === "true";

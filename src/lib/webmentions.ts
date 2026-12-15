@@ -17,7 +17,7 @@ export interface WebmentionsManifest {
   schemaVersion: number;
   siteOrigin: string;
   generatedAt: string;
-  entries: WebmentionsManifestEntry[];
+  entries: Array<WebmentionsManifestEntry>;
 }
 
 export interface WebmentionSendEvent {
@@ -38,8 +38,13 @@ export function buildManifestEntry(
 ): WebmentionsManifestEntry | null {
   const { collection, id, data, siteUrl, workersCi } = input;
 
-  if (!(data.lastmod instanceof Date) || Number.isNaN(data.lastmod.valueOf())) {
-    if (workersCi) return null;
+  const lastmod = data.lastmod;
+
+  if (!isDate(lastmod) || Number.isNaN(lastmod.valueOf())) {
+    if (workersCi) {
+      return null;
+    }
+
     throw new Error(`Missing or invalid lastmod for ${collection}/${id}`);
   }
 
@@ -47,14 +52,14 @@ export function buildManifestEntry(
 
   return {
     url: new URL(urlPath, `${siteUrl}/`).toString(),
-    lastmod: data.lastmod.toISOString(),
+    lastmod: lastmod.toISOString(),
   };
 }
 
 export function buildManifest(input: {
   siteUrl: string;
   generatedAt: Date;
-  entries: WebmentionsManifestEntry[];
+  entries: Array<WebmentionsManifestEntry>;
 }): WebmentionsManifest {
   return {
     schemaVersion: 2,
@@ -73,8 +78,12 @@ interface ManifestRecord {
   lastmod?: unknown;
 }
 
+function isDate(value: unknown): value is Date {
+  return Object.prototype.toString.call(value) === "[object Date]";
+}
+
 function isRecord(value: unknown): value is ManifestRecord {
-  return value instanceof Object;
+  return Object.prototype.toString.call(value) === "[object Object]";
 }
 
 function isString(value: unknown): value is string {
@@ -86,11 +95,17 @@ function isString(value: unknown): value is string {
 }
 
 export function isWebmentionsManifest(value: unknown): value is WebmentionsManifest {
-  if (!isRecord(value) || value.schemaVersion !== 2) return false;
+  if (!isRecord(value) || value.schemaVersion !== 2) {
+    return false;
+  }
 
-  if (!isString(value.siteOrigin) || !isString(value.generatedAt)) return false;
+  if (!isString(value.siteOrigin) || !isString(value.generatedAt)) {
+    return false;
+  }
 
-  if (!Array.isArray(value.entries)) return false;
+  if (!Array.isArray(value.entries)) {
+    return false;
+  }
 
   return value.entries.every(
     (entry) => isRecord(entry) && isString(entry.url) && isString(entry.lastmod),
@@ -100,10 +115,10 @@ export function isWebmentionsManifest(value: unknown): value is WebmentionsManif
 export function diffManifests(
   previous: WebmentionsManifest,
   next: WebmentionsManifest,
-): WebmentionSendEvent[] {
+): Array<WebmentionSendEvent> {
   const previousMap = new Map(previous.entries.map((entry) => [entry.url, entry.lastmod]));
   const nextMap = new Map(next.entries.map((entry) => [entry.url, entry.lastmod]));
-  const events: WebmentionSendEvent[] = [];
+  const events: Array<WebmentionSendEvent> = [];
 
   for (const [url, lastmod] of previousMap) {
     if (!nextMap.has(url)) {
@@ -127,7 +142,7 @@ export function diffManifests(
   );
 }
 
-export function formatSendSummary(results: WebmentionSendResult[]): string {
+export function formatSendSummary(results: Array<WebmentionSendResult>): string {
   const headers = ["pageUrl", "reason", "result", "detail"] as const;
 
   const rows = results.map((result) => ({
@@ -142,7 +157,7 @@ export function formatSendSummary(results: WebmentionSendResult[]): string {
   );
 
   const pad = (value: string, index: number) => value.padEnd(widths[index]);
-  const render = (values: string[]) => values.map(pad).join(" | ");
+  const render = (values: Array<string>) => values.map(pad).join(" | ");
 
   return [
     render(headers.map(String)),
@@ -152,11 +167,11 @@ export function formatSendSummary(results: WebmentionSendResult[]): string {
 }
 
 export async function sendEvents(input: {
-  events: WebmentionSendEvent[];
+  events: Array<WebmentionSendEvent>;
   workerOrigin: string;
   authToken: string;
   fetchImpl?: typeof fetch;
-}): Promise<WebmentionSendResult[]> {
+}): Promise<Array<WebmentionSendResult>> {
   const fetchImpl = input.fetchImpl ?? fetch;
 
   return Promise.all(

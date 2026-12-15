@@ -1,10 +1,11 @@
-import { generateRedirects, type RedirectCollections } from "./redirects.ts";
+import { generateRedirects } from "./redirects.ts";
+import type { RedirectCollections } from "./redirects.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
 const emptyCollections: RedirectCollections = { posts: [], notes: [], weeknotes: [] };
 
-test("generates weeknote migrations before the cutoff in id order", () => {
+void test("generates weeknote migrations before the cutoff in id order", () => {
   const lines = generateRedirects({
     ...emptyCollections,
     weeknotes: [
@@ -23,7 +24,7 @@ test("generates weeknote migrations before the cutoff in id order", () => {
   );
 });
 
-test("normalizes aliases and keeps posts, notes, and weeknotes grouped", () => {
+void test("normalizes aliases and keeps posts, notes, and weeknotes grouped", () => {
   const lines = generateRedirects({
     posts: [{ id: "post", data: { aliases: ["old", "/older/", "nested/path"] } }],
     notes: [{ id: "note", data: { aliases: ["/old-note"] } }],
@@ -42,7 +43,7 @@ test("normalizes aliases and keeps posts, notes, and weeknotes grouped", () => {
   );
 });
 
-test("always includes manually maintained redirects in their established order", () => {
+void test("always includes manually maintained redirects in their established order", () => {
   const lines = generateRedirects(emptyCollections);
 
   assert.deepEqual(lines.slice(3), [
