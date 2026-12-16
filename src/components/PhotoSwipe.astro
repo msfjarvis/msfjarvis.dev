@@ -7,19 +7,13 @@
 
   type PhotoSwipeUI = NonNullable<PhotoSwipeLightbox["pswp"]>["ui"];
 
-  const isHtmlElement = (
-    element: Element | null | undefined,
-  ): element is HTMLElement =>
+  const isHtmlElement = (element: Element | null | undefined): element is HTMLElement =>
     element?.namespaceURI === "http://www.w3.org/1999/xhtml";
 
-  const isHtmlAnchor = (
-    element: Element | null,
-  ): element is HTMLAnchorElement =>
+  const isHtmlAnchor = (element: Element | null): element is HTMLAnchorElement =>
     isHtmlElement(element) && element.localName === "a";
 
-  const isHtmlImage = (
-    element: Element | null,
-  ): element is HTMLImageElement =>
+  const isHtmlImage = (element: Element | null): element is HTMLImageElement =>
     isHtmlElement(element) && element.localName === "img";
 
   const registerCaption = (ui: PhotoSwipeUI) => {
@@ -31,10 +25,9 @@
         pswp.on("change", () => {
           const slideElement = pswp.currSlide?.data.element;
 
-          const caption =
-            isHtmlElement(slideElement)
-              ? slideElement.dataset.pswpCaption
-              : undefined;
+          const caption = isHtmlElement(slideElement)
+            ? slideElement.dataset.pswpCaption
+            : undefined;
 
           element.textContent = caption ?? "";
           element.toggleAttribute("hidden", !caption);
@@ -145,7 +138,12 @@
 
       if (size) {
         [itemData.width, itemData.height] = size;
-      } else if (image && image.currentSrc === itemData.src && image.naturalWidth && image.naturalHeight) {
+      } else if (
+        image &&
+        image.currentSrc === itemData.src &&
+        image.naturalWidth &&
+        image.naturalHeight
+      ) {
         itemData.width = image.naturalWidth;
         itemData.height = image.naturalHeight;
       }
@@ -164,7 +162,9 @@
         }
       }
 
-      if (image?.currentSrc !== itemData.src) {itemData.msrc = undefined;}
+      if (image?.currentSrc !== itemData.src) {
+        itemData.msrc = undefined;
+      }
 
       return itemData;
     });
@@ -175,13 +175,17 @@
       const src = content.data.src;
       const image = content.element;
 
-      if (slide.width || !src || !isHtmlImage(image) || !image.naturalWidth) {return;}
+      if (slide.width || !src || !isHtmlImage(image) || !image.naturalWidth) {
+        return;
+      }
 
       const size: [number, number] = [image.naturalWidth, image.naturalHeight];
 
       loadedSizes.set(src, size);
       queueMicrotask(() => {
-        if (!content.hasSlide || content.slide !== slide) {return;}
+        if (!content.hasSlide || content.slide !== slide) {
+          return;
+        }
 
         [content.width, content.height] = size;
         [slide.width, slide.height] = size;
@@ -192,7 +196,9 @@
     lightbox.on("uiRegister", () => {
       const ui = lightbox.pswp?.ui;
 
-      if (!ui) {return;}
+      if (!ui) {
+        return;
+      }
 
       if (reel) {
         registerReelCaption(ui);
@@ -206,24 +212,20 @@
   };
 
   const updateColorScheme = (isDark: boolean) => {
-    document
-      .querySelectorAll<HTMLAnchorElement>("[data-pswp-dark-src]")
-      .forEach((item) => {
-        const source = isDark
-          ? item.dataset.pswpDarkSrc
-          : item.dataset.pswpLightSrc;
+    document.querySelectorAll<HTMLAnchorElement>("[data-pswp-dark-src]").forEach((item) => {
+      const source = isDark ? item.dataset.pswpDarkSrc : item.dataset.pswpLightSrc;
 
-        if (source) {item.href = source;}
-      });
+      if (source) {
+        item.href = source;
+      }
+    });
   };
 
   const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
   updateColorScheme(colorScheme.matches);
 
-  colorScheme.addEventListener("change", (event) =>
-    updateColorScheme(event.matches),
-  );
+  colorScheme.addEventListener("change", (event) => updateColorScheme(event.matches));
 
   document.querySelectorAll("[data-pswp-gallery]").forEach((gallery) => {
     if (isHtmlElement(gallery)) {

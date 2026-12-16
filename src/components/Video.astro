@@ -10,20 +10,52 @@ interface Props {
   height?: number;
 }
 
-const { src, label, type = /\.webm(?:[?#]|$)/i.test(src) ? "video/webm" : "video/mp4", poster, scale = 1, playbackRate = 1.0, width, height } = Astro.props;
+const {
+  src,
+  label,
+  type = /\.webm(?:[?#]|$)/i.test(src) ? "video/webm" : "video/mp4",
+  poster,
+  scale = 1,
+  playbackRate = 1.0,
+  width,
+  height,
+} = Astro.props;
 const videoScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
-const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? Math.min(playbackRate, 1.0) : 1.0;
+const playbackRateClamped =
+  Number.isFinite(playbackRate) && playbackRate > 0 ? Math.min(playbackRate, 1.0) : 1.0;
 ---
 
 <figure class="video-player" aria-label={label}>
   <div class="video-media">
-    <video controls playsinline muted loop preload="metadata" {poster} {width} {height} aria-label={label} style={`zoom: ${videoScale}`} data-playback-rate={playbackRateClamped}>
+    <video
+      controls
+      playsinline
+      muted
+      loop
+      preload="metadata"
+      {poster}
+      {width}
+      {height}
+      aria-label={label}
+      style={`zoom: ${videoScale}`}
+      data-playback-rate={playbackRateClamped}
+    >
       <source {src} {type} />
       Your browser does not support video. <a href={src}>Download the video</a>.
     </video>
-    <button class="video-expand" type="button" aria-label={`Expand video: ${label}`} hidden>Expand video</button>
+    <button class="video-expand" type="button" aria-label={`Expand video: ${label}`} hidden>
+      Expand video
+    </button>
   </div>
-  <input class="video-progress" type="range" min="0" max="1000" value="0" aria-label="Video progress" hidden />
+  <input
+    class="video-progress"
+    type="range"
+    min="0"
+    max="1000"
+    value="0"
+    aria-label="Video progress"
+    hidden
+  />
 </figure>
 
 <noscript>
@@ -40,7 +72,9 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     const progress = player.querySelector<HTMLInputElement>(".video-progress");
     const expand = player.querySelector<HTMLButtonElement>(".video-expand");
 
-    if (!video || !progress || !expand) {return;}
+    if (!video || !progress || !expand) {
+      return;
+    }
 
     expand.hidden = false;
     expand.addEventListener("click", () => {
@@ -64,34 +98,48 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
       const currentTime = video.currentTime;
       video.pause();
 
-      expanded.addEventListener("loadedmetadata", () => {
-        expanded.currentTime = currentTime;
-      }, { once: true });
+      expanded.addEventListener(
+        "loadedmetadata",
+        () => {
+          expanded.currentTime = currentTime;
+        },
+        { once: true },
+      );
       close.addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) {dialog.close();}
-      });
-      dialog.addEventListener("close", () => {
-        const resume = !expanded.paused;
-
-        if (expanded.readyState >= 1 && Number.isFinite(expanded.currentTime)) {
-          video.currentTime = expanded.currentTime;
+        if (event.target === dialog) {
+          dialog.close();
         }
+      });
+      dialog.addEventListener(
+        "close",
+        () => {
+          const resume = !expanded.paused;
 
-        expanded.pause();
-        dialog.remove();
+          if (expanded.readyState >= 1 && Number.isFinite(expanded.currentTime)) {
+            video.currentTime = expanded.currentTime;
+          }
 
-        if (resume) {void video.play().catch(() => {});}
+          expanded.pause();
+          dialog.remove();
 
-        expand.focus();
-      }, { once: true });
+          if (resume) {
+            void video.play().catch(() => {});
+          }
+
+          expand.focus();
+        },
+        { once: true },
+      );
 
       dialog.append(close, expanded);
       document.body.append(dialog);
       dialog.showModal();
       close.focus();
 
-      if (wasPlaying) {void expanded.play().catch(() => {});}
+      if (wasPlaying) {
+        void expanded.play().catch(() => {});
+      }
     });
 
     video.controls = false;
@@ -100,8 +148,11 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     progress.hidden = false;
 
     const toggle = () => {
-      if (video.paused) {void video.play().catch(() => {});}
-      else {video.pause();}
+      if (video.paused) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
     };
 
     video.addEventListener("click", toggle);
@@ -113,7 +164,10 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     });
 
     const update = () => {
-      const value = Number.isFinite(video.duration) && video.duration > 0 ? video.currentTime / video.duration : 0;
+      const value =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.currentTime / video.duration
+          : 0;
       progress.value = String(Math.round(value * 1000));
       progress.style.setProperty("--progress", `${value * 100}%`);
     };
@@ -121,7 +175,9 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
     video.addEventListener("timeupdate", update);
     video.addEventListener("durationchange", update);
     progress.addEventListener("input", () => {
-      if (Number.isFinite(video.duration)) {video.currentTime = (Number(progress.value) / 1000) * video.duration;}
+      if (Number.isFinite(video.duration)) {
+        video.currentTime = (Number(progress.value) / 1000) * video.duration;
+      }
 
       update();
     });
@@ -169,7 +225,8 @@ const playbackRateClamped = Number.isFinite(playbackRate) && playbackRate > 0 ? 
         to right,
         var(--accent) var(--progress, 0%),
         var(--accent-subtle) var(--progress, 0%)
-      ) top / 100% 2px no-repeat;
+      )
+      top / 100% 2px no-repeat;
     cursor: ew-resize;
     opacity: 0;
   }

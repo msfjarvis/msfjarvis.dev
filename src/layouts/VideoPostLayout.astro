@@ -32,13 +32,17 @@ const postProps = Astro.props;
 
 <script is:inline>
   const attachCaption = (figure) => {
-    if (figure.querySelector(".video-caption")) {return;}
+    if (figure.querySelector(".video-caption")) {
+      return;
+    }
 
     const label =
       figure.getAttribute("aria-label") ??
       figure.querySelector("video")?.getAttribute("aria-label");
 
-    if (!label) {return;}
+    if (!label) {
+      return;
+    }
 
     const caption = document.createElement("figcaption");
     caption.className = "video-caption";
@@ -49,7 +53,9 @@ const postProps = Astro.props;
   (() => {
     const shell = document.querySelector("[data-video-focused]");
 
-    if (!shell) {return;}
+    if (!shell) {
+      return;
+    }
 
     const prepareMedia = () => {
       const players = Array.from(shell.querySelectorAll(".video-player"));
@@ -59,7 +65,9 @@ const postProps = Astro.props;
 
         if (video) {
           // Rows size videos to their media column; standalone videos keep their scale prop.
-          if (player.closest(".vp-row")) {video.style.zoom = "";}
+          if (player.closest(".vp-row")) {
+            video.style.zoom = "";
+          }
 
           // Reserve portrait phone aspect ratio before metadata arrives so the row height
           // never jumps as each WebM loads. Update to exact dimensions once metadata fires.
@@ -73,8 +81,11 @@ const postProps = Astro.props;
             }
           };
 
-          if (video.readyState >= 1) {syncAspect();}
-          else {video.addEventListener("loadedmetadata", syncAspect, { once: true });}
+          if (video.readyState >= 1) {
+            syncAspect();
+          } else {
+            video.addEventListener("loadedmetadata", syncAspect, { once: true });
+          }
 
           // Reveal immediately in JS-enabled browsers inside VideoPostLayout
           // instead of waiting for Video.astro's module script to add .processed.
@@ -89,12 +100,16 @@ const postProps = Astro.props;
 
     const rows = Array.from(shell.querySelectorAll(":scope > .vp-row"));
 
-    if (rows.length === 0) {return;}
+    if (rows.length === 0) {
+      return;
+    }
 
     let repeatingPageKey = null;
 
     document.addEventListener("keyup", (event) => {
-      if (event.key === repeatingPageKey) {repeatingPageKey = null;}
+      if (event.key === repeatingPageKey) {
+        repeatingPageKey = null;
+      }
     });
     window.addEventListener("blur", () => {
       repeatingPageKey = null;
@@ -108,7 +123,9 @@ const postProps = Astro.props;
         event.metaKey ||
         event.shiftKey ||
         (event.key !== "PageDown" && event.key !== "PageUp") ||
-        event.target?.closest?.("input, textarea, select, video, [contenteditable]:not([contenteditable='false'])") ||
+        event.target?.closest?.(
+          "input, textarea, select, video, [contenteditable]:not([contenteditable='false'])",
+        ) ||
         document.querySelector(".pswp--open, dialog[open], [role='dialog'][aria-modal='true']")
       ) {
         return;
@@ -134,12 +151,16 @@ const postProps = Astro.props;
           ? positions.find((position) => position > window.scrollY + 2)
           : positions.findLast((position) => position < window.scrollY - 2);
 
-      if (target === undefined) {return;}
+      if (target === undefined) {
+        return;
+      }
 
       event.preventDefault();
       window.scrollTo({
         top: target,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
       });
     });
   })();

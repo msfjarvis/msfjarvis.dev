@@ -58,7 +58,6 @@ const formatDate = (value: string) =>
   }).format(new Date(value));
 
 const dateOnly = (value: string) => value.slice(0, 10);
-
 ---
 
 <BaseLayout title={bookTitle} description={`Review of ${bookTitle}.`}>
@@ -86,9 +85,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
         </div>
 
         <h1 id="book-title">{bookTitle}</h1>
-        {bookAuthors.length > 0 && (
-          <p class="authors">{bookAuthors.join(", ")}</p>
-        )}
+        {bookAuthors.length > 0 && <p class="authors">{bookAuthors.join(", ")}</p>}
 
         <dl class="facts">
           <div>
@@ -105,9 +102,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
             <div>
               <dt>Published</dt>
               <dd>
-                <time datetime={`${bookPublishedYear}`}>
-                  {bookPublishedYear}
-                </time>
+                <time datetime={`${bookPublishedYear}`}>{bookPublishedYear}</time>
               </dd>
             </div>
           )}
@@ -115,9 +110,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
             <div>
               <dt>Started</dt>
               <dd>
-                <time datetime={dateOnly(readingStartedAt)}>
-                  {formatDate(readingStartedAt)}
-                </time>
+                <time datetime={dateOnly(readingStartedAt)}>{formatDate(readingStartedAt)}</time>
               </dd>
             </div>
           )}
@@ -125,9 +118,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
             <div>
               <dt>Finished</dt>
               <dd>
-                <time datetime={dateOnly(readingFinishedAt)}>
-                  {formatDate(readingFinishedAt)}
-                </time>
+                <time datetime={dateOnly(readingFinishedAt)}>{formatDate(readingFinishedAt)}</time>
               </dd>
             </div>
           )}
@@ -135,9 +126,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
             <div>
               <dt>Stopped</dt>
               <dd>
-                <time datetime={dateOnly(readingStoppedAt)}>
-                  {formatDate(readingStoppedAt)}
-                </time>
+                <time datetime={dateOnly(readingStoppedAt)}>{formatDate(readingStoppedAt)}</time>
               </dd>
             </div>
           )}
@@ -146,9 +135,7 @@ const dateOnly = (value: string) => value.slice(0, 10);
 
       <article
         class="review"
-        aria-label={
-          hasReview ? `${bookTitle} review` : `${bookTitle} review status`
-        }
+        aria-label={hasReview ? `${bookTitle} review` : `${bookTitle} review status`}
       >
         {hasReview ? <Content /> : <p>No review yet.</p>}
       </article>

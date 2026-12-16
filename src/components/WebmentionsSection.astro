@@ -29,14 +29,17 @@ import { SITE_URL } from "../consts";
       const heading = aside?.querySelector("h3");
       const container = document.getElementById("webmentions-container");
 
-      if (!aside || !heading || !container) {return;}
+      if (!aside || !heading || !container) {
+        return;
+      }
 
       const siteUrl = aside.getAttribute("data-site-url");
 
-      if (!siteUrl) {return;}
+      if (!siteUrl) {
+        return;
+      }
 
       const httpUrl = z.url().refine((value) => {
-
         const protocol = new URL(value).protocol;
 
         return protocol === "http:" || protocol === "https:";
@@ -77,7 +80,9 @@ import { SITE_URL } from "../consts";
       };
 
       const renderSummaryRow = (label: string, mentions: Array<Mention>) => {
-        if (mentions.length === 0) {return "";}
+        if (mentions.length === 0) {
+          return "";
+        }
 
         const avatars = mentions
           .map((mention) => {
@@ -140,15 +145,10 @@ import { SITE_URL } from "../consts";
       // webmentions still resolve correctly when browsing the site in dev.
       const currentUrl = new URL(window.location.href);
 
-      const pageUrl = new URL(
-        `${currentUrl.pathname}${currentUrl.search}`,
-        siteUrl,
-      ).toString();
+      const pageUrl = new URL(`${currentUrl.pathname}${currentUrl.search}`, siteUrl).toString();
 
       try {
-        const res = await fetch(
-          `/api/webmentions.json?target=${encodeURIComponent(pageUrl)}`,
-        );
+        const res = await fetch(`/api/webmentions.json?target=${encodeURIComponent(pageUrl)}`);
 
         const data: unknown = await res.json();
         const parsed = responseSchema.safeParse(data);
@@ -163,13 +163,9 @@ import { SITE_URL } from "../consts";
         const mentions = parsed.data.mentions;
         heading.innerHTML = `Webmentions<span>・${mentions.length} mention${mentions.length === 1 ? "" : "s"}</span>`;
 
-        const likes = mentions.filter(
-          (mention) => mention.interaction_type === "like",
-        );
+        const likes = mentions.filter((mention) => mention.interaction_type === "like");
 
-        const reposts = mentions.filter(
-          (mention) => mention.interaction_type === "repost",
-        );
+        const reposts = mentions.filter((mention) => mention.interaction_type === "repost");
 
         const detailedMentions = mentions.filter((mention) => {
           const type = mention.interaction_type;

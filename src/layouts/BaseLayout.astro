@@ -13,21 +13,13 @@ interface Props {
   alternateFeeds?: Array<AlternateFeed>;
 }
 
-const {
-  title = SITE_TITLE,
-  description = SITE_DESCRIPTION,
-  alternateFeeds,
-} = Astro.props;
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, alternateFeeds } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead
-      title={title}
-      description={description}
-      alternateFeeds={alternateFeeds}
-    />
+    <BaseHead title={title} description={description} alternateFeeds={alternateFeeds} />
     <script is:inline>
       const applyPagefindTheme = (isDark) => {
         document.documentElement.toggleAttribute("data-pf-theme", isDark);
@@ -45,9 +37,7 @@ const {
 
       applyPagefindTheme(mediaQuery.matches);
 
-      mediaQuery.addEventListener("change", (event) =>
-        applyPagefindTheme(event.matches),
-      );
+      mediaQuery.addEventListener("change", (event) => applyPagefindTheme(event.matches));
     </script>
   </head>
   <body>
@@ -60,10 +50,9 @@ const {
       <p>
         I am <span class="p-name">Harsh Shandilya</span>.
         <span class="p-note">
-          I'm a <span class="p-job-title">Systems Engineer</span> currently
-          living in
-          <span class="p-locality">Bangalore</span>,{" "}
-          <span class="p-country-name">India</span>. I currently work at
+          I'm a <span class="p-job-title">Systems Engineer</span> currently living in
+          <span class="p-locality">Bangalore</span>, <span class="p-country-name">India</span>. I
+          currently work at
           <span class="p-org">
             <a href="https://cloudflare.com" target="_blank" rel="noopener">
               Cloudflare

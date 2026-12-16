@@ -18,10 +18,7 @@ export async function getStaticPaths() {
     Array<{ title: string; date: Date; url: string; digest?: string | number }>
   >();
 
-  const addEntries = (
-    entries: typeof posts | typeof weeknotes,
-    urlBase: string,
-  ) => {
+  const addEntries = (entries: typeof posts | typeof weeknotes, urlBase: string) => {
     for (const entry of entries) {
       for (const cat of entry.data.categories) {
         let categoryEntries = catMap.get(cat);
@@ -45,9 +42,7 @@ export async function getStaticPaths() {
   addEntries(weeknotes, "/weeknotes");
 
   return [...catMap.entries()].map(([category, entries]) => {
-    const sortedEntries = entries.sort(
-      (a, b) => b.date.getTime() - a.date.getTime(),
-    );
+    const sortedEntries = entries.sort((a, b) => b.date.getTime() - a.date.getTime());
 
     return {
       params: { category: slugify(category) },

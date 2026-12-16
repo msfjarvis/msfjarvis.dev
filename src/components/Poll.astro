@@ -52,8 +52,9 @@ for (const option of options) {
     );
   }
 
-  if (optionIds.has(option.id))
-    {throw new Error(`Poll option ID must be unique: ${option.id}`);}
+  if (optionIds.has(option.id)) {
+    throw new Error(`Poll option ID must be unique: ${option.id}`);
+  }
 
   if (option.label.trim().length === 0) {
     throw new Error(`Poll option label must not be empty: ${option.id}`);
@@ -64,25 +65,16 @@ for (const option of options) {
 }
 
 if (mode === "multiple" && totalChoiceCharacters > 512) {
-  throw new Error(
-    "Multiple-choice poll option IDs must total no more than 512 characters",
-  );
+  throw new Error("Multiple-choice poll option IDs must total no more than 512 characters");
 }
 ---
 
-<vote-poll
-  data-post-id={postId}
-  data-poll-id={pollId}
-  data-mode={mode}
-  aria-busy="true"
->
+<vote-poll data-post-id={postId} data-poll-id={pollId} data-mode={mode} aria-busy="true">
   <form data-form>
     <fieldset disabled>
       <legend>{question}</legend>
       <p class="poll__instruction">
-        {mode === "single"
-          ? "Choose one option."
-          : "Choose one or more options."}
+        {mode === "single" ? "Choose one option." : "Choose one or more options."}
       </p>
       <div class="poll__options">
         {options.map((option) => (
@@ -325,8 +317,8 @@ if (mode === "multiple" && totalChoiceCharacters > 512) {
 
 <script>
   import type { PollMode, VoteSummary } from "../lib/votes.ts";
-  import { clearVote, fetchVoteSummary, submitVote, VoteApiError } from '../lib/votes-client.ts';
-import type { BrowserVoteTarget } from '../lib/votes-client.ts';
+  import { clearVote, fetchVoteSummary, submitVote, VoteApiError } from "../lib/votes-client.ts";
+  import type { BrowserVoteTarget } from "../lib/votes-client.ts";
 
   const isHtmlElement = (element: Element | null): element is HTMLElement =>
     element?.namespaceURI === "http://www.w3.org/1999/xhtml";
@@ -350,13 +342,17 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
     private busy = false;
 
     connectedCallback() {
-      if (this.dataset.initialized === "true") {return;}
+      if (this.dataset.initialized === "true") {
+        return;
+      }
 
       this.dataset.initialized = "true";
 
       const form = this.querySelector("[data-form]");
 
-      if (!isForm(form)) {return;}
+      if (!isForm(form)) {
+        return;
+      }
 
       const inputName = `vote-poll-${nextPollInstance++}`;
       this.choiceInputs().forEach((input) => (input.name = inputName));
@@ -368,14 +364,8 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
         event.preventDefault();
         void this.submit();
       });
-      this.querySelector("[data-clear]")?.addEventListener(
-        "click",
-        () => void this.clear(),
-      );
-      this.querySelector("[data-retry]")?.addEventListener(
-        "click",
-        () => void this.load(),
-      );
+      this.querySelector("[data-clear]")?.addEventListener("click", () => void this.clear());
+      this.querySelector("[data-retry]")?.addEventListener("click", () => void this.load());
       void this.load();
     }
 
@@ -407,8 +397,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
       try {
         const summary = await fetchVoteSummary(this.target);
 
-        if (summary.type !== "poll")
-          {throw new VoteApiError("Invalid poll response");}
+        if (summary.type !== "poll") {
+          throw new VoteApiError("Invalid poll response");
+        }
 
         this.summary = summary;
         this.renderSummary(true);
@@ -416,9 +407,7 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
         this.setRetryVisible(false);
       } catch (error) {
         this.setStatus(
-          error instanceof Error
-            ? error.message
-            : "Could not update this poll. Please try again.",
+          error instanceof Error ? error.message : "Could not update this poll. Please try again.",
           true,
         );
         this.setRetryVisible(true);
@@ -428,7 +417,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
     }
 
     private async submit() {
-      if (this.busy || this.summary === null) {return;}
+      if (this.busy || this.summary === null) {
+        return;
+      }
 
       const choices = this.selectedChoices();
 
@@ -445,7 +436,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
       try {
         const target = this.target;
 
-        if (target.type !== "poll") {return;}
+        if (target.type !== "poll") {
+          return;
+        }
 
         const summary =
           target.mode === "single"
@@ -462,20 +455,17 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
                 choices,
               });
 
-        if (summary.type !== "poll")
-          {throw new VoteApiError("Invalid poll response");}
+        if (summary.type !== "poll") {
+          throw new VoteApiError("Invalid poll response");
+        }
 
         const updated = this.summary.selection.length > 0;
         this.summary = summary;
         this.renderSummary(true);
-        this.setStatus(
-          updated ? "Your vote was updated." : "Your vote was saved.",
-        );
+        this.setStatus(updated ? "Your vote was updated." : "Your vote was saved.");
       } catch (error) {
         this.setStatus(
-          error instanceof Error
-            ? error.message
-            : "Could not update this poll. Please try again.",
+          error instanceof Error ? error.message : "Could not update this poll. Please try again.",
           true,
         );
       } finally {
@@ -484,12 +474,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
     }
 
     private async clear() {
-      if (
-        this.busy ||
-        this.summary === null ||
-        this.summary.selection.length === 0
-      )
-        {return;}
+      if (this.busy || this.summary === null || this.summary.selection.length === 0) {
+        return;
+      }
 
       this.setBusy(true);
       this.setStatus("Clearing your vote…");
@@ -497,17 +484,16 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
       try {
         const summary = await clearVote(this.target);
 
-        if (summary.type !== "poll")
-          {throw new VoteApiError("Invalid poll response");}
+        if (summary.type !== "poll") {
+          throw new VoteApiError("Invalid poll response");
+        }
 
         this.summary = summary;
         this.renderSummary(true);
         this.setStatus("Your vote was cleared.");
       } catch (error) {
         this.setStatus(
-          error instanceof Error
-            ? error.message
-            : "Could not update this poll. Please try again.",
+          error instanceof Error ? error.message : "Could not update this poll. Please try again.",
           true,
         );
       } finally {
@@ -516,21 +502,21 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
     }
 
     private renderSummary(syncSelection: boolean) {
-      if (this.summary === null) {return;}
+      if (this.summary === null) {
+        return;
+      }
 
       if (syncSelection) {
         const selected = new Set(this.summary.selection);
-        this.choiceInputs().forEach(
-          (input) => (input.checked = selected.has(input.value)),
-        );
+        this.choiceInputs().forEach((input) => (input.checked = selected.has(input.value)));
       }
 
-      const counts = new Map(
-        this.summary.results.map(({ choice, votes }) => [choice, votes]),
-      );
+      const counts = new Map(this.summary.results.map(({ choice, votes }) => [choice, votes]));
 
       this.querySelectorAll("[data-result]").forEach((result) => {
-        if (!isHtmlElement(result)) {return;}
+        if (!isHtmlElement(result)) {
+          return;
+        }
 
         const votes = counts.get(result.dataset.result ?? "") ?? 0;
         const count = result.querySelector("[data-result-count]");
@@ -544,10 +530,7 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
             ? 0
             : (votes / this.summary.total) * 100;
 
-        result.style.setProperty(
-          "--poll-result",
-          String(Math.min(100, percentage)),
-        );
+        result.style.setProperty("--poll-result", String(Math.min(100, percentage)));
       });
 
       const total = this.querySelector("[data-total]");
@@ -559,15 +542,13 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
       const ballotLabel = this.querySelector("[data-ballot-label]");
 
       if (isHtmlElement(ballotLabel)) {
-        ballotLabel.textContent =
-          this.summary.total === 1 ? "ballot" : "ballots";
+        ballotLabel.textContent = this.summary.total === 1 ? "ballot" : "ballots";
       }
 
       const submit = this.querySelector("[data-submit]");
 
       if (isButton(submit)) {
-        submit.textContent =
-          this.summary.selection.length > 0 ? "Update vote" : "Vote";
+        submit.textContent = this.summary.selection.length > 0 ? "Update vote" : "Vote";
       }
 
       this.updateActions();
@@ -584,7 +565,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
 
       const retry = this.querySelector("[data-retry]");
 
-      if (isButton(retry)) {retry.disabled = busy;}
+      if (isButton(retry)) {
+        retry.disabled = busy;
+      }
 
       this.updateActions();
     }
@@ -592,7 +575,9 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
     private setRetryVisible(visible: boolean) {
       const retry = this.querySelector("[data-retry]");
 
-      if (isButton(retry)) {retry.hidden = !visible;}
+      if (isButton(retry)) {
+        retry.hidden = !visible;
+      }
     }
 
     private updateActions() {
@@ -600,24 +585,20 @@ import type { BrowserVoteTarget } from '../lib/votes-client.ts';
       const clear = this.querySelector("[data-clear]");
 
       if (isButton(submit)) {
-        submit.disabled =
-          this.busy ||
-          this.summary === null ||
-          this.selectedChoices().length === 0;
+        submit.disabled = this.busy || this.summary === null || this.selectedChoices().length === 0;
       }
 
       if (isButton(clear)) {
-        clear.disabled =
-          this.busy ||
-          this.summary === null ||
-          this.summary.selection.length === 0;
+        clear.disabled = this.busy || this.summary === null || this.summary.selection.length === 0;
       }
     }
 
     private setStatus(message: string, isError = false) {
       const status = this.querySelector("[data-status]");
 
-      if (!isHtmlElement(status)) {return;}
+      if (!isHtmlElement(status)) {
+        return;
+      }
 
       status.textContent = message;
       status.toggleAttribute("data-error", isError);

@@ -108,9 +108,7 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
 
       applyPagefindTheme(mediaQuery.matches);
 
-      mediaQuery.addEventListener("change", (event) =>
-        applyPagefindTheme(event.matches),
-      );
+      mediaQuery.addEventListener("change", (event) => applyPagefindTheme(event.matches));
     </script>
     <title></title>
   </head>
@@ -132,9 +130,7 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
                 · updated <FormattedDate date={lastmod} class="dt-updated" />
               </>
             )}
-            {minutesRead != null && minutesRead > 0 && (
-              <> · {minutesRead} min read</>
-            )}
+            {minutesRead != null && minutesRead > 0 && <> · {minutesRead} min read</>}
           </p>
           <span hidden data-og-date={date.toISOString()}></span>
           {collection && <span hidden data-og-collection={collection} />}
@@ -144,12 +140,7 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
               Harsh Shandilya
             </a>
           </span>
-          <a
-            class="u-url"
-            href={Astro.url.pathname}
-            hidden
-            aria-hidden="true"
-          ></a>
+          <a class="u-url" href={Astro.url.pathname} hidden aria-hidden="true"></a>
           {description && (
             <p class="p-summary" hidden>
               {description}
@@ -185,9 +176,8 @@ const tocHeadings = headings.filter(({ slug }) => slug !== "footnote-label");
         {collection == "weeknotes" && (
           <>
             <hr />
-            Thanks for reading! You can keep up with these week notes via RSS
-            by sharing <a href="/weeknotes/atom.xml">this link</a> to your feed
-            readers.
+            Thanks for reading! You can keep up with these week notes via RSS by sharing{" "}
+            <a href="/weeknotes/atom.xml">this link</a> to your feed readers.
           </>
         )}
         <!-- Only render Webmentions for the "production" setup, it's unnecessary D1 reads when I am working locally -->

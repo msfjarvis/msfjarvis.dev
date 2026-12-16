@@ -6,9 +6,7 @@ const pathname = new URL(Astro.request.url).pathname;
 
 // Returns true if the current path matches, supporting both trailing-slash and non-trailing-slash forms
 const isActive = (path: string, exact = false): boolean =>
-  exact
-    ? pathname === path || pathname === path + "/"
-    : pathname.startsWith(path);
+  exact ? pathname === path || pathname === path + "/" : pathname.startsWith(path);
 
 const primaryNavLinks = navLinks.slice(0, 1);
 const overflowNavLinks = navLinks.slice(1);
@@ -44,10 +42,7 @@ const overflowNavLinks = navLinks.slice(1);
           ))}
         </div>
       </div>
-      <pagefind-modal-trigger
-        compact
-        placeholder="Search"
-      ></pagefind-modal-trigger>
+      <pagefind-modal-trigger compact placeholder="Search"></pagefind-modal-trigger>
     </div>
   </nav>
 </header>

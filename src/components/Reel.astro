@@ -43,21 +43,10 @@ const dateLabel = date.toLocaleDateString("en-GB", {
 
     <div class="rl-bar">
       <div class="rl-controls">
-        <button
-          type="button"
-          class="rl-btn"
-          data-reel-prev
-          aria-label="Previous frame"
-          disabled
-        >
+        <button type="button" class="rl-btn" data-reel-prev aria-label="Previous frame" disabled>
           Previous
         </button>
-        <button
-          type="button"
-          class="rl-btn"
-          data-reel-next
-          aria-label="Next frame"
-        >
+        <button type="button" class="rl-btn" data-reel-next aria-label="Next frame">
           Next
         </button>
       </div>
@@ -69,9 +58,7 @@ const dateLabel = date.toLocaleDateString("en-GB", {
         <span class="rl-hint-key">
           Left and right arrow keys move the strip while it has focus.
         </span>
-        <span class="rl-hint-touch">
-          Swipe the strip, or use Previous and Next.
-        </span>
+        <span class="rl-hint-touch">Swipe the strip, or use Previous and Next.</span>
       </p>
     </div>
   </div>
@@ -107,11 +94,7 @@ const dateLabel = date.toLocaleDateString("en-GB", {
     --rl-focus: var(--accent);
     --rl-pad: clamp(16px, 3vw, 40px);
     --rl-edge: 1480px;
-    --rl-slide: min(
-      80vw,
-      var(--rl-edge),
-      max(280px, calc((100vh - 310px) * 16 / 9))
-    );
+    --rl-slide: min(80vw, var(--rl-edge), max(280px, calc((100vh - 310px) * 16 / 9)));
 
     flex: 1 1 auto;
     display: flex;
@@ -129,11 +112,7 @@ const dateLabel = date.toLocaleDateString("en-GB", {
 
   @supports (height: 100svh) {
     .reel-page {
-      --rl-slide: min(
-        80vw,
-        var(--rl-edge),
-        max(280px, calc((100svh - 310px) * 16 / 9))
-      );
+      --rl-slide: min(80vw, var(--rl-edge), max(280px, calc((100svh - 310px) * 16 / 9)));
     }
   }
 
@@ -141,11 +120,7 @@ const dateLabel = date.toLocaleDateString("en-GB", {
      controls fit between the site chrome without scrolling. */
   @supports (container-type: size) {
     .reel-page {
-      --rl-slide: min(
-        80vw,
-        var(--rl-edge),
-        max(280px, calc((100cqh - 120px) * 16 / 9))
-      );
+      --rl-slide: min(80vw, var(--rl-edge), max(280px, calc((100cqh - 120px) * 16 / 9)));
     }
   }
 
@@ -409,13 +384,9 @@ const dateLabel = date.toLocaleDateString("en-GB", {
   const root = document.querySelector<HTMLElement>("[data-reel]");
   const strip = root?.querySelector<HTMLElement>("[data-reel-strip]");
 
-  const slides = root
-    ? Array.from(root.querySelectorAll<HTMLElement>("[data-reel-slide]"))
-    : [];
+  const slides = root ? Array.from(root.querySelectorAll<HTMLElement>("[data-reel-slide]")) : [];
 
-  const links = slides.map((slide) =>
-    slide.querySelector<HTMLAnchorElement>("[data-reel-link]"),
-  );
+  const links = slides.map((slide) => slide.querySelector<HTMLAnchorElement>("[data-reel-link]"));
 
   const prev = root?.querySelector<HTMLButtonElement>("[data-reel-prev]");
   const next = root?.querySelector<HTMLButtonElement>("[data-reel-next]");
@@ -506,7 +477,9 @@ const dateLabel = date.toLocaleDateString("en-GB", {
     };
 
     const endProgrammatic = () => {
-      if (!programmatic) {return;}
+      if (!programmatic) {
+        return;
+      }
 
       programmatic = false;
       window.clearTimeout(programmaticTimer);
@@ -565,8 +538,7 @@ const dateLabel = date.toLocaleDateString("en-GB", {
       go(current + delta, !reduced(), moveFocus);
     };
 
-    const focusIsInStrip = () =>
-      anchors.some((anchor) => anchor === document.activeElement);
+    const focusIsInStrip = () => anchors.some((anchor) => anchor === document.activeElement);
 
     strip.addEventListener(
       "scroll",

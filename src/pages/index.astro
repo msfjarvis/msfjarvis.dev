@@ -14,9 +14,7 @@ const posts = await getCollection("posts", filterDrafts);
 const weeknotes = await getCollection("weeknotes", filterDrafts);
 const notes = await getCollection("notes", filterDrafts);
 
-const recentPosts = posts
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 5);
+const recentPosts = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 5);
 
 const recentWeeknotes = weeknotes
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -28,11 +26,7 @@ const weeknoteCount = weeknotes.length;
 ---
 
 {/* Pass all discovered feeds so the home page advertises every feed on the site */}
-<BaseLayout
-  title={SITE_TITLE}
-  description={SITE_DESCRIPTION}
-  alternateFeeds={feeds}
->
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} alternateFeeds={feeds}>
   <section class="bio">
     <p class="bio-desc">{SITE_DESCRIPTION}</p>
     <ProfileLinks items={profileLinks} />

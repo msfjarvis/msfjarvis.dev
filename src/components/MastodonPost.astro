@@ -16,12 +16,7 @@ const displayTimestamp = new Intl.DateTimeFormat("en-GB", {
 }).format(new Date(status.createdAt));
 ---
 
-<blockquote
-  class="mastodon-post"
-  lang="en"
-  cite={status.canonicalUrl}
-  data-source="fediverse"
->
+<blockquote class="mastodon-post" lang="en" cite={status.canonicalUrl} data-source="fediverse">
   <header class="mastodon-post__author">
     <span class="mastodon-post__name">{status.author.displayName}</span>
     <span class="mastodon-post__account">{status.author.account}</span>
@@ -29,7 +24,9 @@ const displayTimestamp = new Intl.DateTimeFormat("en-GB", {
 
   <div class="mastodon-post__content">
     {status.richParagraphs.map((paragraph) => (
-      <p>{paragraph.map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</p>
+      <p>
+        {paragraph.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+      </p>
     ))}
   </div>
 

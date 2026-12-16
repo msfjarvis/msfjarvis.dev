@@ -16,13 +16,7 @@ interface Props {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const {
-  title,
-  description,
-  image,
-  autoImage = false,
-  alternateFeeds,
-} = Astro.props;
+const { title, description, image, autoImage = false, alternateFeeds } = Astro.props;
 
 const openGraphImage = image
   ? new URL(image, Astro.url)
@@ -74,11 +68,7 @@ const feeds = alternateFeeds ?? [
 <meta name="twitter:image" content={openGraphImage} />
 
 <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
-<script
-  is:inline
-  type="module"
-  src="/pagefind/pagefind-component-ui.js"
-></script>
+<script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>
 <script
   is:inline
   defer
@@ -87,12 +77,7 @@ const feeds = alternateFeeds ?? [
 ></script>
 
 {feeds.map((f) => (
-  <link
-    rel="alternate"
-    type={f.type}
-    title={f.title}
-    href={new URL(f.href, Astro.site)}
-  />
+  <link rel="alternate" type={f.type} title={f.title} href={new URL(f.href, Astro.site)} />
 ))}
 
 <link rel="me" href="https://fantastic.earth/@msfjarvis" />
