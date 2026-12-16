@@ -46,6 +46,7 @@
     "sirv": "^3.0.2"
   },
   "devDependencies": {
+    "@astrojs/compiler-rs": "^0.5.3",
     "@cloudflare/oxlint-config": "^0.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
