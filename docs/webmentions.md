@@ -10,4 +10,4 @@ The Webmentions integration is split into two, incoming and outgoing. The SoT fo
 For local builds, export them before running `npm run build`.
 For hosted deploys, configure them in the provider's build environment/secrets settings.
 
-`wrangler.jsonc`'s `vars` configure Worker runtime bindings and are not available to the Astro build hook that sends Webmentions, hence are not the place to configure these.
+`cloudflare.config.ts` bindings configure the Worker runtime and are not available to the Astro build hook that sends Webmentions, hence are not the place to configure these.

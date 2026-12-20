@@ -1,4 +1,5 @@
 .astro/
+.cloudflare/
 .wrangler/
 dist/
 node_modules/

@@ -10,6 +10,7 @@ export default defineConfig({
     ".agents/**",
     ".astro/**",
     ".wrangler/**",
+    ".cloudflare/**",
     "dist/**",
     "node_modules/**",
     "worker-configuration.d.ts",
