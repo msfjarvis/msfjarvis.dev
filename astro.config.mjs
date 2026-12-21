@@ -1,5 +1,6 @@
 // astro.config.mjs
 // @ts-check
+
 import feedDiscovery from "./src/integrations/feed-discovery.ts";
 import feedMermaidAssets from "./src/integrations/feed-mermaid-assets.ts";
 import opengraphImages from "./src/integrations/opengraph-images.ts";
@@ -12,18 +13,22 @@ import {
   legacyTableAlignment,
   remarkSmartypantsCompatibility,
 } from "./src/satteri/compatibility.ts";
+import {
+  preserveCodeFenceMetadata,
+  restoreCodeFenceMetadata,
+} from "./src/satteri/code-fence-metadata.ts";
 import { markdownImageDimensions, markdownImages } from "./src/satteri/markdown-images.ts";
 import { mermaidDiagrams } from "./src/satteri/mermaid.ts";
 import cloudflare from "@astrojs/cloudflare";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import expressiveCode from "astro-expressive-code";
 import icon from "astro-iconset";
 import { defineConfig } from "astro/config";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import codeblocks from "starlight-codeblocks/astro";
 import { fileURLToPath } from "node:url";
 
 const isDrafts = process.env.INCLUDE_DRAFTS === "true";
@@ -46,8 +51,19 @@ const markdownProcessor = satteri({
       ellipses: true,
     },
   },
-  mdastPlugins: [remarkSmartypantsCompatibility, githubAlerts, mermaidDiagrams],
-  hastPlugins: [footnoteSidenotes, legacyTableAlignment, markdownImageDimensions, markdownImages],
+  mdastPlugins: [
+    remarkSmartypantsCompatibility,
+    githubAlerts,
+    mermaidDiagrams,
+    preserveCodeFenceMetadata,
+  ],
+  hastPlugins: [
+    restoreCodeFenceMetadata,
+    footnoteSidenotes,
+    legacyTableAlignment,
+    markdownImageDimensions,
+    markdownImages,
+  ],
 });
 
 export default defineConfig({
@@ -62,24 +78,27 @@ export default defineConfig({
     processor: markdownProcessor,
   },
   integrations: [
-    expressiveCode({
-      themes: ["catppuccin-latte", "material-theme-darker"],
-      shiki: {
-        bundledLangs: [
-          "astro",
-          "bash",
-          "diff",
-          "groovy",
-          "html",
-          "javascript",
-          "js",
-          "json",
-          "kotlin",
-          "shell",
-          "ts",
-          "tsx",
-          "typescript",
-        ],
+    codeblocks({
+      notation: { comments: { json: ["//"] } },
+      expressiveCode: {
+        themes: ["catppuccin-latte", "material-theme-darker"],
+        shiki: {
+          bundledLangs: [
+            "astro",
+            "bash",
+            "diff",
+            "groovy",
+            "html",
+            "javascript",
+            "js",
+            "json",
+            "kotlin",
+            "shell",
+            "ts",
+            "tsx",
+            "typescript",
+          ],
+        },
       },
     }),
     mdx(),
