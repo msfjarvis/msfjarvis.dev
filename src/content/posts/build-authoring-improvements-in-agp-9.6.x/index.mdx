@@ -23,6 +23,7 @@ Note that this is requiring you to duplicate your AGP version, so if you're usin
 ```json
 {
   "matchDepNames": [
+    // [!callout] Probably obsolete now that KSP uses stable compiler API
     "com.google.devtools.ksp",
     "dev.drewhamilton.poko",
     "com.android.tools.build:gradle",
@@ -42,6 +43,21 @@ Note that this is requiring you to duplicate your AGP version, so if you're usin
 ## Configuring version for built-in Kotlin
 
 Within that same Settings block, you can now specify `kotlinGradlePluginVersion = "2.5.0"` to override the version of the Kotlin plugin applied by AGP. For more details on how version selection works and what ranges are supported, check out the [preview release notes](https://developer.android.com/build/releases/agp-9-6-0-release-notes#specify-kgp-version).
+
+This is another source of duplication that will require some hand-holding with your automated dependency updates tool, here's how I configured Renovate to keep it in sync:
+
+```json
+"customManagers": [
+  {
+    "customType": "regex",
+    "managerFilePatterns": ["/(^|/)settings\\.gradle\\.kts$/"],
+    "matchStrings": ["kotlinGradlePluginVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+    "datasourceTemplate": "maven",
+    "depNameTemplate": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+    "versioningTemplate": "gradle",
+  }
+]
+```
 
 ## Aggregated code coverage reports
 
