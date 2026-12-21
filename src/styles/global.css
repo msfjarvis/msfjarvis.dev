@@ -190,7 +190,7 @@ hr {
 
 code {
   font-family: var(--font-mono);
-  font-size: 1.042em;
+  font-size: 1.042rem;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   border-radius: 4px;
