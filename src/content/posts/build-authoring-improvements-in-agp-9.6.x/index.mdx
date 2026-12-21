@@ -14,7 +14,7 @@ As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plug
 
 ## Configuring SDK levels via Settings plugin
 
-![A Git diff showing the introduction of a `com.android.settings` plugin to settings.gradle.kts and configuring compileSdk/minSdk/targetSdk ](https://media.msfjarvis.dev/content/20261209-144701.webp "[small] Configure once, use forever!")
+![A Git diff showing the introduction of a `com.android.settings` plugin to settings.gradle.kts and configuring compileSdk/minSdk/targetSdk](https://media.msfjarvis.dev/content/20261209-144701.webp "[small] Configure once, use forever!")
 
 A bit self-explanatory; this change allows you to configure your SDK levels centrally in settings.gradle.kts and all your modules will automatically pick it up. Not the biggest win if you were [configuring `CommonExtension` to achieve this](https://github.com/msfjarvis/compose-lobsters/commit/12a181471a1aca966e2f211ec1b97b2708ba634d) but nice to have it be supported in a first-party solution now.
 
@@ -32,10 +32,10 @@ Note that this is requiring you to duplicate your AGP version, so make sure you'
     "/^org\\.jetbrains\\.kotlin[:.]/",
     "org.jetbrains.kotlin.plugin.compose",
     "org.jetbrains.kotlin.plugin.serialization",
-    "com.android.settings",
+    "com.android.settings"
   ],
   "groupName": "Kotlin and AGP",
-  "groupSlug": "kotlin-and-agp",
+  "groupSlug": "kotlin-and-agp"
 }
 ```
 
