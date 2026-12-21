@@ -10,7 +10,7 @@ draft: true
 deleted: false
 ---
 
-As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plugin team is up to and AGP 9.6.x is introducing a lot of cool improvements for how builds are configured and for tests specifically. I'm writing this as of AGP 9.6.0-alpha08 being the current release, things may change by the time it becomes the next stable version.
+As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plugin team is up to and AGP 9.6.x is introducing a lot of quality-of-life improvements for how builds are configured, and especially so for tests. I'm writing this as of AGP 9.6.0-rc01 being the current release, things may change by the time it becomes the next stable version.
 
 ## Configuring SDK levels via Settings plugin
 
@@ -18,7 +18,7 @@ As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plug
 
 A bit self-explanatory; this change allows you to configure your SDK levels centrally in settings.gradle.kts and all your modules will automatically pick it up. Not the biggest win if you were [configuring `CommonExtension` to achieve this](https://github.com/msfjarvis/compose-lobsters/commit/12a181471a1aca966e2f211ec1b97b2708ba634d) but nice to have it be supported in a first-party solution now.
 
-Note that this is requiring you to duplicate your AGP version, so if you're using Renovate make sure you've configured all AGP-related dependency updates to be batched together. If you're using Renovate, here's how you can ensure Kotlin and AGP are updated in lockstep:
+Note that this is requiring you to duplicate your AGP version, so make sure you've configured all AGP-related dependency updates to be batched together. If you're using Renovate, here's how you can achieve this:
 
 ```json
 {
@@ -30,7 +30,6 @@ Note that this is requiring you to duplicate your AGP version, so if you're usin
     "com.android.lint",
     "com.android.test",
     "/^org\\.jetbrains\\.kotlin[:.]/",
-    "org.jetbrains.kotlin:kotlin-gradle-plugin",
     "org.jetbrains.kotlin.plugin.compose",
     "org.jetbrains.kotlin.plugin.serialization",
     "com.android.settings",
@@ -44,7 +43,7 @@ Note that this is requiring you to duplicate your AGP version, so if you're usin
 
 Within that same Settings block, you can now specify `kotlinGradlePluginVersion = "2.5.0"` to override the version of the Kotlin plugin applied by AGP. For more details on how version selection works and what ranges are supported, check out the [preview release notes](https://developer.android.com/build/releases/agp-9-6-0-release-notes#specify-kgp-version).
 
-This is another source of duplication that will require some hand-holding with your automated dependency updates tool, here's how I configured Renovate to keep it in sync:
+This is another source of duplication that will require some hand-holding with your automated dependency updates tool, here's the Renovate snippet:
 
 ```json
 "customManagers": [
