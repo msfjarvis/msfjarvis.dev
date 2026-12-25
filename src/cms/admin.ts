@@ -250,6 +250,12 @@ const config: CmsConfig = {
         },
         { label: "Tags", name: "tags", widget: "list", required: false },
         {
+          label: "Draft",
+          name: "draft",
+          widget: "boolean",
+          required: false,
+        },
+        {
           label: "Deleted",
           name: "deleted",
           widget: "boolean",
