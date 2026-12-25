@@ -6,6 +6,9 @@ tags:
   - "llms"
   - "antigravity"
   - "pi-coding-agent"
+aliases:
+  - "/notes/ditching-openai-codex-for-google-gemini/"
+draft: false
 deleted: false
 ---
 
@@ -23,6 +26,7 @@ Let's set the stage for how I got to this point in the span of mere hours. I men
     ![A square WearOS screenshot showing a purple box with plain text writing out "your balance", the title of the group, and the amount I owed.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/original-owed-balance-widget.webp)
 
     ![A square WearOS screenshot showing an emerald green box with plain text writing out "RECENT EXPENSES", the group name, and two recent transactions.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/original-last-transaction-widget.webp)
+
 </Gallery>
 
 Hardly the pinnacle of UI design, and a very low bar to clear. I armed GPT-6.1-Terra with the [relevant android skills](https://github.com/msfjarvis/spliit-android/commit/764323fd88ff9d0b7ae8c00f68068fefb749bfda) and told it to just align the UI with WearOS and Material 3 design guidelines and the result was somehow worse than this. I then took to Gemini and had Nano Banana generate me this mock up which was exactly what I had in mind.
@@ -32,15 +36,27 @@ Hardly the pinnacle of UI design, and a very low bar to clear. I armed GPT-6.1-T
 GPT-6.1-Terra was unable to make anything remotely close to this mockup so I switched to DeepSeek v4.1 Flash 1214 which got to this state before I told it to stop.
 
 <Gallery>
-    ![A square WearOS screenshot showing a dark rounded box titled "Recent expenses" where the curved "RECENT SPLITS" header is partially cut off behind the top "Blue Bottle" card and the "+$12.00" and "-$28.40" amounts are clipped on the right edge above a "View all transactions" button.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gpt-deepseek-last-transaction-widget.webp)
-    ![A square WearOS screenshot showing a dark rounded box titled "Your balance" with a small "SK" badge and "SARAH K.", "+$42.50", "You are owed", a "Settle up" button, a "+" button, and a partial green progress arc along the left side.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gpt-deepseek-owed-balance-widget.webp)
+  ![A square WearOS screenshot showing a dark rounded box titled "Recent expenses" where the curved
+  "RECENT SPLITS" header is partially cut off behind the top "Blue Bottle" card and the "+$12.00"
+  and "-$28.40" amounts are clipped on the right edge above a "View all transactions"
+  button.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gpt-deepseek-last-transaction-widget.webp)
+  ![A square WearOS screenshot showing a dark rounded box titled "Your balance" with a small "SK"
+  badge and "SARAH K.", "+$42.50", "You are owed", a "Settle up" button, a "+" button, and a partial
+  green progress arc along the left
+  side.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gpt-deepseek-owed-balance-widget.webp)
 </Gallery>
 
 And finally, this is Gemini Neon's first pass at it with nothing extra provided other than "Here's a mockup, create the widgets and previews for a different LLM to integrate into the app".
 
 <Gallery>
-    ![A circular WearOS screenshot with a curved "RECENT SPLITS" header at the top, two pill-shaped expense cards ("Blue Bottle" for "+$12.00" and "Group Dinner" for "-$28.40") with icons, and a "View all transactions" button at the bottom.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gemini-neon-last-transaction-widget.webp)
-    ![A circular WearOS screenshot with an avatar and curved "SARAH K." header at the top, a large green "+$42.50" balance above "Sarah owes you", a "Settle up" button, a "+" button at the bottom, and green progress arcs along both sides.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gemini-neon-owed-balance-widget.webp)
+  ![A circular WearOS screenshot with a curved "RECENT SPLITS" header at the top, two pill-shaped
+  expense cards ("Blue Bottle" for "+$12.00" and "Group Dinner" for "-$28.40") with icons, and a
+  "View all transactions" button at the
+  bottom.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gemini-neon-last-transaction-widget.webp)
+  ![A circular WearOS screenshot with an avatar and curved "SARAH K." header at the top, a large
+  green "+$42.50" balance above "Sarah owes you", a "Settle up" button, a "+" button at the bottom,
+  and green progress arcs along both
+  sides.](https://media.msfjarvis.dev/content/notes/leaving-behind-openai-codex-for-google-gemini/gemini-neon-owed-balance-widget.webp)
 </Gallery>
 
 So now I have an Antigravity subscription :)
