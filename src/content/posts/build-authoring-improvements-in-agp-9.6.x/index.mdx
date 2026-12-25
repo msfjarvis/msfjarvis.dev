@@ -10,11 +10,11 @@ draft: true
 deleted: false
 ---
 
-As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plugin team is up to and AGP 9.6.x is introducing a lot of quality-of-life improvements for how builds are configured, and especially so for tests. I'm writing this as of AGP 9.6.0-rc01 being the current release, things may change by the time it becomes the next stable version.
+As a card carrying member of the Gradle fan club I love keeping up with what the Android Gradle Plugin team is up to and AGP 9.6.x is introducing a lot of quality-of-life improvements for how builds are configured, especially so for tests. I'm writing this as of AGP 9.6.0-rc01 being the latest release so hopefully nothing changes drastically by the time this goes stable.
 
 ## Configuring SDK levels via Settings plugin
 
-```diff
+```diff lang="kotlin" title="settings.gradle.kts"
 -plugins { id("com.gradle.develocity") version "4.6.1" }
 +plugins {
 +  // Remember to bump in libs.versions.toml!
@@ -35,7 +35,7 @@ A bit self-explanatory; this change allows you to configure your SDK levels cent
 
 Note that this is requiring you to duplicate your AGP version, so make sure you've configured all AGP-related dependency updates to be batched together. If you're using Renovate, here's how you can achieve this:
 
-```json
+```json title="renovate.json5"
 {
   "matchDepNames": [
     // [!callout] Probably obsolete now that KSP uses stable compiler API
@@ -55,7 +55,7 @@ Note that this is requiring you to duplicate your AGP version, so make sure you'
 
 ## Configuring version for built-in Kotlin
 
-```diff
+```diff lang="kotlin" title="settings.gradle.kts"
  android {
 +  // Remember to bump in libs.versions.toml!
 +  kotlinGradlePluginVersion = "2.5.0"
@@ -68,7 +68,7 @@ Within that same Settings block, you can now specify `kotlinGradlePluginVersion 
 
 This is another source of duplication that will require some hand-holding with your automated dependency updates tool, here's the Renovate snippet:
 
-```json
+```json title="renovate.json5"
 "customManagers": [
   {
     "customType": "regex",
@@ -83,7 +83,8 @@ This is another source of duplication that will require some hand-holding with y
 
 When your applied plugin and the version in `settings.gradle.kts` differ, you will get a nice warning in your build log to notify you of it so this should be hard to miss either way.
 
-```
+```sh frame="none" wrap
+> Configuring project: app
 Plugin 'org.jetbrains.kotlin.plugin.compose' version '2.5.0' was overridden to '2.5.20-Beta1' by android.kotlinGradlePluginVersion in settings.
 Plugin 'org.jetbrains.kotlin.plugin.serialization' version '2.5.0' was overridden to '2.5.20-Beta1' by android.kotlinGradlePluginVersion in settings.
 ```
@@ -100,7 +101,7 @@ Set `android.experimental.testOptions.enableMarkdownReport=true` in your `gradle
 
 [Test Suites](https://developer.android.com/studio/preview/test-suites) are an in-development feature to enable organizing tests in a more flexible manner than the current restricted set of unit tests in `test` and instrumentation tests in `androidTest`. AGP ships built-in support for a [screenshot testing test suite](https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites) as well as one for [backup and restore](https://developer.android.com/studio/preview/backup-restore-testing), and you can create more of your own very easily.
 
-```kotlin
+```kotlin title="build.gradle.kts"
 android.testOptions.customSuites {
   create("resourceSuite") {
     // [!callout] Run only against specific variants
@@ -124,3 +125,7 @@ android.testOptions.customSuites {
   }
 }
 ```
+
+<hr />
+
+And that's the quick rundown of everything I noticed in the new release! Let me know on [Mastodon](https://fantastic.earth/@msfjarvis) or over e-mail if I missed anything.
