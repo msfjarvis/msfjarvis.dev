@@ -1,8 +1,8 @@
 ---
 title: "Build authoring improvements in AGP 9.6.x"
-date: "2026-12-09T14:04:00+05:30"
-lastmod: "2026-12-09T14:04:00+05:30"
-summary: "The one time centralization is cool!"
+date: "2026-12-25T23:22:00+07:00"
+lastmod: "2026-12-25T23:22:00+07:00"
+summary: "Quality of life improvements all around!"
 tags:
   - "gradle"
   - "android"
@@ -14,7 +14,22 @@ As a bonafide Gradle enjoyer I love keeping up with what the Android Gradle Plug
 
 ## Configuring SDK levels via Settings plugin
 
-![A Git diff showing the introduction of a `com.android.settings` plugin to settings.gradle.kts and configuring compileSdk/minSdk/targetSdk](https://media.msfjarvis.dev/content/20261209-144701.webp "[small] Configure once, use forever!")
+```diff
+-plugins { id("com.gradle.develocity") version "4.6.1" }
++plugins {
++  // Remember to bump in libs.versions.toml!
++  id("com.android.settings") version "9.6.0-rc01"
++  id("com.gradle.develocity") version "4.6.1"
++}
++
++android {
++  compileSdk {
++    version = release(37) { minorApiLevel = 2 }
++  }
++  minSdk { version = release(28) }
++  targetSdk { version = release(37) }
++}
+```
 
 A bit self-explanatory; this change allows you to configure your SDK levels centrally in settings.gradle.kts and all your modules will automatically pick it up. Not the biggest win if you were [configuring `CommonExtension` to achieve this](https://github.com/msfjarvis/compose-lobsters/commit/12a181471a1aca966e2f211ec1b97b2708ba634d) but nice to have it be supported in a first-party solution now.
 
@@ -25,7 +40,6 @@ Note that this is requiring you to duplicate your AGP version, so make sure you'
   "matchDepNames": [
     // [!callout] Probably obsolete now that KSP uses stable compiler API
     "com.google.devtools.ksp",
-    "dev.drewhamilton.poko",
     "com.android.tools.build:gradle",
     "com.android.lint",
     "com.android.test",
@@ -40,6 +54,15 @@ Note that this is requiring you to duplicate your AGP version, so make sure you'
 ```
 
 ## Configuring version for built-in Kotlin
+
+```diff
+ android {
++  // Remember to bump in libs.versions.toml!
++  kotlinGradlePluginVersion = "2.5.0"
+   compileSdk {
+     version = release(37) { minorApiLevel = 2 }
+   }
+```
 
 Within that same Settings block, you can now specify `kotlinGradlePluginVersion = "2.5.0"` to override the version of the Kotlin plugin applied by AGP. For more details on how version selection works and what ranges are supported, check out the [preview release notes](https://developer.android.com/build/releases/agp-9-6-0-release-notes#specify-kgp-version).
 
@@ -58,7 +81,12 @@ This is another source of duplication that will require some hand-holding with y
 ]
 ```
 
-Thankfully when your applied plugin and the version in `settings.gradle.kts` differ, you will get a nice warning in your build log to notify you of it so this should be hard to miss either way.
+When your applied plugin and the version in `settings.gradle.kts` differ, you will get a nice warning in your build log to notify you of it so this should be hard to miss either way.
+
+```
+Plugin 'org.jetbrains.kotlin.plugin.compose' version '2.5.0' was overridden to '2.5.20-Beta1' by android.kotlinGradlePluginVersion in settings.
+Plugin 'org.jetbrains.kotlin.plugin.serialization' version '2.5.0' was overridden to '2.5.20-Beta1' by android.kotlinGradlePluginVersion in settings.
+```
 
 ## Aggregated code coverage reports
 
@@ -75,23 +103,23 @@ Set `android.experimental.testOptions.enableMarkdownReport=true` in your `gradle
 ```kotlin
 android.testOptions.customSuites {
   create("resourceSuite") {
-    // Run only against specific variants
+    // [!callout] Run only against specific variants
     targetVariants += "fossDebug"
     hostJar {
       // [!callout] You can make resources accessible in the test!
       enableAndroidResources = true
-      // Test dependencies go here
+      // [!callout] Test dependencies go here
       dependencies {
         implementation(libs.junit.jupiter.api)
       }
     }
-    // Test engine dependencies go here
+    // [!callout] Test engine dependencies go here
     useJunitEngine {
       includeEngines += "junit-jupiter"
       enginesDependencies.add(libs.junit.jupiter.engine)
       enginesDependencies.add(libs.junit.jupiter.launcher)
     }
-    // Add to the default test suite target so it is included in check tasks
+    // [!callout] Add to the default test suite target so it is included in check tasks
     targets { create("default") }
   }
 }
