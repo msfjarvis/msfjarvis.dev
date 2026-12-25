@@ -16,7 +16,7 @@ const notes = await getCollection("notes", filterDrafts);
 
 const recentPosts = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 5);
 
-const recentWeeknotes = weeknotes
+const recentNotes = notes
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 5);
 
@@ -72,12 +72,12 @@ const weeknoteCount = weeknotes.length;
       </div>
       <div class="recent-col">
         <h2 class="section-heading">
-          <a href="/weeknotes">Weeknotes</a>
+          <a href="/notes">Notes</a>
         </h2>
         <ul>
-          {recentWeeknotes.map((note) => (
+          {recentNotes.map((note) => (
             <li class="post-row">
-              <a href={`/weeknotes/${note.id}/`} class="post-title">
+              <a href={`/notes/${note.id}/`} class="post-title">
                 {note.data.title}
               </a>
               <span class="post-date">
