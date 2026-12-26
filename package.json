@@ -23,7 +23,8 @@
     "serve": "astro dev",
     "test": "node --test ./**/*.test.ts scripts/*.test.mjs",
     "types": "cf workers types",
-    "deploy": "cf deploy --prebuilt"
+    "deploy": "cf deploy --prebuilt",
+    "deploy:drafts": "INCLUDE_DRAFTS=true cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
