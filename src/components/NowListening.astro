@@ -1,11 +1,11 @@
 <now-listening>
   <p class="label">
-    <span aria-hidden="true">♪</span> Now listening
+    <span aria-hidden="true">♪</span> <span data-label>Now listening</span>
   </p>
   <p class="detail" data-detail>
     Loading listening status…
   </p>
-  <noscript>Enable JavaScript to see the current track.</noscript>
+  <noscript>Enable JavaScript to see the current or last played track.</noscript>
 </now-listening>
 
 <style>
@@ -28,9 +28,15 @@
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
+
+  .spotify-link {
+    white-space: nowrap;
+  }
 </style>
 
 <script>
+  import type { ListeningTrack, NowListening } from "../lib/now-listening";
+
   class NowListeningElement extends HTMLElement {
     private timer: ReturnType<typeof setTimeout> | undefined;
     private controller: AbortController | undefined;
@@ -58,12 +64,36 @@
       this.controller?.abort();
     }
 
+    private renderTrack(detail: Element, track: ListeningTrack) {
+      const summary = `${track.title} — ${track.artist}${track.album ? ` · ${track.album}` : ""}`;
+
+      if (track.url?.startsWith("https://")) {
+        const link = document.createElement("a");
+        link.href = track.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "spotify-link";
+        link.textContent = "Spotify ↗";
+
+        detail.replaceChildren(document.createTextNode(`${summary} · `), link);
+      } else {
+        detail.textContent = summary;
+      }
+    }
+
     private async refresh() {
       clearTimeout(this.timer);
       this.controller?.abort();
       const controller = new AbortController();
       this.controller = controller;
+      const label = this.querySelector("[data-label]");
       const detail = this.querySelector("[data-detail]");
+
+      const setLabel = (text: string) => {
+        if (label) {
+          label.textContent = text;
+        }
+      };
 
       try {
         const response = await fetch("/api/now-listening.json", { signal: controller.signal });
@@ -72,15 +102,24 @@
           throw new Error("Unavailable");
         }
 
-        const data = await response.json();
+        /* SAFETY: /api/now-listening.json returns a server-validated NowListening payload. */
+        const data = (await response.json()) as NowListening;
 
         if (detail) {
-          detail.textContent = data.playing
-            ? `${data.title} — ${data.artist}${data.album ? ` · ${data.album}` : ""}`
-            : "Not listening right now.";
+          if (data.playing) {
+            setLabel("Now listening");
+            this.renderTrack(detail, data);
+          } else if (data.lastPlayed) {
+            setLabel("Last played");
+            this.renderTrack(detail, data.lastPlayed);
+          } else {
+            setLabel("Now listening");
+            detail.textContent = "Not listening right now.";
+          }
         }
       } catch {
         if (!controller.signal.aborted && detail) {
+          setLabel("Now listening");
           detail.textContent = "Listening status unavailable.";
         }
       } finally {
