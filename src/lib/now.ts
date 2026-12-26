@@ -3,10 +3,7 @@ import { z } from "astro/zod";
 export const nowEntrySchema = z.object({
   section: z.string().min(1),
   text: z.string(),
-  updated: z
-    .iso
-    .date()
-    .optional(),
+  updated: z.iso.date().optional(),
 });
 
 export const nowFileSchema = z.array(nowEntrySchema);
