@@ -65,7 +65,7 @@
     }
 
     private renderTrack(detail: Element, track: ListeningTrack) {
-      const summary = `${track.title} — ${track.artist}${track.album ? ` · ${track.album}` : ""}`;
+      const summary = `${track.title} — ${track.artist}`;
 
       if (track.url?.startsWith("https://")) {
         const link = document.createElement("a");
