@@ -148,14 +148,6 @@ for (const entry of streamEntries) {
   groupedMonths.set(key, bucket);
 }
 
-const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
-  { id: "all", label: "all" },
-  { id: "post", label: "posts" },
-  { id: "note", label: "notes" },
-  { id: "weeknote", label: "weeknotes" },
-  { id: "book", label: "books" },
-  { id: "game", label: "games" },
-];
 ---
 
 {/* Pass all discovered feeds so the home page advertises every feed on the site */}
@@ -206,19 +198,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
       <NowListening />
     </div>
   </section>
-
-  <div class="stream-filters" role="group" aria-label="Filter timeline by type">
-    {filterKinds.map((filter) => (
-      <button
-        type="button"
-        class:list={["filter-pill", { active: filter.id === "all" }]}
-        data-stream-filter={filter.id}
-        aria-pressed={filter.id === "all" ? "true" : "false"}
-      >
-        {filter.label}
-      </button>
-    ))}
-  </div>
 
   <div class="stream-timeline">
     {pinnedBooks.length > 0 && (
@@ -366,36 +345,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
     <a href="/games">games ({games.length})</a>
   </nav>
 </BaseLayout>
-
-<script>
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stream-filter]"));
-  const items = Array.from(document.querySelectorAll<HTMLElement>("[data-stream-item]"));
-  const months = Array.from(document.querySelectorAll<HTMLElement>("[data-stream-month]"));
-
-  function applyFilter(selected: string) {
-    for (const button of buttons) {
-      const isSelected = button.dataset.streamFilter === selected;
-      button.classList.toggle("active", isSelected);
-      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
-    }
-
-    for (const item of items) {
-      const visible = selected === "all" || item.dataset.streamItem === selected;
-      item.hidden = !visible;
-    }
-
-    for (const month of months) {
-      const hasVisible = month.querySelector("[data-stream-item]:not([hidden])") !== null;
-      month.hidden = !hasVisible;
-    }
-  }
-
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      applyFilter(button.dataset.streamFilter ?? "all");
-    });
-  }
-</script>
 
 <style>
   .desk-intro {
