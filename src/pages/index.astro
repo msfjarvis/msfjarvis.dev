@@ -1,12 +1,12 @@
 ---
 import { getCollection } from "astro:content";
-import FormattedDate from "@components/FormattedDate.astro";
 import NowListening from "@components/NowListening.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { AUTHOR_EMAIL, AUTHOR_NAME, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { profileLinks } from "../data/profile-links";
-import { orderBooks, partitionBooks } from "../lib/books";
+import { partitionBooks } from "../lib/books";
 import { getCdnImageSize } from "../lib/cdn-image-size";
+import { extractLeadParagraphs } from "../lib/excerpt";
 import { parseNowSource } from "../lib/now-parser";
 import { filterDrafts } from "../utils";
 import { feeds } from "virtual:site-feeds";
@@ -14,36 +14,33 @@ import nowRaw from "./now.mdx?raw";
 
 export const prerender = true;
 
-const posts = (await getCollection("posts", filterDrafts)).sort(
-  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
-);
+type StreamKind = "post" | "note" | "weeknote" | "book" | "game";
 
-const notes = (await getCollection("notes", filterDrafts)).sort(
-  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
-);
+interface StreamEntry {
+  kind: StreamKind;
+  date: Date;
+  href: string;
+  title: string;
+  summary?: string;
+  tags?: Array<string>;
+  bookAuthors?: Array<string>;
+  bookCover?: string;
+  bookCoverAlt?: string;
+  bookVerb?: string;
+  bookReview?: string;
+  gameCover?: string;
+  gameWidth?: number;
+  gameHeight?: number;
+}
 
-const weeknotes = (await getCollection("weeknotes", filterDrafts)).sort(
-  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
-);
-
+const posts = await getCollection("posts", filterDrafts);
+const notes = await getCollection("notes", filterDrafts);
+const weeknotes = await getCollection("weeknotes", filterDrafts);
 const books = await getCollection("books");
+const games = await getCollection("games");
 
-const games = (await getCollection("games")).sort(
-  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
-);
-
-const recentPosts = posts.slice(0, 4);
-const recentNotes = notes.slice(0, 4);
-const recentWeeknotes = weeknotes.slice(0, 4);
-const recentBooks = orderBooks(books).slice(0, 4);
-
-const { currentlyReading, finishedReading } = partitionBooks(books);
-const featuredBooks = currentlyReading.length > 0 ? currentlyReading : finishedReading.slice(0, 1);
-const isCurrentlyReading = currentlyReading.length > 0;
-
-const latestWeeknote = weeknotes[0];
-const latestGame = games[0];
-const latestGameSize = latestGame ? await getCdnImageSize(latestGame.data.cover) : undefined;
+const { currentlyReading } = partitionBooks(books);
+const activeBook = currentlyReading[0];
 
 const nowPage = parseNowSource(nowRaw);
 
@@ -51,27 +48,110 @@ const deskNowSections = nowPage.sections.filter(
   (section) => section.heading.toLowerCase() !== "reading",
 );
 
-function shelfLabel(shelf: "read" | "reading" | "stopped-reading" | "want-to-read"): string {
+const gameSizes = new Map(
+  await Promise.all(
+    games.map(async (game) => [game.id, await getCdnImageSize(game.data.cover)] as const),
+  ),
+);
+
+function shelfVerb(shelf: "read" | "reading" | "stopped-reading" | "want-to-read"): string {
   if (shelf === "reading") {
-    return "Reading";
+    return "Started reading";
   }
 
   if (shelf === "stopped-reading") {
-    return "Stopped";
-  }
-
-  if (shelf === "want-to-read") {
-    return "Want to read";
+    return "Stopped reading";
   }
 
   return "Finished";
 }
 
-const feedTabs = [
-  { id: "posts", label: "posts", count: posts.length },
-  { id: "notes", label: "notes", count: notes.length },
-  { id: "weeknotes", label: "weeknotes", count: weeknotes.length },
-  { id: "books", label: "books", count: books.length },
+const allEntries: Array<StreamEntry> = [
+  ...posts.map((post) => ({
+    kind: "post" as const,
+    date: post.data.date,
+    href: `/posts/${post.id}/`,
+    title: post.data.title,
+    summary: post.data.summary ?? extractLeadParagraphs(post.body, 1, 180)[0],
+    tags: post.data.tags.slice(0, 3),
+  })),
+  ...notes.map((note) => ({
+    kind: "note" as const,
+    date: note.data.date,
+    href: `/notes/${note.id}/`,
+    title: note.data.title,
+    summary: note.data.summary ?? extractLeadParagraphs(note.body, 1, 180)[0],
+  })),
+  ...weeknotes.map((weeknote) => ({
+    kind: "weeknote" as const,
+    date: weeknote.data.date,
+    href: `/weeknotes/${weeknote.id}/`,
+    title: weeknote.data.title,
+    summary: weeknote.data.summary,
+  })),
+  ...games.map((game) => {
+    const size = gameSizes.get(game.id);
+
+    return {
+      kind: "game" as const,
+      date: game.data.date,
+      href: `/games/${game.id}/`,
+      title: game.data.title,
+      summary: game.data.subtitle,
+      gameCover: game.data.cover,
+      gameWidth: size?.width,
+      gameHeight: size?.height,
+    };
+  }),
+  ...books
+    .filter((book) => Boolean(book.data.readingLastReadAt))
+    .map((book) => ({
+      kind: "book" as const,
+      date: new Date(book.data.readingLastReadAt ?? 0),
+      href: `/reading/${book.id}/`,
+      title: book.data.bookTitle,
+      bookAuthors: book.data.bookAuthors,
+      bookCover: book.data.bookCover,
+      bookCoverAlt: book.data.bookCoverAlt,
+      bookVerb: shelfVerb(book.data.readingShelf),
+      bookReview: extractLeadParagraphs(book.body, 1, 200)[0],
+    })),
+];
+
+const streamEntries = allEntries
+  .sort((left, right) => right.date.getTime() - left.date.getTime())
+  .slice(0, 32);
+
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+});
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "2-digit",
+});
+
+const groupedMonths = new Map<string, Array<StreamEntry>>();
+
+for (const entry of streamEntries) {
+  const key = monthFormatter.format(entry.date);
+  const bucket = groupedMonths.get(key) ?? [];
+  bucket.push(entry);
+  groupedMonths.set(key, bucket);
+}
+
+const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number }> = [
+  { id: "all", label: "all", count: streamEntries.length },
+  { id: "post", label: "posts", count: streamEntries.filter((e) => e.kind === "post").length },
+  { id: "note", label: "notes", count: streamEntries.filter((e) => e.kind === "note").length },
+  {
+    id: "weeknote",
+    label: "weeknotes",
+    count: streamEntries.filter((e) => e.kind === "weeknote").length,
+  },
+  { id: "book", label: "books", count: streamEntries.filter((e) => e.kind === "book").length },
+  { id: "game", label: "games", count: streamEntries.filter((e) => e.kind === "game").length },
 ];
 ---
 
@@ -80,16 +160,25 @@ const feedTabs = [
   <section class="desk-intro">
     <p class="eyebrow">{AUTHOR_NAME} · Bangalore, India</p>
     <p class="bio-desc">{SITE_DESCRIPTION}</p>
-    <nav class="inline-links" aria-label="Elsewhere and profile">
-      {profileLinks.map((link) => (
-        <a href={link.href} target="_blank" rel="noopener noreferrer">
-          {link.label}
+    <div class="masthead-row">
+      <nav class="inline-links" aria-label="Elsewhere and profile">
+        {profileLinks.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label}
+          </a>
+        ))}
+        <a href="/about">about</a>
+        <a href="/uses">uses</a>
+        <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
+        <a href="/rss.xml">rss</a>
+      </nav>
+      {activeBook && (
+        <a href={`/reading/${activeBook.id}/`} class="reading-pill">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span class="pill-text">Reading {activeBook.data.bookTitle}</span>
         </a>
-      ))}
-      <a href="/about">about</a>
-      <a href="/uses">uses</a>
-      <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
-    </nav>
+      )}
+    </div>
   </section>
 
   <section class="now-panel" aria-labelledby="now-heading">
@@ -104,6 +193,7 @@ const feedTabs = [
         </a>
       </div>
     </div>
+
     <div class="now-sections">
       {deskNowSections.map((section) => (
         <div class="now-item">
@@ -118,361 +208,184 @@ const feedTabs = [
         </div>
       ))}
     </div>
+
+    <div class="now-listening-bar">
+      <NowListening />
+    </div>
   </section>
 
-  <section class="desk-feed" aria-labelledby="recent-heading">
-    <div class="feed-bar">
-      <h2 id="recent-heading" class="kicker">
-        Latest
-      </h2>
-      <div class="feed-pills" role="tablist" aria-label="Choose a collection">
-        {feedTabs.map((tab, index) => (
-          <button
-            type="button"
-            role="tab"
-            id={`tab-${tab.id}`}
-            aria-controls={`panel-${tab.id}`}
-            aria-selected={index === 0 ? "true" : "false"}
-            tabindex={index === 0 ? 0 : -1}
-            class:list={["filter-pill", { active: index === 0 }]}
-            data-desk-tab={tab.id}
-          >
-            {tab.label}
-            <span class="filter-count">{tab.count}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+  <div class="stream-filters" role="group" aria-label="Filter timeline by type">
+    {filterKinds.map((filter) => (
+      <button
+        type="button"
+        class:list={["filter-pill", { active: filter.id === "all" }]}
+        data-stream-filter={filter.id}
+        aria-pressed={filter.id === "all" ? "true" : "false"}
+      >
+        {filter.label}
+        <span class="filter-count">{filter.count}</span>
+      </button>
+    ))}
+  </div>
 
-    <div
-      id="panel-posts"
-      role="tabpanel"
-      aria-labelledby="tab-posts"
-      class="feed-panel"
-      data-desk-panel="posts"
-    >
-      <ul class="entry-list">
-        {recentPosts.map((post) => (
-          <li class="entry-row">
-            <div class="entry-top">
-              <a href={`/posts/${post.id}/`} class="entry-title">
-                {post.data.title}
-              </a>
-              <span class="entry-date">
-                <FormattedDate date={post.data.date} />
-              </span>
-            </div>
-            {post.data.summary && <p class="entry-summary">{post.data.summary}</p>}
-          </li>
-        ))}
-      </ul>
-      <div class="panel-footer">
-        <a href="/posts" class="panel-link">
-          All {posts.length} posts →
-        </a>
-      </div>
-    </div>
+  <div class="stream-timeline">
+    {Array.from(groupedMonths.entries()).map(([monthLabel, entries]) => (
+      <section class="month-group" data-stream-month>
+        <h2 class="month-heading">{monthLabel}</h2>
+        <ol class="month-list">
+          {entries.map((entry) => (
+            <li class="stream-item" data-stream-item={entry.kind}>
+              <div class="item-meta">
+                <time datetime={entry.date.toISOString()} class="item-date">
+                  {dayFormatter.format(entry.date)}
+                </time>
+                <span class:list={["item-kind", `kind-${entry.kind}`]}>{entry.kind}</span>
+              </div>
 
-    <div
-      id="panel-notes"
-      role="tabpanel"
-      aria-labelledby="tab-notes"
-      class="feed-panel"
-      data-desk-panel="notes"
-      hidden
-    >
-      <ul class="entry-list">
-        {recentNotes.map((note) => (
-          <li class="entry-row">
-            <div class="entry-top">
-              <a href={`/notes/${note.id}/`} class="entry-title">
-                {note.data.title}
-              </a>
-              <span class="entry-date">
-                <FormattedDate date={note.data.date} />
-              </span>
-            </div>
-            {note.data.summary && <p class="entry-summary">{note.data.summary}</p>}
-          </li>
-        ))}
-      </ul>
-      <div class="panel-footer">
-        <a href="/notes" class="panel-link">
-          All {notes.length} notes →
-        </a>
-      </div>
-    </div>
-
-    <div
-      id="panel-weeknotes"
-      role="tabpanel"
-      aria-labelledby="tab-weeknotes"
-      class="feed-panel"
-      data-desk-panel="weeknotes"
-      hidden
-    >
-      <ul class="entry-list">
-        {recentWeeknotes.map((entry) => (
-          <li class="entry-row">
-            <div class="entry-top">
-              <a href={`/weeknotes/${entry.id}/`} class="entry-title">
-                {entry.data.title}
-              </a>
-              <span class="entry-date">
-                <FormattedDate date={entry.data.date} />
-              </span>
-            </div>
-            {entry.data.summary && <p class="entry-summary">{entry.data.summary}</p>}
-          </li>
-        ))}
-      </ul>
-      <div class="panel-footer">
-        <a href="/weeknotes" class="panel-link">
-          All {weeknotes.length} weeknotes →
-        </a>
-      </div>
-    </div>
-
-    <div
-      id="panel-books"
-      role="tabpanel"
-      aria-labelledby="tab-books"
-      class="feed-panel"
-      data-desk-panel="books"
-      hidden
-    >
-      <ul class="entry-list">
-        {recentBooks.map((book) => (
-          <li class="entry-row book-row">
-            <a href={`/reading/${book.id}/`} class="book-row-link">
-              <div class="mini-cover">
-                {book.data.bookCover ? (
-                  <img
-                    src={book.data.bookCover}
-                    alt={book.data.bookCoverAlt || `Cover of ${book.data.bookTitle}`}
-                    width="80"
-                    height="120"
-                    loading="lazy"
-                    decoding="async"
-                  />
+              <div class="item-body">
+                {entry.kind === "book" ? (
+                  <a href={entry.href} class="book-stream-card">
+                    <div class="mini-cover">
+                      {entry.bookCover ? (
+                        <img
+                          src={entry.bookCover}
+                          alt={entry.bookCoverAlt || `Cover of ${entry.title}`}
+                          width="96"
+                          height="144"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span class="mini-placeholder" aria-hidden="true">
+                          {entry.title}
+                        </span>
+                      )}
+                    </div>
+                    <div class="book-stream-text">
+                      <span class="book-stream-headline">
+                        <span class="book-verb">{entry.bookVerb}</span>{" "}
+                        <span class="item-title">{entry.title}</span>
+                      </span>
+                      {entry.bookAuthors && entry.bookAuthors.length > 0 && (
+                        <span class="book-authors">{entry.bookAuthors.join(", ")}</span>
+                      )}
+                      {entry.bookReview && <p class="book-quote">“{entry.bookReview}”</p>}
+                    </div>
+                  </a>
+                ) : entry.kind === "game" ? (
+                  <a href={entry.href} class="game-stream-card">
+                    {entry.gameCover && (
+                      <img
+                        src={entry.gameCover}
+                        alt=""
+                        width={entry.gameWidth}
+                        height={entry.gameHeight}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <span class="item-title">{entry.title}</span>
+                    {entry.summary && <p class="item-summary">{entry.summary}</p>}
+                  </a>
                 ) : (
-                  <span class="mini-placeholder" aria-hidden="true">
-                    {book.data.bookTitle}
-                  </span>
+                  <>
+                    <a href={entry.href} class="item-title">
+                      {entry.title}
+                    </a>
+                    {entry.summary && <p class="item-summary">{entry.summary}</p>}
+                    {entry.tags && entry.tags.length > 0 && (
+                      <div class="item-tags">
+                        {entry.tags.map((tag) => (
+                          <span class="tag-chip">#{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
-              <div class="book-row-body">
-                <div class="entry-top">
-                  <span class="entry-title">{book.data.bookTitle}</span>
-                  {book.data.readingLastReadAt && (
-                    <span class="entry-date">
-                      <FormattedDate date={new Date(book.data.readingLastReadAt)} />
-                    </span>
-                  )}
-                </div>
-                <div class="book-row-sub">
-                  <span class="shelf-tag">{shelfLabel(book.data.readingShelf)}</span>
-                  {book.data.bookAuthors.length > 0 && (
-                    <span class="book-row-author">{book.data.bookAuthors.join(", ")}</span>
-                  )}
-                </div>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="panel-footer">
-        <a href="/reading" class="panel-link">
-          All {books.length} books →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="desk-shelf" aria-label="On the desk">
-    <div class="shelf-pair">
-      <div class="shelf-card shelf-reading">
-        <div class="panel-header">
-          <h2 class="kicker">{isCurrentlyReading ? "Currently reading" : "Last read"}</h2>
-          <a href="/reading" class="panel-link">
-            shelf →
-          </a>
-        </div>
-
-        <ul class="book-stack">
-          {featuredBooks.map((book) => (
-            <li class="desk-book">
-              <a href={`/reading/${book.id}/`} class="desk-book-link">
-                <div class="book-cover-frame">
-                  {book.data.bookCover ? (
-                    <img
-                      src={book.data.bookCover}
-                      alt={book.data.bookCoverAlt || `Cover of ${book.data.bookTitle}`}
-                      width="150"
-                      height="225"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span class="book-placeholder">{book.data.bookTitle}</span>
-                  )}
-                </div>
-                <div class="desk-book-meta">
-                  <span class="desk-book-title">{book.data.bookTitle}</span>
-                  {book.data.bookAuthors.length > 0 && (
-                    <span class="desk-book-author">{book.data.bookAuthors.join(", ")}</span>
-                  )}
-                  {book.data.bookSeries && (
-                    <span class="desk-book-series">
-                      {book.data.bookSeries}
-                      {book.data.bookSeriesNumber ? ` #${book.data.bookSeriesNumber}` : ""}
-                    </span>
-                  )}
-                  {book.data.readingStartedAt && (
-                    <span class="desk-book-started">
-                      started <FormattedDate date={new Date(book.data.readingStartedAt)} />
-                    </span>
-                  )}
-                </div>
-              </a>
             </li>
           ))}
-        </ul>
-      </div>
+        </ol>
+      </section>
+    ))}
+  </div>
 
-      <div class="shelf-card shelf-pulse">
-        <div class="pulse-listening">
-          <NowListening />
-        </div>
-        {latestWeeknote && (
-          <div class="pulse-weeknote">
-            <span class="kicker">Weekly heartbeat</span>
-            <a href={`/weeknotes/${latestWeeknote.id}/`} class="pulse-link">
-              <span class="feature-title">{latestWeeknote.data.title}</span>
-              <span class="entry-date">
-                <FormattedDate date={latestWeeknote.data.date} />
-              </span>
-            </a>
-            {latestWeeknote.data.summary && (
-              <p class="feature-summary">{latestWeeknote.data.summary}</p>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-
-    {latestGame && (
-      <div class="shelf-card shelf-game">
-        <a href={`/games/${latestGame.id}/`} class="game-banner">
-          <div class="game-thumb">
-            <img
-              src={latestGame.data.cover}
-              alt=""
-              width={latestGameSize?.width}
-              height={latestGameSize?.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div class="game-body">
-            <div class="game-meta-top">
-              <span class="kicker">In-game photography</span>
-              <span class="entry-date">
-                <FormattedDate date={latestGame.data.date} />
-              </span>
-            </div>
-            <span class="game-title">{latestGame.data.title}</span>
-            {latestGame.data.subtitle && <p class="feature-summary">{latestGame.data.subtitle}</p>}
-            <span class="game-cta">Open gallery →</span>
-          </div>
-        </a>
-      </div>
-    )}
-  </section>
-
-  <nav class="site-index" aria-label="All site sections">
-    <span class="kicker">Index</span>
-    <div class="index-links">
-      <a href="/posts">posts ({posts.length})</a>
-      <a href="/notes">notes ({notes.length})</a>
-      <a href="/weeknotes">weeknotes ({weeknotes.length})</a>
-      <a href="/reading">reading ({books.length})</a>
-      <a href="/games">games ({games.length})</a>
-      <a href="/now">now</a>
-      <a href="/uses">uses</a>
-      <a href="/about">about</a>
-      <a href="/rss.xml">rss</a>
-    </div>
+  <nav class="archive-footer" aria-label="Full archives">
+    <span class="archive-label">Full archives</span>
+    <a href="/posts">posts ({posts.length})</a>
+    <a href="/notes">notes ({notes.length})</a>
+    <a href="/weeknotes">weeknotes ({weeknotes.length})</a>
+    <a href="/reading">reading ({books.length})</a>
+    <a href="/games">games ({games.length})</a>
   </nav>
 </BaseLayout>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-desk-tab]"));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-desk-panel]"));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stream-filter]"));
+  const items = Array.from(document.querySelectorAll<HTMLElement>("[data-stream-item]"));
+  const months = Array.from(document.querySelectorAll<HTMLElement>("[data-stream-month]"));
 
-  function selectTab(selectedId: string) {
-    for (const tab of tabs) {
-      const isSelected = tab.dataset.deskTab === selectedId;
-      tab.classList.toggle("active", isSelected);
-      tab.setAttribute("aria-selected", isSelected ? "true" : "false");
-      tab.tabIndex = isSelected ? 0 : -1;
+  function applyFilter(selected: string) {
+    for (const button of buttons) {
+      const isSelected = button.dataset.streamFilter === selected;
+      button.classList.toggle("active", isSelected);
+      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
     }
 
-    for (const panel of panels) {
-      panel.hidden = panel.dataset.deskPanel !== selectedId;
+    for (const item of items) {
+      const visible = selected === "all" || item.dataset.streamItem === selected;
+      item.hidden = !visible;
+    }
+
+    for (const month of months) {
+      const hasVisible = month.querySelector("[data-stream-item]:not([hidden])") !== null;
+      month.hidden = !hasVisible;
     }
   }
 
-  for (const [index, tab] of tabs.entries()) {
-    tab.addEventListener("click", () => {
-      selectTab(tab.dataset.deskTab ?? "posts");
-    });
-
-    tab.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
-        return;
-      }
-
-      event.preventDefault();
-      const offset = event.key === "ArrowRight" ? 1 : -1;
-      const next = tabs[(index + offset + tabs.length) % tabs.length];
-
-      if (next) {
-        selectTab(next.dataset.deskTab ?? "posts");
-        next.focus();
-      }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      applyFilter(button.dataset.streamFilter ?? "all");
     });
   }
 </script>
 
 <style>
   .desk-intro {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.15rem;
   }
 
   .eyebrow {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.25rem;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-3);
   }
 
   .bio-desc {
-    margin: 0 0 0.75rem;
-    font-size: 1.22rem;
-    line-height: 1.5;
+    margin: 0 0 0.6rem;
+    font-size: 1.15rem;
+    line-height: 1.48;
     color: var(--text);
-    max-width: 58ch;
+    max-width: 60ch;
+  }
+
+  .masthead-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 1.25rem;
   }
 
   .inline-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1rem;
+    gap: 0.3rem 0.9rem;
     font-family: var(--font-mono);
-    font-size: 0.88rem;
+    font-size: 0.85rem;
   }
 
   .inline-links a {
@@ -485,14 +398,57 @@ const feedTabs = [
     border-bottom-color: var(--accent);
   }
 
+  .reading-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.22rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reading-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pill-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .pill-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .kicker {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-3);
+  }
+
+  .now-panel {
+    margin-bottom: 1.35rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
   }
 
   .panel-header {
@@ -500,7 +456,7 @@ const feedTabs = [
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.55rem;
   }
 
   .panel-meta {
@@ -509,13 +465,13 @@ const feedTabs = [
     align-items: baseline;
     gap: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-3);
   }
 
   .panel-link {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-2);
     border-bottom: none;
     white-space: nowrap;
@@ -525,60 +481,75 @@ const feedTabs = [
     color: var(--accent);
   }
 
-  .now-panel {
-    margin-bottom: 2rem;
-    padding: 1rem 1.25rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 4px;
-  }
-
   .now-sections {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 0.85rem 2rem;
+    gap: 0.6rem 1.75rem;
   }
 
   .now-item h3 {
-    margin: 0 0 0.2rem;
+    margin: 0 0 0.15rem;
     font-family: var(--font-mono);
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     color: var(--accent);
   }
 
   .now-item p {
     margin: 0;
-    font-size: 0.96rem;
-    line-height: 1.58;
+    font-size: 0.91rem;
+    line-height: 1.5;
     color: var(--text-2);
   }
 
-  /* ── Collection switcher (posts / notes / weeknotes / books) ── */
-  .desk-feed {
-    margin-bottom: 2.25rem;
+  .now-listening-bar {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border);
   }
 
-  .feed-bar {
+  .now-listening-bar :global(now-listening) {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem 1rem;
-    margin-bottom: 0.85rem;
+    align-items: baseline;
+    gap: 0.2rem 0.65rem;
+    padding: 0;
+    border-block: none;
   }
 
-  .feed-pills {
+  .now-listening-bar :global(now-listening .label) {
+    margin: 0;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .now-listening-bar :global(now-listening .detail) {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  .now-listening-bar :global(now-listening noscript) {
+    font-size: 0.84rem;
+    color: var(--text-3);
+  }
+
+  .stream-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
+    margin-bottom: 1.45rem;
   }
 
   .filter-pill {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.35rem;
-    padding: 0.32rem 0.72rem;
+    min-height: 2rem;
+    padding: 0.3rem 0.72rem;
     font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--text-2);
@@ -609,69 +580,127 @@ const feedTabs = [
     opacity: 0.78;
   }
 
-  .feed-panel[hidden] {
+  .month-group {
+    margin-bottom: 2.1rem;
+  }
+
+  .month-group[hidden] {
     display: none;
   }
 
-  .entry-list {
+  .month-heading {
+    margin: 0 0 0.7rem;
+    padding-bottom: 0.38rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .month-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--border);
   }
 
-  .entry-row {
-    padding: 0.75rem 0;
+  .stream-item {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    padding: 0.85rem 0;
     border-bottom: 1px solid var(--border);
   }
 
-  .entry-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
+  .stream-item[hidden] {
+    display: none;
   }
 
-  .entry-title {
+  .stream-item:last-child {
+    border-bottom: none;
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding-top: 0.12rem;
+  }
+
+  .item-date {
     font-family: var(--font-mono);
-    font-size: 0.98rem;
+    font-size: 0.8rem;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .item-kind {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.08rem 0.4rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    background: var(--bg-subtle);
+  }
+
+  .kind-post {
+    border-color: var(--accent-subtle);
+    color: var(--accent);
+  }
+
+  .kind-book {
+    border-style: dashed;
+  }
+
+  .item-body {
+    min-width: 0;
+  }
+
+  .item-title {
+    font-family: var(--font-mono);
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 1.38;
+    line-height: 1.35;
     color: var(--text);
     border-bottom: none;
   }
 
-  .entry-title:hover,
-  .book-row-link:hover .entry-title {
+  .item-title:hover,
+  .book-stream-card:hover .item-title,
+  .game-stream-card:hover .item-title {
     color: var(--accent);
   }
 
-  .entry-date {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--text-3);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .entry-summary {
-    margin: 0.25rem 0 0;
-    font-size: 0.92rem;
-    line-height: 1.5;
+  .item-summary {
+    margin: 0.3rem 0 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
     color: var(--text-2);
   }
 
-  .panel-footer {
+  .item-tags {
     display: flex;
-    justify-content: flex-end;
-    padding-top: 0.65rem;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.4rem;
   }
 
-  .book-row-link {
+  .tag-chip {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-3);
+  }
+
+  .book-stream-card {
     display: grid;
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-    gap: 0.85rem;
-    align-items: center;
+    grid-template-columns: 3.1rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
     color: inherit;
     border-bottom: none;
   }
@@ -682,7 +711,7 @@ const feedTabs = [
     border: 1px solid var(--border);
     border-radius: 2px;
     background: var(--bg-subtle);
-    box-shadow: 2px 2px 0 var(--accent-subtle);
+    box-shadow: 2px 3px 0 var(--accent-subtle);
   }
 
   .mini-cover img {
@@ -696,297 +725,106 @@ const feedTabs = [
     display: grid;
     place-items: center;
     height: 100%;
-    padding: 0.15rem;
+    padding: 0.2rem;
     font-family: var(--font-mono);
-    font-size: 0.5rem;
+    font-size: 0.55rem;
     text-align: center;
     color: var(--text-3);
   }
 
-  .book-row-body {
+  .book-stream-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
     min-width: 0;
   }
 
-  .book-row-sub {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.45rem;
-    margin-top: 0.2rem;
-  }
-
-  .shelf-tag {
+  .book-verb {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.05rem 0.4rem;
-    border: 1px solid var(--accent-subtle);
-    border-radius: 3px;
-    color: var(--accent);
-    background: var(--bg-subtle);
+    font-size: 0.85rem;
+    color: var(--text-3);
   }
 
-  .book-row-author {
+  .book-authors {
     font-size: 0.88rem;
     color: var(--text-2);
   }
 
-  /* ── Balanced "On the desk" shelf below writing ── */
-  .desk-shelf {
-    display: grid;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-
-  .shelf-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    align-items: stretch;
-  }
-
-  .shelf-card {
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 1rem 1.15rem;
-    background: var(--bg);
-  }
-
-  .shelf-pulse {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .pulse-listening :global(now-listening) {
-    border-block: none;
-    padding: 0;
-  }
-
-  .pulse-weeknote {
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .pulse-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.65rem;
-    margin-top: 0.35rem;
-    border-bottom: none;
-  }
-
-  .book-stack {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-  }
-
-  .desk-book-link {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 0.95rem;
-    align-items: start;
-    color: inherit;
-    border-bottom: none;
-  }
-
-  .book-cover-frame {
-    position: relative;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    background: var(--bg-subtle);
-    box-shadow: 3px 4px 0 var(--accent-subtle);
-    transition:
-      box-shadow 150ms ease,
-      transform 150ms ease;
-  }
-
-  .book-cover-frame img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .book-placeholder {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    padding: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-align: center;
-    color: var(--text-2);
-  }
-
-  .desk-book-link:hover .book-cover-frame {
-    box-shadow: 5px 6px 0 var(--accent-subtle);
-    transform: translate(-2px, -2px);
-  }
-
-  .desk-book-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
-    min-width: 0;
-  }
-
-  .desk-book-title {
-    font-family: var(--font-mono);
-    font-size: 0.98rem;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--text);
-  }
-
-  .desk-book-link:hover .desk-book-title {
-    color: var(--accent);
-  }
-
-  .desk-book-author {
-    font-size: 0.9rem;
-    color: var(--text-2);
-  }
-
-  .desk-book-series,
-  .desk-book-started {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-3);
-  }
-
-  .feature-title {
-    font-family: var(--font-mono);
-    font-size: 0.94rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .pulse-link:hover .feature-title {
-    color: var(--text);
-  }
-
-  .feature-summary {
-    margin: 0.3rem 0 0;
+  .book-quote {
+    margin: 0.35rem 0 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--accent-subtle);
     font-size: 0.9rem;
     line-height: 1.5;
     color: var(--text-2);
   }
 
-  /* ── Full-width horizontal game photography banner ── */
-  .shelf-game {
-    padding: 0.9rem 1.15rem;
-  }
-
-  .game-banner {
+  .game-stream-card {
     display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    gap: 1.15rem;
-    align-items: center;
+    gap: 0.5rem;
     color: inherit;
     border-bottom: none;
   }
 
-  .game-thumb img {
+  .game-stream-card img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    max-height: 14rem;
     object-fit: cover;
     border: 1px solid var(--border);
-    border-radius: 3px;
+    border-radius: 4px;
     transition: border-color 150ms ease;
   }
 
-  .game-banner:hover .game-thumb img {
+  .game-stream-card:hover img {
     border-color: var(--accent);
   }
 
-  .game-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
-  .game-meta-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .game-title {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .game-banner:hover .game-title {
-    color: var(--accent);
-  }
-
-  .game-cta {
-    margin-top: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--accent);
-  }
-
-  .site-index {
+  .archive-footer {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem 1.25rem;
+    gap: 0.35rem 1rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
-  }
-
-  .index-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.9rem;
     font-family: var(--font-mono);
     font-size: 0.82rem;
   }
 
-  .index-links a {
+  .archive-label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+  }
+
+  .archive-footer a {
     color: var(--text-2);
     border-bottom: none;
   }
 
-  .index-links a:hover {
+  .archive-footer a:hover {
     color: var(--accent);
   }
 
-  @media (max-width: 680px) {
-    .shelf-pair,
-    .game-banner {
+  @media (max-width: 640px) {
+    .now-panel {
+      padding: 0.75rem 0.9rem;
+    }
+
+    .filter-pill {
+      min-height: 2.2rem;
+      padding: 0.35rem 0.78rem;
+    }
+
+    .stream-item {
       grid-template-columns: 1fr;
+      gap: 0.35rem;
+      padding: 0.8rem 0;
     }
 
-    .entry-top {
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .book-cover-frame,
-    .game-thumb img {
-      transition: none;
-    }
-
-    .desk-book-link:hover .book-cover-frame {
-      transform: none;
+    .item-meta {
+      padding-top: 0;
     }
   }
 </style>
