@@ -1,0 +1,18 @@
+import NowContent from "../components/NowContent.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+export const prerender = true;
+
+<BaseLayout title="Now" description="What I'm up to as of now">
+
+This is a [now page](https://nownownow.com/about).
+
+<NowContent>
+
+## Reading
+
+My reading log is now available at [/reading](/reading).
+
+</NowContent>
+
+</BaseLayout>

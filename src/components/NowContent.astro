@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import { getNowContent } from "../lib/now";
+
+const now = getNowContent(await getCollection("now"));
+---
+
+{now.sections.map((section) => (
+  <>
+    <h2>{section.heading}</h2>
+    <Fragment set:html={section.html} />
+  </>
+))}
+
+<slot />
+
+{now.updated && (
+  <p>
+    <small>
+      Last updated: <time datetime={now.updated.iso}>{now.updated.display}</time>
+    </small>
+  </p>
+)}
