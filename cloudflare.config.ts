@@ -18,7 +18,7 @@ export default defineConfig(() => {
       },
       env: {
         SESSION: bindings.kv({ id: "d80e75f48f7d4b4a8e1a4b2429eed8bc" }),
-        VOTES: bindings.kv({}),
+        VOTES: bindings.kv({ id: "65d9985da9e144079a1981c47e073848" }),
         VOTE_VISITOR_RATE_LIMITER: bindings.rateLimit({
           namespace: "197782341",
           simple: { limit: 10, period: 60 },
