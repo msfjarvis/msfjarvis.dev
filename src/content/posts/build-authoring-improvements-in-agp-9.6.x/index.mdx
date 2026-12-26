@@ -69,16 +69,18 @@ Within that same Settings block, you can now specify `kotlinGradlePluginVersion 
 This is another source of duplication that will require some hand-holding with your automated dependency updates tool, here's the Renovate snippet:
 
 ```json title="renovate.json5"
-"customManagers": [
-  {
-    "customType": "regex",
-    "managerFilePatterns": ["/(^|/)settings\\.gradle\\.kts$/"],
-    "matchStrings": ["kotlinGradlePluginVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
-    "datasourceTemplate": "maven",
-    "depNameTemplate": "org.jetbrains.kotlin:kotlin-gradle-plugin",
-    "versioningTemplate": "gradle",
-  }
-]
+{
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)settings\\.gradle\\.kts$/"],
+      "matchStrings": ["kotlinGradlePluginVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+      "versioningTemplate": "gradle"
+    }
+  ]
+}
 ```
 
 When your applied plugin and the version in `settings.gradle.kts` differ, you will get a nice warning in your build log to notify you of it so this should be hard to miss either way.
