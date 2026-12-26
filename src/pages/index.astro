@@ -198,6 +198,15 @@ for (const entry of streamEntries) {
     </div>
   </section>
 
+  <nav class="archive-footer" aria-label="Full archives">
+    <span class="archive-label">Full archives</span>
+    <a href="/posts">posts ({posts.length})</a>
+    <a href="/notes">notes ({notes.length})</a>
+    <a href="/weeknotes">weeknotes ({weeknotes.length})</a>
+    <a href="/reading">reading ({books.length})</a>
+    <a href="/games">games ({games.length})</a>
+  </nav>
+
   <div class="stream-timeline">
     {pinnedBooks.length > 0 && (
       <section class="month-group" data-stream-month>
@@ -334,15 +343,6 @@ for (const entry of streamEntries) {
       </section>
     ))}
   </div>
-
-  <nav class="archive-footer" aria-label="Full archives">
-    <span class="archive-label">Full archives</span>
-    <a href="/posts">posts ({posts.length})</a>
-    <a href="/notes">notes ({notes.length})</a>
-    <a href="/weeknotes">weeknotes ({weeknotes.length})</a>
-    <a href="/reading">reading ({books.length})</a>
-    <a href="/games">games ({games.length})</a>
-  </nav>
 </BaseLayout>
 
 <style>
@@ -754,8 +754,7 @@ for (const entry of streamEntries) {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.35rem 1rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
+    padding-bottom: 1.25rem;
     font-family: var(--font-mono);
     font-size: 0.82rem;
   }
