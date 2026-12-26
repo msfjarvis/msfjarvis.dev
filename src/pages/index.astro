@@ -40,7 +40,19 @@ const books = await getCollection("books");
 const games = await getCollection("games");
 
 const { currentlyReading } = partitionBooks(books);
-const activeBook = currentlyReading[0];
+
+const pinnedBooks = currentlyReading.map((book) => ({
+  href: `/reading/${book.id}/`,
+  title: book.data.bookTitle,
+  bookAuthors: book.data.bookAuthors,
+  bookCover: book.data.bookCover,
+  bookCoverAlt: book.data.bookCoverAlt,
+  bookSeries:
+    book.data.bookSeries && book.data.bookSeriesNumber
+      ? `${book.data.bookSeries} #${book.data.bookSeriesNumber}`
+      : book.data.bookSeries,
+  startedDate: book.data.readingStartedAt ? new Date(book.data.readingStartedAt) : undefined,
+}));
 
 const nowPage = parseNowSource(nowRaw);
 
@@ -104,7 +116,7 @@ const allEntries: Array<StreamEntry> = [
     };
   }),
   ...books
-    .filter((book) => Boolean(book.data.readingLastReadAt))
+    .filter((book) => Boolean(book.data.readingLastReadAt) && book.data.readingShelf !== "reading")
     .map((book) => ({
       kind: "book" as const,
       date: new Date(book.data.readingLastReadAt ?? 0),
@@ -142,7 +154,7 @@ for (const entry of streamEntries) {
 }
 
 const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number }> = [
-  { id: "all", label: "all", count: streamEntries.length },
+  { id: "all", label: "all", count: pinnedBooks.length + streamEntries.length },
   { id: "post", label: "posts", count: streamEntries.filter((e) => e.kind === "post").length },
   { id: "note", label: "notes", count: streamEntries.filter((e) => e.kind === "note").length },
   {
@@ -150,7 +162,11 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
     label: "weeknotes",
     count: streamEntries.filter((e) => e.kind === "weeknote").length,
   },
-  { id: "book", label: "books", count: streamEntries.filter((e) => e.kind === "book").length },
+  {
+    id: "book",
+    label: "books",
+    count: pinnedBooks.length + streamEntries.filter((e) => e.kind === "book").length,
+  },
   { id: "game", label: "games", count: streamEntries.filter((e) => e.kind === "game").length },
 ];
 ---
@@ -160,25 +176,17 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
   <section class="desk-intro">
     <p class="eyebrow">{AUTHOR_NAME} · Bangalore, India</p>
     <p class="bio-desc">{SITE_DESCRIPTION}</p>
-    <div class="masthead-row">
-      <nav class="inline-links" aria-label="Elsewhere and profile">
-        {profileLinks.map((link) => (
-          <a href={link.href} target="_blank" rel="noopener noreferrer">
-            {link.label}
-          </a>
-        ))}
-        <a href="/about">about</a>
-        <a href="/uses">uses</a>
-        <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
-        <a href="/rss.xml">rss</a>
-      </nav>
-      {activeBook && (
-        <a href={`/reading/${activeBook.id}/`} class="reading-pill">
-          <span class="pill-dot" aria-hidden="true"></span>
-          <span class="pill-text">Reading {activeBook.data.bookTitle}</span>
+    <nav class="inline-links" aria-label="Elsewhere and profile">
+      {profileLinks.map((link) => (
+        <a href={link.href} target="_blank" rel="noopener noreferrer">
+          {link.label}
         </a>
-      )}
-    </div>
+      ))}
+      <a href="/about">about</a>
+      <a href="/uses">uses</a>
+      <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
+      <a href="/rss.xml">rss</a>
+    </nav>
   </section>
 
   <section class="now-panel" aria-labelledby="now-heading">
@@ -229,6 +237,66 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
   </div>
 
   <div class="stream-timeline">
+    {pinnedBooks.length > 0 && (
+      <section class="month-group" data-stream-month>
+        <h2 class="month-heading">Currently reading</h2>
+        <ol class="month-list">
+          {pinnedBooks.map((book) => (
+            <li class="stream-item" data-stream-item="book">
+              <div class="item-meta">
+                <span class="item-date item-date-now">Now</span>
+                <span class="item-kind kind-book">book</span>
+              </div>
+
+              <div class="item-body">
+                <a href={book.href} class="book-stream-card">
+                  <div class="mini-cover">
+                    {book.bookCover ? (
+                      <img
+                        src={book.bookCover}
+                        alt={book.bookCoverAlt || `Cover of ${book.title}`}
+                        width="96"
+                        height="144"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span class="mini-placeholder" aria-hidden="true">
+                        {book.title}
+                      </span>
+                    )}
+                  </div>
+                  <div class="book-stream-text">
+                    <span class="book-stream-headline">
+                      <span class="book-verb">Reading</span>{" "}
+                      <span class="item-title">{book.title}</span>
+                    </span>
+                    {book.bookAuthors.length > 0 && (
+                      <span class="book-authors">{book.bookAuthors.join(", ")}</span>
+                    )}
+                    {(book.bookSeries || book.startedDate) && (
+                      <span class="book-meta-note">
+                        {book.bookSeries}
+                        {book.bookSeries && book.startedDate && " · "}
+                        {book.startedDate && (
+                          <>
+                            started{" "}
+                            <time datetime={book.startedDate.toISOString()}>
+                              {dayFormatter.format(book.startedDate)}
+                            </time>
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
     {Array.from(groupedMonths.entries()).map(([monthLabel, entries]) => (
       <section class="month-group" data-stream-month>
         <h2 class="month-heading">{monthLabel}</h2>
@@ -372,14 +440,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
     max-width: 60ch;
   }
 
-  .masthead-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.55rem 1.25rem;
-  }
-
   .inline-links {
     display: flex;
     flex-wrap: wrap;
@@ -396,40 +456,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
   .inline-links a:hover {
     color: var(--accent);
     border-bottom-color: var(--accent);
-  }
-
-  .reading-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    max-width: 100%;
-    padding: 0.22rem 0.65rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--bg-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--text-2);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .reading-pill:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .pill-dot {
-    width: 0.42rem;
-    height: 0.42rem;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
-  }
-
-  .pill-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .kicker {
@@ -636,6 +662,11 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
     white-space: nowrap;
   }
 
+  .item-date-now {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
   .item-kind {
     font-family: var(--font-mono);
     font-size: 0.68rem;
@@ -748,6 +779,12 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
   .book-authors {
     font-size: 0.88rem;
     color: var(--text-2);
+  }
+
+  .book-meta-note {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-3);
   }
 
   .book-quote {
