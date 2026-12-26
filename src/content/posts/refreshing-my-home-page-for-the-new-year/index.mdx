@@ -11,3 +11,21 @@ deleted: false
 ---
 
 With my 2 week vacation in Singapore and Bangkok winding down I found myself with a fair bit of free time to focus on this site and make some long overdue changes. It was also partially motivated by [Devansh Bajaj](https://www.devanshbajaj.dev/) messaging me to talk about redoing his own website and maybe perhaps get me my $0 USD referral bonus by joining [IndieWebClub Bangalore](https://blr.indiewebclub.org/).
+
+# The problems with the existing design
+
+For people who've only "seen" my site using an RSS reader (you're awesome don't worry about it), here's a visual aid:
+
+![](https://media.msfjarvis.dev/content/posts/refreshing-my-home-page-for-the-new-year/old-design.webp)
+
+The top had a very basic blocky layout that held a combination of external and internal links, and two basic lists. Until recently, what is the notes section used to actually list my [weeknotes](/weeknotes). In my eyes, this was perfectly failing to fall in either camp: neither being super "personal" nor delivering the "content" very well. You can see my recent writing but it's not a big enough sample size, and you barely learn anything about me from the single line blurb I've been using for going on probably 3 years now.
+
+# The solutions
+
+Here's the new home page:
+
+![](https://media.msfjarvis.dev/content/posts/refreshing-my-home-page-for-the-new-year/new-design.webp)
+
+My name and location are now actually visible. The bio blurb is more prominent. The links were given reduced visual space so they fulfill the purpose without dominating the space. My `/now` page is now assembled from a small JSON file with pairs of title and content, which lets me selectively show work and personal status on the home page and let the actual now page be of arbitrary length. I've had an unused "Now listening" widget sitting for a while, which pulls from my personal instance of [Multi-Scrobbler](https://docs.multi-scrobbler.app/); it is now finally finding use. The links to the full list of my writing is available upfront for people who know what they're looking for, before they delve into the timeline. What I'm currently reading is pinned to the top of the "timeline" view because I find that's usually a fun conversation starter, either from people interested in what I'm reading or those who have suggestions for what I should read next.
+
+Scrolling down from this you'll see a list of everything I've posted, categorized and grouped by month. It's currently arbitrarily capped at 32 items, in the future this might just become a filter for the last 90 days or whatever once I start writing on a better cadence instead of in bursts.
