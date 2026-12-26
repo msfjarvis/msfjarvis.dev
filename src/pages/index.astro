@@ -7,10 +7,9 @@ import { profileLinks } from "../data/profile-links";
 import { partitionBooks } from "../lib/books";
 import { getCdnImageSize } from "../lib/cdn-image-size";
 import { extractLeadParagraphs } from "../lib/excerpt";
-import { parseNowSource } from "../lib/now-parser";
+import { getNowContent } from "../lib/now";
 import { filterDrafts } from "../utils";
 import { feeds } from "virtual:site-feeds";
-import nowRaw from "./now.mdx?raw";
 
 export const prerender = true;
 
@@ -39,6 +38,8 @@ const weeknotes = await getCollection("weeknotes", filterDrafts);
 const books = await getCollection("books");
 const games = await getCollection("games");
 
+const now = getNowContent(await getCollection("now"));
+
 const { currentlyReading } = partitionBooks(books);
 
 const pinnedBooks = currentlyReading.map((book) => ({
@@ -53,12 +54,6 @@ const pinnedBooks = currentlyReading.map((book) => ({
       : book.data.bookSeries,
   startedDate: book.data.readingStartedAt ? new Date(book.data.readingStartedAt) : undefined,
 }));
-
-const nowPage = parseNowSource(nowRaw);
-
-const deskNowSections = nowPage.sections.filter(
-  (section) => section.heading.toLowerCase() !== "reading",
-);
 
 const gameSizes = new Map(
   await Promise.all(
@@ -187,7 +182,11 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
         Right now
       </h2>
       <div class="panel-meta">
-        {nowPage.lastUpdated && <span class="updated">updated {nowPage.lastUpdated}</span>}
+        {now.updated && (
+          <span class="updated">
+            updated <time datetime={now.updated.iso}>{now.updated.display}</time>
+          </span>
+        )}
         <a href="/now" class="panel-link">
           /now ↗
         </a>
@@ -195,16 +194,10 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
     </div>
 
     <div class="now-sections">
-      {deskNowSections.map((section) => (
+      {now.sections.map((section) => (
         <div class="now-item">
           <h3>{section.heading}</h3>
-          {section.paragraphs.map((paragraph) => (
-            <p>
-              {paragraph.map((token) =>
-                token.href ? <a href={token.href}>{token.text}</a> : token.text,
-              )}
-            </p>
-          ))}
+          <Fragment set:html={section.html} />
         </div>
       ))}
     </div>
@@ -511,11 +504,15 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
     color: var(--accent);
   }
 
-  .now-item p {
+  .now-item :global(p) {
     margin: 0;
     font-size: 0.91rem;
     line-height: 1.5;
     color: var(--text-2);
+  }
+
+  .now-item :global(p + p) {
+    margin-top: 0.45rem;
   }
 
   .now-listening-bar {

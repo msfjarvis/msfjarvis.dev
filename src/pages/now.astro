@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getNowContent } from "../lib/now";
+
+export const prerender = true;
+
+const now = getNowContent(await getCollection("now"));
+---
+
+<BaseLayout title="Now" description="What I'm up to as of now">
+  <p>
+    This is a <a href="https://nownownow.com/about">now page</a>.
+  </p>
+
+  {now.sections.map((section) => (
+    <>
+      <h2>{section.heading}</h2>
+      <Fragment set:html={section.html} />
+    </>
+  ))}
+
+  <h2>Reading</h2>
+  <p>
+    My reading log is now available at <a href="/reading">/reading</a>.
+  </p>
+
+  {now.updated && (
+    <p>
+      <small>
+        Last updated: <time datetime={now.updated.iso}>{now.updated.display}</time>
+      </small>
+    </p>
+  )}
+</BaseLayout>

@@ -19,10 +19,12 @@ declare global {
 
 // ─── Tombstone hook ───────────────────────────────────────────────────────
 
+const TOMBSTONE_COLLECTIONS = new Set(["posts", "notes", "weeknotes"]);
+
 function normalizeBlogEntryForSave(entry: { collection: string; data: CmsData }): typeof entry {
   const data = structuredClone(entry.data ?? {});
 
-  if (entry.collection !== "pages" && entry.collection !== "books" && !data.deleted) {
+  if (TOMBSTONE_COLLECTIONS.has(entry.collection) && !data.deleted) {
     data.deleted = false;
   }
 
@@ -161,6 +163,36 @@ const config: CmsConfig = {
     cloudflare_r2: r2Library,
   },
   collections: [
+    {
+      name: "now",
+      label: "Now",
+      file: "src/data/now.json",
+      identifier_field: "section",
+      editor: { preview: false },
+      fields: [
+        { label: "Section", name: "section", widget: "string" },
+        {
+          label: "Updated",
+          name: "updated",
+          widget: "datetime",
+          format: "YYYY-MM-DD",
+          date_format: "YYYY-MM-DD",
+          time_format: false,
+          default: "{{now}}",
+          picker_utc: false,
+          required: false,
+        },
+        {
+          label: "Text",
+          name: "text",
+          widget: "markdown",
+          minimal: true,
+          buttons: ["bold", "italic", "code", "link"],
+          editor_components: [],
+          modes: ["raw", "rich_text"],
+        },
+      ],
+    },
     {
       name: "posts",
       label: "Posts",
