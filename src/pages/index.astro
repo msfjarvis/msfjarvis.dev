@@ -153,21 +153,13 @@ for (const entry of streamEntries) {
   groupedMonths.set(key, bucket);
 }
 
-const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number }> = [
-  { id: "all", label: "all", count: pinnedBooks.length + streamEntries.length },
-  { id: "post", label: "posts", count: streamEntries.filter((e) => e.kind === "post").length },
-  { id: "note", label: "notes", count: streamEntries.filter((e) => e.kind === "note").length },
-  {
-    id: "weeknote",
-    label: "weeknotes",
-    count: streamEntries.filter((e) => e.kind === "weeknote").length,
-  },
-  {
-    id: "book",
-    label: "books",
-    count: pinnedBooks.length + streamEntries.filter((e) => e.kind === "book").length,
-  },
-  { id: "game", label: "games", count: streamEntries.filter((e) => e.kind === "game").length },
+const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
+  { id: "all", label: "all" },
+  { id: "post", label: "posts" },
+  { id: "note", label: "notes" },
+  { id: "weeknote", label: "weeknotes" },
+  { id: "book", label: "books" },
+  { id: "game", label: "games" },
 ];
 ---
 
@@ -231,7 +223,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
         aria-pressed={filter.id === "all" ? "true" : "false"}
       >
         {filter.label}
-        <span class="filter-count">{filter.count}</span>
       </button>
     ))}
   </div>
@@ -599,11 +590,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string; count: number 
     background: var(--accent);
     border-color: var(--accent);
     color: var(--bg);
-  }
-
-  .filter-count {
-    font-size: 0.72rem;
-    opacity: 0.78;
   }
 
   .month-group {
