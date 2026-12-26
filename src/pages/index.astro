@@ -1,193 +1,637 @@
 ---
 import { getCollection } from "astro:content";
 import FormattedDate from "@components/FormattedDate.astro";
+import NowListening from "@components/NowListening.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProfileLinks from "@components/ProfileLinks.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { AUTHOR_EMAIL, AUTHOR_NAME, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { profileLinks } from "../data/profile-links";
+import { partitionBooks } from "../lib/books";
+import { getCdnImageSize } from "../lib/cdn-image-size";
+import { parseNowSource } from "../lib/now-parser";
 import { filterDrafts } from "../utils";
 import { feeds } from "virtual:site-feeds";
+import nowRaw from "./now.mdx?raw";
 
 export const prerender = true;
 
 const posts = await getCollection("posts", filterDrafts);
-const weeknotes = await getCollection("weeknotes", filterDrafts);
 const notes = await getCollection("notes", filterDrafts);
+const weeknotes = await getCollection("weeknotes", filterDrafts);
+const books = await getCollection("books");
+const games = await getCollection("games");
 
-const recentPosts = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 5);
+const { currentlyReading, finishedReading } = partitionBooks(books);
+const featuredBooks = currentlyReading.length > 0 ? currentlyReading : finishedReading.slice(0, 1);
+const isCurrentlyReading = currentlyReading.length > 0;
 
-const recentNotes = notes
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 5);
+const latestWeeknote = [...weeknotes].sort(
+  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
+)[0];
 
-const postCount = posts.length;
-const noteCount = notes.length;
-const weeknoteCount = weeknotes.length;
+const latestGame = [...games].sort(
+  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
+)[0];
+
+const latestGameSize = latestGame ? await getCdnImageSize(latestGame.data.cover) : undefined;
+
+const nowPage = parseNowSource(nowRaw);
+
+const deskNowSections = nowPage.sections.filter(
+  (section) => section.heading.toLowerCase() !== "reading",
+);
+
+const recentWriting = [
+  ...posts.map((entry) => ({
+    kind: "post" as const,
+    href: `/posts/${entry.id}/`,
+    title: entry.data.title,
+    date: entry.data.date,
+  })),
+  ...notes.map((entry) => ({
+    kind: "note" as const,
+    href: `/notes/${entry.id}/`,
+    title: entry.data.title,
+    date: entry.data.date,
+  })),
+]
+  .sort((left, right) => right.date.getTime() - left.date.getTime())
+  .slice(0, 6);
 ---
 
 {/* Pass all discovered feeds so the home page advertises every feed on the site */}
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} alternateFeeds={feeds}>
-  <section class="bio">
+  <section class="desk-intro">
+    <p class="eyebrow">{AUTHOR_NAME} · Bangalore, India</p>
     <p class="bio-desc">{SITE_DESCRIPTION}</p>
-    <ProfileLinks items={profileLinks} />
+    <nav class="inline-links" aria-label="Elsewhere and profile">
+      {profileLinks.map((link) => (
+        <a href={link.href} target="_blank" rel="noopener noreferrer">
+          {link.label}
+        </a>
+      ))}
+      <a href="/about">about</a>
+      <a href="/uses">uses</a>
+      <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
+    </nav>
   </section>
 
-  <nav class="section-grid" aria-label="Site sections">
-    <a href="/posts" class="section-tile">
-      <span class="tile-label">posts</span>
-      <span class="tile-meta">{postCount} articles</span>
-    </a>
-    <a href="/notes" class="section-tile">
-      <span class="tile-label">notes</span>
-      <span class="tile-meta">{noteCount} short notes</span>
-    </a>
-    <a href="/weeknotes" class="section-tile">
-      <span class="tile-label">weeknotes</span>
-      <span class="tile-meta">{weeknoteCount} weekly entries</span>
-    </a>
-    <a href="/now" class="section-tile">
-      <span class="tile-label">now</span>
-      <span class="tile-meta">what I'm up to</span>
-    </a>
-  </nav>
-
-  <section class="recent">
-    <div class="recent-grid">
-      <div class="recent-col">
-        <h2 class="section-heading">
-          <a href="/posts">Posts</a>
-        </h2>
-        <ul>
-          {recentPosts.map((post) => (
-            <li class="post-row">
-              <a href={`/posts/${post.id}/`} class="post-title">
-                {post.data.title}
-              </a>
-              <span class="post-date">
-                <FormattedDate date={post.data.date} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="recent-col">
-        <h2 class="section-heading">
-          <a href="/notes">Notes</a>
-        </h2>
-        <ul>
-          {recentNotes.map((note) => (
-            <li class="post-row">
-              <a href={`/notes/${note.id}/`} class="post-title">
-                {note.data.title}
-              </a>
-              <span class="post-date">
-                <FormattedDate date={note.data.date} />
-              </span>
-            </li>
-          ))}
-        </ul>
+  <section class="now-panel" aria-labelledby="now-heading">
+    <div class="panel-header">
+      <h2 id="now-heading" class="kicker">
+        Right now
+      </h2>
+      <div class="panel-meta">
+        {nowPage.lastUpdated && <span class="updated">updated {nowPage.lastUpdated}</span>}
+        <a href="/now" class="panel-link">
+          /now ↗
+        </a>
       </div>
     </div>
+    <div class="now-sections">
+      {deskNowSections.map((section) => (
+        <div class="now-item">
+          <h3>{section.heading}</h3>
+          {section.paragraphs.map((paragraph) => (
+            <p>
+              {paragraph.map((token) =>
+                token.href ? <a href={token.href}>{token.text}</a> : token.text,
+              )}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
   </section>
+
+  <section class="desk-shelf" aria-label="On the desk">
+    <div class="shelf-card shelf-reading">
+      <div class="panel-header">
+        <h2 class="kicker">{isCurrentlyReading ? "Currently reading" : "Last read"}</h2>
+        <a href="/reading" class="panel-link">
+          all {books.length} books →
+        </a>
+      </div>
+
+      <ul class="book-stack">
+        {featuredBooks.map((book) => (
+          <li class="desk-book">
+            <a href={`/reading/${book.id}/`} class="desk-book-link">
+              <div class="book-cover-frame">
+                {book.data.bookCover ? (
+                  <img
+                    src={book.data.bookCover}
+                    alt={book.data.bookCoverAlt || `Cover of ${book.data.bookTitle}`}
+                    width="180"
+                    height="270"
+                    loading="eager"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="book-placeholder">{book.data.bookTitle}</span>
+                )}
+              </div>
+              <div class="desk-book-meta">
+                <span class="desk-book-title">{book.data.bookTitle}</span>
+                {book.data.bookAuthors.length > 0 && (
+                  <span class="desk-book-author">{book.data.bookAuthors.join(", ")}</span>
+                )}
+                {book.data.bookSeries && (
+                  <span class="desk-book-series">
+                    {book.data.bookSeries}
+                    {book.data.bookSeriesNumber ? ` #${book.data.bookSeriesNumber}` : ""}
+                  </span>
+                )}
+                {book.data.readingStartedAt && (
+                  <span class="desk-book-started">
+                    started <FormattedDate date={new Date(book.data.readingStartedAt)} />
+                  </span>
+                )}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="shelf-side">
+      <div class="shelf-card shelf-listening">
+        <NowListening />
+      </div>
+
+      {latestWeeknote && (
+        <div class="shelf-card shelf-weeknote">
+          <div class="panel-header">
+            <h2 class="kicker">Latest weeknote</h2>
+            <a href="/weeknotes" class="panel-link">
+              all {weeknotes.length} →
+            </a>
+          </div>
+          <a href={`/weeknotes/${latestWeeknote.id}/`} class="feature-link">
+            <span class="feature-title">{latestWeeknote.data.title}</span>
+            <span class="feature-date">
+              <FormattedDate date={latestWeeknote.data.date} />
+            </span>
+          </a>
+          {latestWeeknote.data.summary && (
+            <p class="feature-summary">{latestWeeknote.data.summary}</p>
+          )}
+        </div>
+      )}
+
+      {latestGame && (
+        <div class="shelf-card shelf-game">
+          <div class="panel-header">
+            <h2 class="kicker">In-game photography</h2>
+            <a href="/games" class="panel-link">
+              gallery →
+            </a>
+          </div>
+          <a href={`/games/${latestGame.id}/`} class="game-preview">
+            <img
+              src={latestGame.data.cover}
+              alt=""
+              width={latestGameSize?.width}
+              height={latestGameSize?.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="game-caption">
+              <span class="feature-title">{latestGame.data.title}</span>
+              {latestGame.data.subtitle && (
+                <span class="feature-summary">{latestGame.data.subtitle}</span>
+              )}
+            </div>
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="desk-writing" aria-labelledby="writing-heading">
+    <div class="panel-header">
+      <h2 id="writing-heading" class="kicker">
+        Recent writing
+      </h2>
+      <div class="panel-meta">
+        <a href="/posts" class="panel-link">
+          posts ({posts.length})
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="/notes" class="panel-link">
+          notes ({notes.length})
+        </a>
+      </div>
+    </div>
+    <ul class="writing-list">
+      {recentWriting.map((entry) => (
+        <li class="writing-row">
+          <span class:list={["kind-badge", `kind-${entry.kind}`]}>{entry.kind}</span>
+          <a href={entry.href} class="writing-title">
+            {entry.title}
+          </a>
+          <span class="writing-date">
+            <FormattedDate date={entry.date} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <nav class="site-index" aria-label="All site sections">
+    <span class="kicker">Index</span>
+    <div class="index-links">
+      <a href="/posts">posts ({posts.length})</a>
+      <a href="/notes">notes ({notes.length})</a>
+      <a href="/weeknotes">weeknotes ({weeknotes.length})</a>
+      <a href="/reading">reading ({books.length})</a>
+      <a href="/games">games ({games.length})</a>
+      <a href="/now">now</a>
+      <a href="/uses">uses</a>
+      <a href="/about">about</a>
+      <a href="/rss.xml">rss</a>
+    </div>
+  </nav>
 </BaseLayout>
 
 <style>
-  .bio {
-    margin-bottom: 2rem;
-    padding: 0.4rem 0 1.5rem;
+  .desk-intro {
+    margin-bottom: 1.75rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .bio-desc {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--text);
+    max-width: 58ch;
+  }
+
+  .inline-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .inline-links a {
+    color: var(--text-2);
     border-bottom: 1px solid var(--border);
   }
-  .bio-desc {
-    color: var(--text-2);
-    font-size: 1.1rem;
-    margin: 0;
+
+  .inline-links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 
-  .section-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-    margin-bottom: 2rem;
-  }
-  .section-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 0.75rem 1rem;
-  }
-  .section-tile:hover {
-    border-color: var(--accent);
-  }
-  .tile-label {
+  .kicker {
+    margin: 0;
     font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 1.05rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .panel-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-3);
+  }
+
+  .panel-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+    border-bottom: none;
+    white-space: nowrap;
+  }
+
+  .panel-link:hover {
     color: var(--accent);
   }
-  .tile-meta {
-    font-size: 0.925rem;
+
+  .now-panel {
+    margin-bottom: 1.75rem;
+    padding: 1.15rem 1.35rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  .now-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem 2rem;
+  }
+
+  .now-item h3 {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--accent);
+  }
+
+  .now-item p {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
     color: var(--text-2);
   }
 
-  .recent-grid {
+  .desk-shelf {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    align-items: start;
   }
-  @media (max-width: 540px) {
-    .recent-grid {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+
+  .shelf-side {
+    display: grid;
+    gap: 1rem;
   }
-  .section-heading {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-2);
-    margin: 0 0 0.75rem;
+
+  .shelf-card {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1rem 1.15rem;
+    background: var(--bg);
   }
-  .section-heading a {
+
+  .shelf-listening {
+    padding: 0 1.15rem;
+  }
+
+  .shelf-listening :global(now-listening) {
+    border-block: none;
+    padding: 0.85rem 0;
+  }
+
+  .book-stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .desk-book-link {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
     color: inherit;
     border-bottom: none;
   }
-  .section-heading a:hover {
+
+  .book-cover-frame {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--bg-subtle);
+    box-shadow: 3px 4px 0 var(--accent-subtle);
+    transition:
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .book-cover-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .book-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--text-2);
+  }
+
+  .desk-book-link:hover .book-cover-frame {
+    box-shadow: 5px 6px 0 var(--accent-subtle);
+    transform: translate(-2px, -2px);
+  }
+
+  .desk-book-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .desk-book-title {
+    font-family: var(--font-mono);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .desk-book-link:hover .desk-book-title {
     color: var(--accent);
   }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+
+  .desk-book-author {
+    font-size: 0.92rem;
+    color: var(--text-2);
   }
-  .post-row {
+
+  .desk-book-series,
+  .desk-book-started {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-3);
+  }
+
+  .feature-link {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
     gap: 0.75rem;
-  }
-  .post-row:last-child {
     border-bottom: none;
   }
-  .post-title {
+
+  .feature-title {
     font-family: var(--font-mono);
-    font-size: 1.05rem;
+    font-size: 0.96rem;
+    font-weight: 700;
     color: var(--accent);
-    border-bottom: none;
   }
-  .post-title:hover {
-    border-bottom: none;
+
+  .feature-link:hover .feature-title,
+  .game-preview:hover .feature-title {
     color: var(--text);
   }
-  .post-date {
+
+  .feature-date {
     font-family: var(--font-mono);
-    font-size: 0.925rem;
-    color: var(--text-2);
+    font-size: 0.76rem;
+    color: var(--text-3);
     flex-shrink: 0;
+  }
+
+  .feature-summary {
+    display: block;
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .game-preview {
+    display: grid;
+    gap: 0.65rem;
+    color: inherit;
+    border-bottom: none;
+  }
+
+  .game-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    transition: border-color 150ms ease;
+  }
+
+  .game-preview:hover img {
+    border-color: var(--accent);
+  }
+
+  .desk-writing {
+    margin-bottom: 2rem;
+  }
+
+  .writing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .writing-row {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .writing-row:last-child {
+    border-bottom: none;
+  }
+
+  .kind-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+  }
+
+  .kind-post {
+    color: var(--accent);
+  }
+
+  .writing-title {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    color: var(--text);
+    border-bottom: none;
+  }
+
+  .writing-title:hover {
+    color: var(--accent);
+  }
+
+  .writing-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .site-index {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .index-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .index-links a {
+    color: var(--text-2);
+    border-bottom: none;
+  }
+
+  .index-links a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .desk-shelf {
+      grid-template-columns: 1fr;
+    }
+
+    .writing-row {
+      grid-template-columns: 3.2rem minmax(0, 1fr);
+    }
+
+    .writing-date {
+      grid-column: 2;
+      font-size: 0.74rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-cover-frame,
+    .game-preview img {
+      transition: none;
+    }
+
+    .desk-book-link:hover .book-cover-frame {
+      transform: none;
+    }
   }
 </style>
