@@ -226,12 +226,7 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
         <h2 class="month-heading">Currently reading</h2>
         <ol class="month-list">
           {pinnedBooks.map((book) => (
-            <li class="stream-item" data-stream-item="book">
-              <div class="item-meta">
-                <span class="item-date item-date-now">Now</span>
-                <span class="item-kind kind-book">book</span>
-              </div>
-
+            <li class="stream-item stream-item-pinned" data-stream-item="book">
               <div class="item-body">
                 <a href={book.href} class="book-stream-card">
                   <div class="mini-cover">
@@ -623,6 +618,10 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
     border-bottom: 1px solid var(--border);
   }
 
+  .stream-item-pinned {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .stream-item[hidden] {
     display: none;
   }
@@ -643,11 +642,6 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
     font-size: 0.8rem;
     color: var(--text-3);
     white-space: nowrap;
-  }
-
-  .item-date-now {
-    color: var(--accent);
-    font-weight: 700;
   }
 
   .item-kind {
@@ -712,9 +706,9 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
 
   .book-stream-card {
     display: grid;
-    grid-template-columns: 3.1rem minmax(0, 1fr);
-    gap: 0.9rem;
-    align-items: start;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
     color: inherit;
     border-bottom: none;
   }
@@ -749,8 +743,13 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
   .book-stream-text {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.2rem;
     min-width: 0;
+  }
+
+  .book-stream-headline {
+    font-size: 1rem;
+    line-height: 1.35;
   }
 
   .book-verb {
@@ -761,12 +760,14 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
 
   .book-authors {
     font-size: 0.88rem;
+    line-height: 1.45;
     color: var(--text-2);
   }
 
   .book-meta-note {
     font-family: var(--font-mono);
     font-size: 0.74rem;
+    line-height: 1.45;
     color: var(--text-3);
   }
 
@@ -845,6 +846,11 @@ const filterKinds: Array<{ id: "all" | StreamKind; label: string }> = [
 
     .item-meta {
       padding-top: 0;
+    }
+
+    .book-stream-card {
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+      align-items: start;
     }
   }
 </style>
