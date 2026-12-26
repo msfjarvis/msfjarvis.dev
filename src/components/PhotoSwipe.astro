@@ -251,15 +251,15 @@
     margin: 0 auto;
     max-width: min(100% - 2rem, 48rem);
     padding: 0.5rem 0.75rem;
-    background: rgb(0 0 0 / 0.75);
-    color: white;
+    background: var(--overlay-scrim);
+    color: var(--overlay-text);
     text-align: center;
   }
 
   /* ---- Reel variant ---- */
 
   .pswp--reel .pswp__bg {
-    background: #06080c;
+    background: var(--overlay-bg);
   }
 
   .pswp--reel .pswp__counter,
@@ -289,7 +289,7 @@
     left: clamp(16px, 4vw, 56px);
     max-width: 52rem;
     margin: 0 auto;
-    color: #f4f5f7;
+    color: var(--overlay-text);
     text-align: center;
     pointer-events: none;
   }
@@ -305,7 +305,7 @@
     margin: 0.35em 0 0;
     font-size: 0.85rem;
     line-height: 1.45;
-    color: rgba(244, 245, 247, 0.72);
+    color: var(--overlay-text-2);
   }
 
   .pswp--reel .pswp__reel-controls {
@@ -323,7 +323,7 @@
     padding: 0.35em 1em;
     font: inherit;
     font-size: 0.8rem;
-    color: #f4f5f7;
+    color: var(--overlay-text);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
@@ -341,7 +341,7 @@
     min-width: 3.5em;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
-    color: rgba(244, 245, 247, 0.6);
+    color: var(--overlay-text-3);
     text-align: center;
   }
 </style>

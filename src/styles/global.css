@@ -72,6 +72,12 @@
 
   --max-width: 952px;
 
+  --overlay-bg: #06080c;
+  --overlay-scrim: rgb(0 0 0 / 0.75);
+  --overlay-text: #f4f5f7;
+  --overlay-text-2: rgba(244, 245, 247, 0.72);
+  --overlay-text-3: rgba(244, 245, 247, 0.6);
+
   --pf-text: var(--text);
   --pf-text-secondary: var(--text-2);
   --pf-text-muted: var(--text-3);

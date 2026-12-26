@@ -5,7 +5,7 @@ export const sitePalette = {
     border: "#e8e8e8",
     text: "#111111",
     "text-2": "#444444",
-    "text-3": "#888888",
+    "text-3": "#666666",
     accent: "#7a3d6e",
     "accent-subtle": "#e0c8db",
   },
@@ -15,9 +15,9 @@ export const sitePalette = {
     border: "#343434",
     text: "#dddddd",
     "text-2": "#b0b0b0",
-    "text-3": "#888888",
+    "text-3": "#949494",
     accent: "#c084b8",
-    "accent-subtle": "#4a2a45",
+    "accent-subtle": "#3e223a",
   },
 } as const;
 
