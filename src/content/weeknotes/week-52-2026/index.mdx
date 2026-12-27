@@ -1,0 +1,56 @@
+---
+title: "Weeknotes: Week #52 (2026)"
+date: "2026-12-27T19:15:00+05:30"
+lastmod: "2026-12-27T19:15:00+05:30"
+summary: "Finally back home for the final weeknote of the year"
+tags:
+  - "travel"
+  - "llms"
+  - "technology"
+draft: true
+deleted: false
+---
+
+import Gallery from "@components/Gallery.astro";
+
+![](https://media.msfjarvis.dev/content/weeknotes/week-52-2026/cat-cafe-4.webp "[small] I didn't realize I had gotten such a perfect framing on this picture")
+
+I'm finally back home from my vacation! Singapore and Bangkok were incredibly fun but it feels nice to be back in my space, albeit with it being a lot more dusty than I left it.
+
+# Life
+
+I spent this week in Thailand, as the second leg of our vacation. In contrast to Singapore we had significantly less things planned for Bangkok, so most of our time was spent roaming the numerous malls in our area which I started to grow weary of towards the end.
+
+A lot Thai milk tea was consumed, not helped at all by the Power of Cups cafe being a 1 minute walk from our hotel entrance. Another thing which was right across the road: a sickeningly adorable cat cafe! [Yash](https://yashgarg.dev) and I spent half an hour in there and got a big pile of pictures
+
+<Gallery>
+
+![](https://media.msfjarvis.dev/content/weeknotes/week-52-2026/cat-cafe-1.webp)
+
+![](https://media.msfjarvis.dev/content/weeknotes/week-52-2026/cat-cafe-2.webp)
+
+![](https://media.msfjarvis.dev/content/weeknotes/week-52-2026/cat-cafe-3.webp)
+
+</Gallery>
+
+Other than that we also hit up a handful of the usual tourist spots like the Grand Palace, Wat Arun, Wat Pho, and the Jim Thompson House Museum. Work on the full trip roundup will start in earnest sometime in January, so expect it to be a few weeks before that comes out.
+
+# Media
+
+I watched [Heart of the Beast](https://en.wikipedia.org/wiki/Heart_of_the_Beast) on my flight back to Bengaluru and it was pretty good. [Reading](/reading) suffered greatly during the trip; I think I pulled out the eReader once in 15 days. Lots of catching up to do!
+
+# Personal Projects
+
+I had a couple of days of free time in Thailand which I mostly spent working on [Claw](https://github.com/msfjarvis/compose-lobsters). I did a pass on potential Compose performance bottlenecks, and [redesigned the home screen widgets](https://github.com/msfjarvis/compose-lobsters/commit/f1ba1650c3a4428963af5184d74e3a5c1cba2ba7) to have some visual layers to it instead of being a flat list. I like keeping Claw at the bleeding edge of its dependencies which means I have once again stumbled into [a bug](https://github.com/msfjarvis/compose-lobsters/commit/bea655675ae7bcc9d19b438cac13efee0ac6fe3e) or [two](https://github.com/msfjarvis/compose-lobsters/issues/1376), which are delaying the next release. soon™️
+
+## LLMs
+
+I published [a post](/posts/ditching-openai-codex-for-google-gemini/) couple of days ago about replacing my OpenAI Codex subscription with Google Antigravity because of continual frustrations with how the quality of work will often fall off a cliff as the companies nerf the model seemingly at random for no particular reason. This is a constant problem with Anthropic's Claude Opus, and now OpenAI seems to be following suit very closely. Antigravity has been a bit of a hassle coming away from [Pi](https://pi.dev) but so far it's not as unusable as Claude or Codex are for me.
+
+The model quality is light years ahead, and it doesn't grandstand about random bullshit when I ask it to do something. I asked Gemini Neon why the Antigravity Bash tool kept calling zsh on my MacBook which was set up with bash as the login shell, and it happily tore apart its own binary to find the hard-coded shell value; GPT and Claude models would've spent about half an hour lecturing me on the dangers of reverse engineering instead of doing the damn job. GPT is also prone to simply giving up for no reason, so much so I've had to iterate [3 times on a solution](https://git.msfjarvis.dev/msfjarvis/my-pi/commits/branch/main/pi/extensions/openai-codex-execution-bias.ts) to goad it along. I'm happy temporarily (hopefully) sacrificing the harness independence to have my day to day experience be less frustrating.
+
+I also swapped [OpenRouter](https://openrouter.ai/) for [Radius](https://radius.earendil.com/) for my open weights models use cases since OpenRouter charges exorbitant fees on my small credit topups. 10 USD of credits on OpenRouter would cost me 12.74 USD which is just absurd. If I end up using models like DeepSeek on an ongoing basis then something like [Fireworks Nexus](https://docs.fireworks.ai/nexus/) might become a more attractive option.
+
+# Meta
+
+The site has an updated homepage! I wrote about [my motivations](/posts/refreshing-my-home-page-for-the-new-year/) for the change, but broadly the idea was that I needed the site to convey a bit more about myself and also give _all_ my creative output a chance to be seen and not just the more regularly published stuff. I think it does a much better job of that now, and I'm excited to hear what people think!
