@@ -13,6 +13,7 @@ export default defineConfig(() => {
       observability: {
         enabled: false,
         headSamplingRate: 1,
+        issues: { enabled: true },
         logs: { enabled: true, headSamplingRate: 1, persist: true, invocationLogs: true },
         traces: { enabled: true, persist: true, headSamplingRate: 1 },
       },
