@@ -26,13 +26,13 @@ This feature relies on a relatively unknown feature in Gradle, namely its suppor
 
 To get started, you first need to define your ivy repository so Gradle knows where to download from. Heading to the [Golang download page](https://go.dev/dl/) you get URLs like `https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz` and `https://go.dev/dl/go1.27.5.linux-amd64.tar.gz` which give us an easy template we can refer to (after resolving the redirect to `https://dl.google.com/go/`).
 
-```plaintext
+```plaintext wrap
 https://dl.google.com/go/go[version].[platform]-[arch].[extension]
 ```
 
 With this in hand we are now ready to define our Ivy repository.
 
-```kotlin title="settings.gradle.kts" {3-13}
+```kotlin title="settings.gradle.kts" {3-13} wrap
 dependencyResolutionManagement {
   repositories {
     exclusiveContent {
@@ -57,7 +57,7 @@ In the `patternLayout` block we used some placeholders to specify how to build t
 
 Now on to actually using the toolchain for something. You can refer to the relevant [tsnet-android commit](https://git.msfjarvis.dev/msfjarvis/tsnet-android/commit/d606bbedfb13a9d9e2903ccd69b1aef33cd69f84) to see a proper example, I'll put together a contrived one here to just to show off the basics.
 
-```kotlin title="build.gradle.kts"
+```kotlin title="build.gradle.kts" wrap
 import javax.inject.Inject
 import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.file.FileSystemOperations
@@ -101,4 +101,6 @@ tasks.register("goBuild") {
 }
 ```
 
-Put a `main.go` containing a `package main` and a `func main()` next to `build.gradle.kts`, then run `./gradlew goBuild`. The compiled program is at `build/hello`; you don't need `go` on your `PATH`.
+Put a `main.go` containing a `package main` and a `func main()` next to `build.gradle.kts`, then run `./gradlew goBuild`. The compiled program gets generated at `build/hello`.
+
+That's pretty much it! My full plugin also does checksum validation but I left it out for brevity.
