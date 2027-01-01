@@ -20,7 +20,7 @@ To mitigate this problem, I pulled that code out to a standalone library very cr
 
 # Implementation
 
-This feature relies on a relatively unknown feature in Gradle, namely its support for [Ivy](https://ant.apache.org/ivy/) repositories. The Kotlin Gradle Plugin is the only user of Ivy repositories I am aware of, which it uses to provision NodeJS, Yarn, and Kotlin's native toolchain.
+This trick relies on a relatively niche feature in Gradle, namely its support for [Ivy](https://ant.apache.org/ivy/) repositories. The Kotlin Gradle Plugin is the only user of Ivy repositories I am aware of, which it uses to provision NodeJS, Yarn, and Kotlin's native toolchain.
 
 ## Setting up the repository
 
@@ -51,7 +51,7 @@ dependencyResolutionManagement {
 }
 ```
 
-In the `patternLayout` block we used some placeholders to specify how to build the full URL. I can't find a canonical reference to what values are allowed, so I assume there's some non-standard Gradle stuff in there. Either way, the stuff we use is pretty bog standard. `artifact` is the name of the dependency, which we'll specify as "go". `revision` is the dependency version, which will be the Golang version for us. `classifier` is a relatively unknown 4th part of a typical Maven style package name (`group:artifact:revision:classifier@ext`) which we are using to specify the `GOOS-GOARCH` combination we need, like `darwin-arm64` or `linux-amd64`. `ext` is also mostly unknown but we'll use it specify that we need the `tar.gz` version.
+In the `patternLayout` block we used some placeholders to specify how to build the full URL. I can't find a canonical reference to what values are allowed, so I assume there's some non-standard Gradle stuff in there. Either way, the stuff we use is pretty bog standard. `artifact` is the name of the dependency, which we'll specify as "go". `revision` is the dependency version, which will be the Golang version for us. `classifier` is a relatively obscure 4th part of a typical Maven style package name (`group:artifact:revision:classifier@ext`) which we are using to specify the `GOOS-GOARCH` combination we need, like `darwin-arm64` or `linux-amd64`. `ext` is also very rarely used but we'll utilise it to specify that we need the `tar.gz` version.
 
 ## Wiring up the toolchain to a task
 
