@@ -58,16 +58,47 @@ In the `patternLayout` block we used some placeholders to specify how to build t
 Now on to actually using the toolchain for something. You can refer to the relevant [tsnet-android commit](https://git.msfjarvis.dev/msfjarvis/tsnet-android/commit/d606bbedfb13a9d9e2903ccd69b1aef33cd69f84) to see a proper example, I'll put together a contrived one here to just to show off the basics.
 
 ```kotlin title="build.gradle.kts"
-   // [!callout] Create a Gradle configuration to attach the dependency to
-    val distribution =
-      configurations.register("goDistribution") {
-        isCanBeConsumed = false
-        isCanBeResolved = true
-        isTransitive = false
-      }
-    // [!callout] Add our Go toolchain to the configuration with version, 
-    dependencies.addProvider(
-      distribution.name,
-      "dev.golang.dist:go:1.27.5:darwin-arm64@tar.gz"
-    )
+import javax.inject.Inject
+import org.gradle.api.file.ArchiveOperations
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.process.ExecOperations
+
+// [!callout] Pick the distribution for the machine running Gradle (here, an Apple Silicon Mac).
+val distribution = configurations.register("goDistribution") {
+  isCanBeConsumed = false
+  isCanBeResolved = true
+  isTransitive = false
+}
+dependencies.add(distribution.name, "dev.golang.dist:go:1.27.5:darwin-arm64@tar.gz")
+
+interface GoServices {
+  @get:Inject val archives: ArchiveOperations
+  @get:Inject val files: FileSystemOperations
+  @get:Inject val processes: ExecOperations
+}
+
+tasks.register("goBuild") {
+  val services = objects.newInstance<GoServices>()
+  val archive = files(distribution)
+  val installDir = layout.buildDirectory.dir("toolchain")
+  val mainFile = layout.projectDirectory.file("main.go").asFile
+  val binary = layout.buildDirectory.file("hello")
+  inputs.files(archive)
+  inputs.file(mainFile)
+  doLast {
+    services.files.sync {
+      from(services.archives.tarTree(archive.singleFile))
+      into(installDir)
+    }
+    // [!callout] The archive contains a top-level go/ directory.
+    val go = installDir.get().file("go/bin/go").asFile
+    services.processes.exec {
+      workingDir(mainFile.parentFile)
+      environment("GOTOOLCHAIN", "local")
+      commandLine(go, "build", "-o", binary.get().asFile, mainFile.name)
+    }
+  }
+}
 ```
+
+Put a `main.go` containing a `package main` and a `func main()` next to `build.gradle.kts`, then run `./gradlew goBuild`. The compiled program is at `build/hello`; you don't need `go` on your `PATH`.
