@@ -1,0 +1,73 @@
+---
+title: "Provisioning Golang toolchains with Gradle"
+date: "2027-01-01T12:49:00+05:30"
+lastmod: "2027-01-01T12:49:00+05:30"
+summary: "Automating Golang toolchain downloads to avoid installing it everywhere myself"
+tags:
+  - "gradle"
+  - "golang"
+draft: true
+deleted: false
+---
+
+The title raises a very valid question: _why_? Other than the obvious answer of **because I can**, the primary motivator here was the fact that it's just annoying to have to install the toolchain for a different language when working with a completely\* different one.
+
+# Background
+
+I am a big fan of the [Rex](https://www.superlogical.com/rex/) multiplexer and love its [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access#built-in-tailscale) feature, which has been adopted since by most third-party clients including the one I use: [Rax](https://github.com/uditkarode/rax). It is super convenient to just enroll the app itself into Tailscale and not need to enable the VPN for my whole device, so I set out to clone this functionality into some other apps I use like [qBitController](https://github.com/Bartuzen/qBitController) where my personal instance is behind Tailscale. After doing it 2-3 times I realized this is just too much code to be copying around and rebasing constantly, and having to provision a temporary Go toolchain every time to build the small [`tsnet`](https://tailscale.com/docs/features/tsnet) wrapper was getting annoying.
+
+To mitigate this problem, I pulled that code out to a standalone library very creatively named [tsnet-android](https://git.msfjarvis.dev/msfjarvis/tsnet-android) that I will be using to dramatically reduce the size of my patches on top of these apps.
+
+# Implementation
+
+This feature relies on a relatively unknown feature in Gradle, namely its support for [Ivy](https://ant.apache.org/ivy/) repositories. The Kotlin Gradle Plugin is the only user of Ivy repositories I am aware of, which it uses to provision NodeJS, Yarn, and Kotlin's native toolchain.
+
+## Setting up the repository
+
+To get started, you first need to define your ivy repository so Gradle knows where to download from. Heading to the [Golang download page](https://go.dev/dl/) you get URLs like `https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz` and `https://go.dev/dl/go1.27.5.linux-amd64.tar.gz` which give us an easy template we can refer to (after resolving the redirect to `https://dl.google.com/go/`).
+
+```plaintext
+https://dl.google.com/go/go[version].[platform]-[arch].[extension]
+```
+
+With this in hand we are now ready to define our Ivy repository.
+
+```kotlin title="settings.gradle.kts" {3-13}
+dependencyResolutionManagement {
+  repositories {
+    exclusiveContent {
+      forRepository {
+        ivy {
+          name = "goDistributions"
+          url = uri("https://dl.google.com/go/")
+          // [!callout] Being able to specify this pattern is what makes Ivy repositories amazing
+          patternLayout { artifact("[artifact][revision].[classifier].[ext]") }
+          metadataSources { artifact() }
+        }
+      }
+      filter { includeModule("dev.golang.dist", "go") }
+    }
+  }
+}
+```
+
+In the `patternLayout` block we used some placeholders to specify how to build the full URL. I can't find a canonical reference to what values are allowed, so I assume there's some non-standard Gradle stuff in there. Either way, the stuff we use is pretty bog standard. `artifact` is the name of the dependency, which we'll specify as "go". `revision` is the dependency version, which will be the Golang version for us. `classifier` is a relatively unknown 4th part of a typical Maven style package name (`group:artifact:revision:classifier@ext`) which we are using to specify the `GOOS-GOARCH` combination we need, like `darwin-arm64` or `linux-amd64`. `ext` is also mostly unknown but we'll use it specify that we need the `tar.gz` version.
+
+## Wiring up the toolchain to a task
+
+Now on to actually using the toolchain for something. You can refer to the relevant [tsnet-android commit](https://git.msfjarvis.dev/msfjarvis/tsnet-android/commit/d606bbedfb13a9d9e2903ccd69b1aef33cd69f84) to see a proper example, I'll put together a contrived one here to just to show off the basics.
+
+```kotlin title="build.gradle.kts"
+   // [!callout] Create a Gradle configuration to attach the dependency to
+    val distribution =
+      configurations.register("goDistribution") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+        isTransitive = false
+      }
+    // [!callout] Add our Go toolchain to the configuration with version, 
+    dependencies.addProvider(
+      distribution.name,
+      "dev.golang.dist:go:1.27.5:darwin-arm64@tar.gz"
+    )
+```
