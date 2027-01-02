@@ -6,15 +6,15 @@ summary: "Automating Golang toolchain downloads to avoid installing it everywher
 tags:
   - "gradle"
   - "golang"
-draft: true
+draft: false
 deleted: false
 ---
 
-The title raises a very valid question: _why_? Other than the obvious answer of **because I can**, the primary motivator here was the fact that it's just annoying to have to install the toolchain for a different language when working with a completely\* different one.
+The title raises a very valid question: _why_? Other than the obvious answer of **because I can**, the primary motivator here was the fact that it's just annoying to have to install the toolchain for one language when working with a completely different one.
 
 # Background
 
-I am a big fan of the [Rex](https://www.superlogical.com/rex/) multiplexer and love its [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access#built-in-tailscale) feature, which has since  been adopted by most third-party clients including the one I use: [Rax](https://github.com/uditkarode/rax). It is super convenient to just enroll the app itself into Tailscale and not need to enable the VPN for my whole device, so I set out to clone this functionality into some other apps I use like [qBitController](https://github.com/Bartuzen/qBitController) where they connect to servers that I am running behind Tailscale. After doing it for 2-3 apps I started to realize this is just too much code to be copying around and rebasing constantly, and having to provision a temporary Go toolchain every time to build the small [`tsnet`](https://tailscale.com/docs/features/tsnet) wrapper was getting annoying.
+I am a big fan of the [Rex](https://www.superlogical.com/rex/) multiplexer and love its [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access#built-in-tailscale) feature, which has since  been adopted by most third-party clients including the one I use: [Rax](https://github.com/uditkarode/rax). It is super convenient to just enroll the app itself into Tailscale and not need to enable the VPN for my whole device, so I set out to clone this functionality into some other apps I use like [qBitController](https://github.com/Bartuzen/qBitController), where they connect to servers that I am running behind Tailscale. After doing it for 2-3 apps I started to realize this is just too much code to be copying around and rebasing constantly, and having to provision a temporary Go toolchain every time to build the small [`tsnet`](https://tailscale.com/docs/features/tsnet) wrapper was getting annoying.
 
 To mitigate this problem, I pulled that code out to a standalone library very creatively named [tsnet-android](https://git.msfjarvis.dev/msfjarvis/tsnet-android) that I will be using to dramatically reduce the size of my patches on top of these apps. This post goes into how I made the Golang toolchain handling easier for this library.
 
