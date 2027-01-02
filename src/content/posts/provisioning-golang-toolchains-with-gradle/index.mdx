@@ -14,17 +14,19 @@ The title raises a very valid question: _why_? Other than the obvious answer of 
 
 # Background
 
-I am a big fan of the [Rex](https://www.superlogical.com/rex/) multiplexer and love its [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access#built-in-tailscale) feature, which has been adopted since by most third-party clients including the one I use: [Rax](https://github.com/uditkarode/rax). It is super convenient to just enroll the app itself into Tailscale and not need to enable the VPN for my whole device, so I set out to clone this functionality into some other apps I use like [qBitController](https://github.com/Bartuzen/qBitController) where my personal instance is behind Tailscale. After doing it 2-3 times I realized this is just too much code to be copying around and rebasing constantly, and having to provision a temporary Go toolchain every time to build the small [`tsnet`](https://tailscale.com/docs/features/tsnet) wrapper was getting annoying.
+I am a big fan of the [Rex](https://www.superlogical.com/rex/) multiplexer and love its [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access#built-in-tailscale) feature, which has since  been adopted by most third-party clients including the one I use: [Rax](https://github.com/uditkarode/rax). It is super convenient to just enroll the app itself into Tailscale and not need to enable the VPN for my whole device, so I set out to clone this functionality into some other apps I use like [qBitController](https://github.com/Bartuzen/qBitController) where they connect to servers that I am running behind Tailscale. After doing it for 2-3 apps I started to realize this is just too much code to be copying around and rebasing constantly, and having to provision a temporary Go toolchain every time to build the small [`tsnet`](https://tailscale.com/docs/features/tsnet) wrapper was getting annoying.
 
-To mitigate this problem, I pulled that code out to a standalone library very creatively named [tsnet-android](https://git.msfjarvis.dev/msfjarvis/tsnet-android) that I will be using to dramatically reduce the size of my patches on top of these apps.
+To mitigate this problem, I pulled that code out to a standalone library very creatively named [tsnet-android](https://git.msfjarvis.dev/msfjarvis/tsnet-android) that I will be using to dramatically reduce the size of my patches on top of these apps. This post goes into how I made the Golang toolchain handling easier for this library.
 
 # Implementation
 
-This trick relies on a relatively niche feature in Gradle, namely its support for [Ivy](https://ant.apache.org/ivy/) repositories. The Kotlin Gradle Plugin is the only user of Ivy repositories I am aware of, which it uses to provision NodeJS, Yarn, and Kotlin's native toolchain.
+This relies on a relatively niche feature in Gradle, namely its support for [Ivy](https://ant.apache.org/ivy/) repositories. As far as I can tell Ivy was built to help the Apache Ant build system for Java, and I am apparently too young to have seen the Ant phase of Android app builds. It's a dependency management tool built for Java but flexible enough for anything.
+
+I haven't seen any build outside of Gradle's own use Ivy repositories. The Kotlin Gradle Plugin is the only other user I am aware of, which it uses to provision NodeJS, Yarn, and Kotlin's native toolchain and the reason I thought of this at all.
 
 ## Setting up the repository
 
-To get started, you first need to define your ivy repository so Gradle knows where to download from. Heading to the [Golang download page](https://go.dev/dl/) you get URLs like `https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz` and `https://go.dev/dl/go1.27.5.linux-amd64.tar.gz` which give us an easy template we can refer to (after resolving the redirect to `https://dl.google.com/go/`).
+To get started, you first need to define your ivy repository so Gradle knows where to download binaries from. Heading to the [Golang download page](https://go.dev/dl/) you get URLs like `https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz` and `https://go.dev/dl/go1.27.5.linux-amd64.tar.gz` which give us an easy template we can refer to (after resolving the redirect to `https://dl.google.com/go/`).
 
 ```plaintext wrap
 https://dl.google.com/go/go[version].[platform]-[arch].[extension]
@@ -51,24 +53,29 @@ dependencyResolutionManagement {
 }
 ```
 
-In the `patternLayout` block we used some placeholders to specify how to build the full URL. I can't find a canonical reference to what values are allowed, so I assume there's some non-standard Gradle stuff in there. Either way, the stuff we use is pretty bog standard. `artifact` is the name of the dependency, which we'll specify as "go". `revision` is the dependency version, which will be the Golang version for us. `classifier` is a relatively obscure 4th part of a typical Maven style package name (`group:artifact:revision:classifier@ext`) which we are using to specify the `GOOS-GOARCH` combination we need, like `darwin-arm64` or `linux-amd64`. `ext` is also very rarely used but we'll utilise it to specify that we need the `tar.gz` version.
+In the `patternLayout` block we used some placeholders to specify how to build the full URL. I can't find a canonical reference to what values are allowed, so I assume there's some non-standard Gradle stuff in there. Either way, a quick rundown of how this URL will expand:
+
+- `artifact` is the name of the dependency, which we'll specify as "go".
+- `revision` is the dependency version, which will be the Golang version for us.
+- `classifier` is a relatively obscure 4th part of a typical Maven style package name (`group:artifact:revision:classifier@ext`) which we are using to specify the `GOOS-GOARCH` combination we need, like `darwin-arm64` or `linux-amd64`.
+- `ext` is also very rarely used but we'll utilise it to specify that we want the `tar.gz` artifact.
 
 ## Wiring up the toolchain to a task
 
-Now on to actually using the toolchain for something. You can refer to the relevant [tsnet-android commit](https://git.msfjarvis.dev/msfjarvis/tsnet-android/commit/d606bbedfb13a9d9e2903ccd69b1aef33cd69f84) to see a proper example, I'll put together a contrived one here to just to show off the basics.
+Now on to actually using the toolchain for something. You can refer to the relevant [tsnet-android commit](https://git.msfjarvis.dev/msfjarvis/tsnet-android/commit/d606bbedfb13a9d9e2903ccd69b1aef33cd69f84) to see an end to end example, I'll put together a contrived one here to just to show off the basics.
 
-```kotlin title="build.gradle.kts" wrap
+```kotlin title="build.gradle.kts" wrap showLineNumbers
 import javax.inject.Inject
 import org.gradle.api.file.ArchiveOperations
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.process.ExecOperations
 
-// [!callout] Pick the distribution for the machine running Gradle (here, an Apple Silicon Mac).
 val distribution = configurations.register("goDistribution") {
   isCanBeConsumed = false
   isCanBeResolved = true
   isTransitive = false
 }
+// [!callout] Pick the distribution for the machine running Gradle (here, an Apple Silicon Mac).
 dependencies.add(distribution.name, "dev.golang.dist:go:1.27.5:darwin-arm64@tar.gz")
 
 interface GoServices {
@@ -101,6 +108,6 @@ tasks.register("goBuild") {
 }
 ```
 
-Put a `main.go` containing a `package main` and a `func main()` next to `build.gradle.kts`, then run `./gradlew goBuild`. The compiled program gets generated at `build/hello`.
+Put a `main.go` containing a `package main` and a `func main()` next to `build.gradle.kts`, then run `./gradlew goBuild`. The compiled program gets generated at `build/hello`. My full plugin also does checksum validation before trusting the downloaded toolchain but it's been left out of the example for brevity.
 
-That's pretty much it! My full plugin also does checksum validation but I left it out for brevity.
+Gradle's dependency resolution capabilities are pretty fantastic and being able to handle archives with standard Java APIs makes it a breeze to pull in non-Maven dependencies when you need them.
