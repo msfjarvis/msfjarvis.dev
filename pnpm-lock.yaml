@@ -197,6 +197,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.8
         version: 3.7.8
+      '@expressive-code/plugin-line-numbers':
+        specifier: ^0.44.4
+        version: 0.44.4
       '@pagefind/component-ui':
         specifier: ^1.6.0
         version: 1.6.0
@@ -782,6 +785,9 @@ packages:
 
   '@expressive-code/plugin-frames@0.44.4':
     resolution: {integrity: sha512-wlfwIl62MlPiE6qj1HuqMfpDF96RyAn2YxaD9qct5d+CjmH8G3j819wPJ23NgWtEqSVIJKdZVeN8OcRHafUiyw==}
+
+  '@expressive-code/plugin-line-numbers@0.44.4':
+    resolution: {integrity: sha512-/lNaPhXbHbyecrstWtLua4x4xIaLdY3QGaZQQAM+0d0tXoUsxrLjTBmI0W/6PpsI8UnK/9eK2Png/QrcNsvaUA==}
 
   '@expressive-code/plugin-shiki@0.44.4':
     resolution: {integrity: sha512-390h3iPn6eTYzQvdv/b5YD7K96/86PLPHzaEBNLm44dmSufcTqcOC8zR8R0T5DBE+KTlT/ValIhwjUNy/9DreA==}
@@ -3649,6 +3655,10 @@ snapshots:
       unist-util-visit-parents: 6.1.0
 
   '@expressive-code/plugin-frames@0.44.4':
+    dependencies:
+      '@expressive-code/core': 0.44.4
+
+  '@expressive-code/plugin-line-numbers@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
 

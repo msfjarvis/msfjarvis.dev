@@ -25,6 +25,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-iconset";
 import { defineConfig } from "astro/config";
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -81,6 +82,8 @@ export default defineConfig({
     codeblocks({
       notation: { comments: { json: ["//"] } },
       expressiveCode: {
+        plugins: [pluginLineNumbers()],
+        defaultProps: { showLineNumbers: false },
         themes: ["catppuccin-latte", "material-theme-darker"],
         shiki: {
           bundledLangs: [
